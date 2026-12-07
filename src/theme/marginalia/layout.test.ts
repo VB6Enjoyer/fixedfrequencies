@@ -5,6 +5,7 @@ import {
   LAYOUT_SETTINGS,
   rectsOverlap,
   rotatedBounds,
+  type LayoutDecoration,
   type LayoutItem,
   type Placement,
   type Rect,
@@ -159,6 +160,239 @@ describe('computeLayout', () => {
   });
 });
 
+/** Stickers and covers next to about half the scraps, sized and tilted like the real ones. */
+function makeDecorations(
+  items: readonly LayoutItem[],
+  layer: LayoutDecoration['layer'] = 'above',
+): LayoutDecoration[] {
+  return items.flatMap((item) => {
+    const random = createSeededRandom(`${item.id}:decoration`);
+    if (random.next() < 0.5) return [];
+    const size = random.between(90, 170);
+    return [
+      {
+        id: `${layer}-${item.id}`,
+        width: size,
+        height: size * random.between(0.9, 1.3),
+        tilt: random.between(-15, 15),
+        anchorId: item.id,
+        layer,
+      },
+    ];
+  });
+}
+
+function decorationBounds(decoration: LayoutDecoration, placement: Placement): Rect {
+  return rotatedBounds(
+    { x: placement.x, y: placement.y, width: decoration.width, height: decoration.height },
+    { x: placement.x + decoration.width / 2, y: placement.y + decoration.height / 2 },
+    decoration.tilt,
+  );
+}
+
+function layOutWithDecorations(
+  items: readonly LayoutItem[],
+  decorations: readonly LayoutDecoration[],
+  width: number,
+) {
+  const layout = computeLayout(items, width, decorations);
+  const byId = new Map(layout.placements.map((placement) => [placement.id, placement]));
+  const placementOf = (id: string) => {
+    const placement = byId.get(id);
+    if (!placement) throw new Error(`${id} was not placed`);
+    return placement;
+  };
+  return {
+    ...layout,
+    scraps: items.map((item) => ({ id: item.id, ...placedRects(item, placementOf(item.id)) })),
+    decorations: decorations.map((decoration) => ({
+      decoration,
+      bounds: decorationBounds(decoration, placementOf(decoration.id)),
+    })),
+  };
+}
+
+describe('computeLayout with decorations', () => {
+  it.each([320, 375, 768, 1024, 1280, 1920])(
+    'never puts a decoration on any text at %ipx',
+    (width) => {
+      const items = makeItems(40).map((item) => ({
+        ...item,
+        width: Math.min(item.width, width - 60),
+      }));
+      const { scraps, decorations } = layOutWithDecorations(items, makeDecorations(items), width);
+
+      const problems = decorations.flatMap(({ decoration, bounds }) =>
+        scraps
+          .filter((scrap) => rectsOverlap(bounds, scrap.text))
+          .map((scrap) => `${decoration.id} covers the text of ${scrap.id}`),
+      );
+      expect(problems).toEqual([]);
+    },
+  );
+
+  it('still never lets a scrap cover another scrap’s text', () => {
+    const items = makeItems(40);
+    const { scraps } = layOutWithDecorations(items, makeDecorations(items), 1280);
+
+    const problems = scraps.flatMap((a) =>
+      scraps.filter((b) => a !== b && rectsOverlap(a.paper, b.text)).map((b) => `${a.id}/${b.id}`),
+    );
+    expect(problems).toEqual([]);
+  });
+
+  it('keeps that guarantee for many different walls', () => {
+    for (let seed = 0; seed < 25; seed++) {
+      const items = makeItems(25, `decorated-${seed}`);
+      const { scraps, decorations } = layOutWithDecorations(items, makeDecorations(items), 1100);
+      const covered = decorations.some(({ bounds }) =>
+        scraps.some((scrap) => rectsOverlap(bounds, scrap.text)),
+      );
+      expect(covered).toBe(false);
+    }
+  });
+
+  it('never stacks one decoration on another', () => {
+    const items = makeItems(40);
+    const extra = makeDecorations(items).map((decoration) => ({
+      ...decoration,
+      id: `second-${decoration.id}`,
+    }));
+    const { decorations } = layOutWithDecorations(
+      items,
+      [...makeDecorations(items), ...extra],
+      1280,
+    );
+
+    const stacked = decorations.some((a, i) =>
+      decorations.some((b, j) => i < j && rectsOverlap(a.bounds, b.bounds)),
+    );
+    expect(stacked).toBe(false);
+  });
+
+  it.each([375, 900, 1600])('keeps every decoration inside the wall at %ipx', (width) => {
+    const items = makeItems(30).map((item) => ({
+      ...item,
+      width: Math.min(item.width, width - 60),
+    }));
+    const all = [...makeDecorations(items), ...makeDecorations(items, 'below')];
+    const { decorations } = layOutWithDecorations(items, all, width);
+
+    for (const { bounds } of decorations) {
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+    }
+  });
+
+  it('puts each decoration on the edge of its own scrap when there is room', () => {
+    const items = makeItems(8);
+    const { scraps, decorations } = layOutWithDecorations(items, makeDecorations(items), 1600);
+
+    for (const { decoration, bounds } of decorations) {
+      const anchor = scraps.find((scrap) => scrap.id === decoration.anchorId)!;
+      expect(rectsOverlap(bounds, anchor.paper)).toBe(true);
+    }
+  });
+
+  it('places a decoration under its scrap on a phone, where the sides are off the wall', () => {
+    const items = makeItems(4).map((item) => ({ ...item, width: 320, tilt: 0 }));
+    const decoration: LayoutDecoration = {
+      id: 'sticker',
+      width: 120,
+      height: 120,
+      tilt: 0,
+      anchorId: items[0]!.id,
+      layer: 'above',
+    };
+    const { scraps, decorations } = layOutWithDecorations(items, [decoration], 375);
+
+    const anchor = scraps[0]!;
+    const bounds = decorations[0]!.bounds;
+    expect(bounds.y).toBeGreaterThan(anchor.text.y + anchor.text.height - 1);
+    expect(bounds.y).toBeLessThan(anchor.paper.y + anchor.paper.height);
+  });
+
+  it('makes the wall tall enough for decorations above the paper', () => {
+    const items = makeItems(20);
+    const { decorations, height } = layOutWithDecorations(items, makeDecorations(items), 1000);
+
+    for (const { bounds } of decorations) {
+      expect(bounds.y + bounds.height).toBeLessThanOrEqual(height);
+    }
+  });
+
+  it('fits stains inside the wall without making it taller', () => {
+    const items = makeItems(20);
+    const plain = computeLayout(items, 1000);
+    const { decorations, height } = layOutWithDecorations(
+      items,
+      makeDecorations(items, 'below'),
+      1000,
+    );
+
+    expect(height).toBe(plain.height);
+    for (const { bounds } of decorations) {
+      expect(bounds.y).toBeGreaterThanOrEqual(0);
+      expect(bounds.y + bounds.height).toBeLessThanOrEqual(height);
+    }
+  });
+
+  it('never moves a scrap to make room for a stain', () => {
+    const items = makeItems(30);
+    const { placements } = computeLayout(items, 1280, makeDecorations(items, 'below'));
+    const scrapPlacements = placements.slice(0, items.length);
+    expect(scrapPlacements).toEqual(computeLayout(items, 1280).placements);
+  });
+
+  it('lists each scrap followed by its decorations, with stains last', () => {
+    const items = makeItems(3);
+    const decoration = (id: string, anchorId: string, layer: LayoutDecoration['layer']) => ({
+      id,
+      width: 80,
+      height: 80,
+      tilt: 0,
+      anchorId,
+      layer,
+    });
+    const { placements } = computeLayout(items, 1200, [
+      decoration('stain', 'lyric-0', 'below'),
+      decoration('cover', 'lyric-1', 'above'),
+      decoration('sticker', 'lyric-0', 'above'),
+    ]);
+
+    expect(placements.map((placement) => placement.id)).toEqual([
+      'lyric-0',
+      'sticker',
+      'lyric-1',
+      'cover',
+      'lyric-2',
+      'stain',
+    ]);
+  });
+
+  it('gives the same layout for the same content and width', () => {
+    const items = makeItems(20);
+    const decorations = makeDecorations(items);
+    expect(computeLayout(items, 1200, decorations)).toEqual(
+      computeLayout(items, 1200, decorations),
+    );
+  });
+
+  it('leaves out a decoration whose scrap is not on the wall', () => {
+    const items = makeItems(2);
+    const orphan: LayoutDecoration = {
+      id: 'orphan',
+      width: 80,
+      height: 80,
+      tilt: 0,
+      anchorId: 'missing',
+      layer: 'above',
+    };
+    const ids = computeLayout(items, 1000, [orphan]).placements.map((placement) => placement.id);
+    expect(ids).not.toContain('orphan');
+  });
+});
+
 describe('rotatedBounds', () => {
   const square: Rect = { x: 0, y: 0, width: 10, height: 10 };
 
@@ -178,6 +412,12 @@ describe('rectsOverlap', () => {
     expect(
       rectsOverlap({ x: 0, y: 0, width: 10, height: 10 }, { x: 5, y: 5, width: 10, height: 10 }),
     ).toBe(true);
+  });
+
+  it('does not count an empty rectangle inside another', () => {
+    expect(
+      rectsOverlap({ x: 0, y: 0, width: 10, height: 10 }, { x: 5, y: 5, width: 0, height: 0 }),
+    ).toBe(false);
   });
 
   it('does not count rectangles that only touch', () => {
