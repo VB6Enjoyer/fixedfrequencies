@@ -227,6 +227,15 @@
   outline: 3px dashed var(--chalk);
   outline-offset: 6px;
 }
+/* The back can be taller than the front the button covers, so outline the back instead.
+   Browsers without :has() drop both rules and keep the button's outline. */
+.scrap.is-flipped:has(.scrap__flip:focus-visible) .scrap__flip {
+  outline: none;
+}
+.scrap.is-flipped:has(.scrap__flip:focus-visible) .scrap__face--back {
+  outline: 3px dashed var(--chalk);
+  outline-offset: 6px;
+}
 
 /* The sheet itself: a flat colour turned into paper by an SVG filter. */
 .scrap__paper {

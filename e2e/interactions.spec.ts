@@ -41,6 +41,23 @@ test('the keyboard can flip a scrap, reach its links and turn it back', async ({
   expect(new URL(page.url()).hash).toBe('');
 });
 
+test('the focus outline goes around the back of a flipped scrap, which can be taller', async ({
+  page,
+}) => {
+  await openSite(page);
+  const button = flipButton(page, SPANISH_LYRIC);
+
+  await button.focus();
+  await page.keyboard.press('Enter');
+
+  const outlines = await page.locator(SPANISH_LYRIC).evaluate((scrap) => {
+    const outlineOf = (selector: string) =>
+      getComputedStyle(scrap.querySelector(selector) as Element).outlineStyle;
+    return { button: outlineOf('.scrap__flip'), back: outlineOf('.scrap__face--back') };
+  });
+  expect(outlines).toEqual({ button: 'none', back: 'dashed' });
+});
+
 test('Space flips a scrap too', async ({ page }) => {
   await openSite(page);
 
