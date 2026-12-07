@@ -43,9 +43,8 @@ is done once.
 1. **Fork this repository:** click **Fork** at the top of its GitHub page. Name your copy
    whatever you like; that name becomes part of your site's address.
 2. **Turn on Actions:** in your fork, open the **Actions** tab and click **I understand my
-   workflows, go ahead and enable them**. Then click **CI** in the list on the left, open the
-   **⋯** menu and choose **Disable workflow**. CI checks this repository's sample wall and
-   would fail once your content is different. Turn it back on if you change the code.
+   workflows, go ahead and enable them**. This lets the deploy run, along with the site's
+   tests, which pass with any valid content.
 3. **Turn on Pages:** in your fork's **Settings → Pages**, set **Source** to **GitHub Actions**.
 4. **Make it yours:** open `public/content/content.json` and click the pencil icon to edit it.
    In `site`, set:
