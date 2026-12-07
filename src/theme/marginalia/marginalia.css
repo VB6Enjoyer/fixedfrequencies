@@ -86,6 +86,10 @@
 }
 
 .theme-marginalia body {
+  /* The desk covers the whole page, not just the window. flow-root keeps the title's top
+     margin inside the body, so the desk starts at the very top. */
+  position: relative;
+  display: flow-root;
   margin: 0;
   min-height: 100vh;
   color: var(--chalk);
@@ -150,9 +154,10 @@
   filter: blur(5px);
 }
 
-/* The desk: wood grain from an SVG filter, a warm lamp glow and darker edges. */
+/* The desk: wood grain from an SVG filter, a warm lamp glow and darker edges. It covers
+   the whole page and scrolls with it, so coffee rings and paper stay put on the wood. */
 .desk {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: -1;
   background: var(--desk-color);
@@ -163,8 +168,9 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 50% 20%, rgb(255 214 150 / 0.18), transparent 60%),
-    radial-gradient(ellipse at 50% 120%, rgb(0 0 0 / 0.55), transparent 70%);
+    radial-gradient(150% 60rem at 50% 10rem, rgb(255 214 150 / 0.18), transparent 60%),
+    linear-gradient(90deg, rgb(0 0 0 / 0.3), transparent 18%, transparent 82%, rgb(0 0 0 / 0.3)),
+    linear-gradient(transparent calc(100% - 30rem), rgb(0 0 0 / 0.4));
 }
 
 /* Scraps are positioned by wall-layout.ts; the wall's height is set to fit them. */

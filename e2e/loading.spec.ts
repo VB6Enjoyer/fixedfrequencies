@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, SHIPPED_SITE, test } from './test';
 import { waitForLayout } from './helpers';
 
 test('the site title shows before any script runs', async ({ browser }) => {
@@ -7,8 +7,9 @@ test('the site title shows before any script runs', async ({ browser }) => {
 
   await page.goto('/');
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('fixedfrequencies');
-  await expect(page).toHaveTitle('fixedfrequencies');
+  // Written into index.html at build time, so it's the site's own title, not the fixture's.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(SHIPPED_SITE.title);
+  await expect(page).toHaveTitle(SHIPPED_SITE.title);
   await context.close();
 });
 

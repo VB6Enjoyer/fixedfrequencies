@@ -41,6 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A footer with a "Make your own" link to the site's repository (`site.repository`, this project's by default).
 - Favicon and home-screen icon (`public/favicon.svg`, `public/apple-touch-icon.png`), and a desk-brown browser colour.
 - The site is published to GitHub Pages at <https://vb6enjoyer.github.io/fixedfrequencies/> on every push to `main` (`.github/workflows/deploy.yml`). The README explains the one-time Pages setting for a fork.
+- A "Make your own" guide in the README: fork the site, turn on Actions and Pages, edit `content.json`, add covers and stickers and replace the preview picture, all from GitHub's website.
+- A content guide (`docs/content-guide.md`) covering every `content.json` field, choosing a lyric's paper and ink, images, shared links, and what each common error message means.
 - Description and link-preview tags written into `index.html` at build time from `site.description` (`build/prerender-shell.ts`). When `site.url` is set, shared links also show a picture of the wall (`public/social-preview.jpg`).
 
 ### Changed
@@ -53,4 +55,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `content.json` now sets `site.url`, so shared links show a picture of the wall.
 - The site title is now written in marker on a strip of masking tape across the top of the desk.
 
-[Unreleased]: https://github.com/VB6Enjoyer/claude-project-template/commits/main
+### Fixed
+
+- A copy of the site with no covers or stickers, or without a `stickers` list, no longer fails to deploy (`src/data/sample-content.test.ts`). The deploy log now names images that `content.json` mentions but that aren't in `public/content/`.
+- The CI workflow now passes in a copy of the site with its own content: the browser tests use a fixed test copy of the sample content (`e2e/fixtures/content/`) instead of `public/content/`. The README no longer says to turn CI off in a fork.
+- Coffee rings no longer slide over the wood when you scroll: the desk now scrolls with the page instead of staying fixed behind it (`src/theme/marginalia/marginalia.css`).
+
+[Unreleased]: https://github.com/VB6Enjoyer/fixedfrequencies/commits/main

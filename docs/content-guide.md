@@ -1,0 +1,176 @@
+# Content guide
+
+Everything on the wall comes from one file: `public/content/content.json`. This guide covers
+every field in it, how each lyric's look is chosen, and what the common error messages mean.
+To set up your own copy of the site first, see [Make your own](../README.md#make-your-own) in
+the README.
+
+## The file at a glance
+
+```json
+{
+  "$schema": "../../src/data/content.schema.json",
+  "site": {
+    "title": "my wall",
+    "description": "Songs I can't stop quoting.",
+    "repository": "https://github.com/you/my-wall",
+    "url": "https://you.github.io/my-wall/"
+  },
+  "songs": [
+    {
+      "title": "La tarde",
+      "artist": "Los Ejemplos",
+      "album": "Placeholders",
+      "year": 1998,
+      "cover": "covers/la-tarde.jpg",
+      "links": {
+        "spotify": "https://open.spotify.com/track/...",
+        "youtube": "https://www.youtube.com/watch?v=..."
+      },
+      "lyrics": [
+        {
+          "text": "Quedate un rato más,\nque la tarde todavía\nno aprendió a irse.",
+          "lang": "es",
+          "translation": "Stay a little longer,\nthe afternoon still\nhasn't learned to leave."
+        }
+      ]
+    }
+  ],
+  "stickers": [{ "src": "stickers/star.png", "alt": "" }]
+}
+```
+
+Only `site.title`, `songs`, and each song's `title`, `artist` and `lyrics` (each with a `text`)
+are required. Everything else is optional.
+
+Keep the `$schema` line. Editors that understand JSON Schema, such as VS Code, use it to
+autocomplete field names and underline mistakes while you type.
+
+## `site`: settings for the whole page
+
+| Field                 | Required | What it does                                                                                                                                                                                                           |
+| --------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`               | yes      | The site's name, on the tape at the top of the page and in the browser tab.                                                                                                                                            |
+| `description`         | no       | A sentence or two about the site. Shown on the "About this wall" card, in search results and in link previews. Has a generic default.                                                                                  |
+| `translationLanguage` | no       | The language your translations are written in, as a language code (see [Languages](#languages)). Defaults to `"en"`.                                                                                                   |
+| `repository`          | no       | Where people can copy the site, linked as "Make your own" in the footer. Defaults to the original fixedfrequencies repository. Must start with `https://`.                                                             |
+| `url`                 | no       | The address the site is published at, such as `"https://you.github.io/my-wall/"`. When it's set, shared links show `public/social-preview.jpg` as their picture, so replace that file too. Must start with `https://`. |
+
+## `songs`: each song and its excerpts
+
+Each entry in `songs` is one song, holding one or more lyric excerpts. Excerpts from the same
+song share its details.
+
+| Field           | Required | What it does                                                                                                                                                                  |
+| --------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`         | yes      | The song's title.                                                                                                                                                             |
+| `artist`        | yes      | The artist or band.                                                                                                                                                           |
+| `lyrics`        | yes      | A list of excerpts, at least one (see below).                                                                                                                                 |
+| `album`         | no       | The album the song is on. Also the caption under an instant-photo cover.                                                                                                      |
+| `year`          | no       | Release year, as a number: `1998`, not `"1998"`.                                                                                                                              |
+| `cover`         | no       | The album cover, as a path inside `public/content/`, such as `"covers/la-tarde.jpg"`. It appears once per song, as an instant photo or magazine cut-out by its first excerpt. |
+| `links.spotify` | no       | A Spotify link to the song. Must start with `https://`.                                                                                                                       |
+| `links.youtube` | no       | A YouTube link to the song. Must start with `https://`.                                                                                                                       |
+
+### `lyrics`: one scrap of paper each
+
+| Field         | Required | What it does                                                                                                          |
+| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
+| `text`        | yes      | The excerpt. Use `\n` for a line break: `"first line\nsecond line"`.                                                  |
+| `lang`        | no       | The excerpt's language, such as `"es"` or `"pt-BR"`. Leave it out for English.                                        |
+| `translation` | no       | The excerpt translated into your `translationLanguage`, also with `\n` between lines. Shown on the back of the scrap. |
+| `paper`       | no       | Choose the paper instead of leaving it to chance (see [Paper and ink](#paper-and-ink)).                               |
+| `ink`         | no       | Choose the pen or type instead of leaving it to chance.                                                               |
+| `tags`        | no       | Labels such as moods or themes, like `["night", "radio"]`. Not shown yet; kept for future filters.                    |
+
+Keep excerpts short: a few lines, not whole verses. They're other people's words; every scrap
+names the song and artist on its back and links to where to listen.
+
+## `stickers`: decorations
+
+Stickers are scattered evenly along the wall with a white die-cut border.
+
+| Field | Required | What it does                                                                          |
+| ----- | -------- | ------------------------------------------------------------------------------------- |
+| `src` | yes      | The image, as a path inside `public/content/`, such as `"stickers/star.png"`.         |
+| `alt` | yes      | A short description read to screen readers. Use `""` for a purely decorative sticker. |
+
+PNG or SVG with a transparent background works best, so the border follows the sticker's
+outline.
+
+## Images
+
+Covers and stickers live in `public/content/`, in any folders you like (`covers/` and
+`stickers/` by convention). In `content.json`, write their path from there: `"covers/a.jpg"`,
+not `"public/content/covers/a.jpg"` and not a web address. Images from other sites aren't
+allowed: the site only loads files it ships.
+
+- Any format browsers show works: JPEG, PNG, WebP, SVG.
+- Keep them small. About 600 × 600 pixels is plenty for a cover; big files slow the wall down.
+- Paths are case-sensitive once published: `Covers/A.jpg` and `covers/a.jpg` are different files.
+
+If a path names a file that doesn't exist, the deploy stops and says which one. If an image
+fails to load anyway, it's hidden and the browser console names the file.
+
+## Paper and ink
+
+Each lyric gets a paper, an ink, a tilt and a way of being stuck down (tape, washi tape, corner
+tape, a paper clip, or nothing at all). They're picked at random, but seeded from the lyric
+itself, so it looks the same on every visit. Set `paper` or `ink` on a lyric to choose instead.
+
+| `paper`       | Looks like                                               |
+| ------------- | -------------------------------------------------------- |
+| `notebook`    | A torn-out ruled page with a red margin                  |
+| `aged`        | Yellowed, darker at the edges                            |
+| `kraft`       | Brown paper                                              |
+| `index-card`  | A ruled card with a red line near the top                |
+| `sticky-note` | A yellow sticky note                                     |
+| `receipt`     | A narrow till receipt, centred between rows of asterisks |
+
+| `ink`          | Looks like                           |
+| -------------- | ------------------------------------ |
+| `ballpoint`    | Quick handwriting in blue ballpoint  |
+| `fountain-pen` | Dark ink in an elegant italic hand   |
+| `pencil`       | Joined-up handwriting in grey pencil |
+| `marker`       | Big, scrawled black marker           |
+| `typewriter`   | Typed on a typewriter                |
+| `print`        | An old printed book                  |
+
+## Languages
+
+`lang` and `translationLanguage` take language codes: two or three lowercase letters, with an
+optional region, such as `en`, `es`, `pt-BR` or `ja`. They tell browsers and screen readers
+which language they're reading, so words are pronounced and broken across lines correctly.
+
+## Shared links
+
+Flipping a scrap puts it in the address, like `/#la-tarde-1kdhylm`, so it can be shared. The
+link comes from the song's title and artist and the excerpt's words. Reordering the file or
+changing other fields keeps it; editing the words, title or artist gives the scrap a new link,
+and old links to it stop opening it.
+
+## When something's wrong
+
+Each mistake is reported in plain language, naming the song and excerpt it's in:
+
+- **Published with GitHub Pages:** the deploy stops before publishing, so the live site stays
+  as it was. Open your repository's **Actions** tab, click the failed **Deploy** run, then the
+  **build** job, and expand the **Run npm test** step to see the list.
+- **Running the site on your computer** (`npm run dev`): the page shows the list instead of the
+  wall. Fix the file, save it and reload.
+
+Common messages and what to do:
+
+| Message                                                                                                                                                                                           | What to do                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `content.json isn't valid JSON: … (line 5 column 44)` on the page, or an error naming `content.json` with a line and column in the deploy log, such as `key must be a string at line 5 column 44` | The file isn't valid JSON. Usually a comma after the last item in a list or group, a missing comma between items, or a missing quote. Look just before that line and column. |
+| `Song 1 ("Song"): has an unknown field "artst" (check the spelling)`                                                                                                                              | A field name is misspelled. This one also comes with `is missing "artist"`.                                                                                                  |
+| `Song 1 ("Song"): is missing "artist"`                                                                                                                                                            | Add the required field.                                                                                                                                                      |
+| `Song 1 ("Song" by Artist) › "cover": must be a file path inside the content folder, …`                                                                                                           | Put the image in `public/content/` and write its path, like `"covers/album.jpg"`.                                                                                            |
+| `… › "links" › "spotify": must be a full link starting with https://`                                                                                                                             | Copy the whole link from the app or browser, including `https://`.                                                                                                           |
+| `… › "year": must be a four-digit year, like 1998`                                                                                                                                                | Write the year as a number, without quotes.                                                                                                                                  |
+| `… › lyric 1 › "paper": must be one of: notebook, aged, kraft, index-card, sticky-note, receipt`                                                                                                  | Use one of the listed names exactly.                                                                                                                                         |
+| `… › lyric 1 › "lang": must be a language code, like "es" or "pt-BR"`                                                                                                                             | Use a code, not the language's name (`"es"`, not `"Spanish"`).                                                                                                               |
+| `"Song" by Artist: the lyric starting "…" appears more than once`                                                                                                                                 | The same excerpt is in the file twice. Remove one.                                                                                                                           |
+| `Sticker 1: is missing "alt"`                                                                                                                                                                     | Add `"alt": ""` for a decorative sticker, or a short description.                                                                                                            |
+| `These images are named in content.json but not in public/content/` (deploy log only), followed by the file names                                                                                 | That file isn't in `public/content/`. Check the spelling, capitals and folder, or upload it.                                                                                 |
