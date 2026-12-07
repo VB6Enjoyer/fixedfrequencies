@@ -662,6 +662,36 @@
   transform: rotate(calc(-38deg + var(--tape-tilt)));
 }
 
+/* Turning a scrap over: the tape or clip comes off as it starts to turn and goes back on
+   once it lands, like re-taping a card. Two identical animations, one per direction, so
+   the animation restarts each time the class changes. Only after the first turn
+   (TURNED_CLASS in interactions.ts), so nothing moves on load, and not with reduced
+   motion, where the scrap cross-fades instead. */
+@media (prefers-reduced-motion: no-preference) {
+  .scrap.has-turned.is-flipped :is(.scrap__tape, .scrap__clip) {
+    animation: retape-onto-back 0.9s ease;
+  }
+  .scrap.has-turned:not(.is-flipped) :is(.scrap__tape, .scrap__clip) {
+    animation: retape-onto-front 0.9s ease;
+  }
+}
+@keyframes retape-onto-back {
+  15%,
+  70% {
+    opacity: 0;
+    scale: 1.2;
+    translate: 0 -0.4rem;
+  }
+}
+@keyframes retape-onto-front {
+  15%,
+  70% {
+    opacity: 0;
+    scale: 1.2;
+    translate: 0 -0.4rem;
+  }
+}
+
 /* ---------- paper clip ---------- */
 
 /* Sits on the top edge, over the paper's top margin but short of the text, whose tallest

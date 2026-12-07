@@ -54,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The built site uses relative paths (`vite.config.ts`), so the same build works in a GitHub Pages project folder, under any fork's repository name, and on a custom domain.
 - `content.json` now sets `site.url`, so shared links show a picture of the wall.
 - The wall now spans wide screens, up to 2400px, with a slimmer margin (48px instead of about 190px on a 1920px screen), so scraps get wider columns and overlap less (`src/theme/marginalia/layout.ts`, `marginalia.css`).
+- Turning a scrap over now lifts its tape or paper clip off and sticks it back on once the scrap lands, instead of leaving it floating in place. Not with reduced motion (`src/theme/marginalia/marginalia.css`, `interactions.ts`).
 - The site title is now written in marker on a strip of masking tape across the top of the desk.
 
 ### Fixed
