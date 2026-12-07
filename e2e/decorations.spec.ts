@@ -142,3 +142,23 @@ test('decorations let clicks through to the paper underneath', async ({ page }) 
   expect(hits.length).toBeGreaterThan(0);
   expect(hits.filter(Boolean)).toEqual([]);
 });
+
+test('coffee rings stay put on the desk as the page scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await openSite(page, crowdedContent());
+  const stainOnDesk = () =>
+    page.evaluate(() => {
+      const stain = document.querySelector('.decoration--stain')!.getBoundingClientRect();
+      const desk = document.querySelector('.desk')!.getBoundingClientRect();
+      return { offset: stain.top - desk.top, deskHeight: desk.height };
+    });
+
+  const before = await stainOnDesk();
+  await page.evaluate(() => scrollTo(0, 600));
+  const after = await stainOnDesk();
+
+  expect(after.offset).toBeCloseTo(before.offset, 0);
+  expect(after.deskHeight).toBeGreaterThanOrEqual(
+    await page.evaluate(() => document.documentElement.scrollHeight),
+  );
+});

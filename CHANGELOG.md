@@ -53,4 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `content.json` now sets `site.url`, so shared links show a picture of the wall.
 - The site title is now written in marker on a strip of masking tape across the top of the desk.
 
+### Fixed
+
+- Coffee rings no longer slide over the wood when you scroll: the desk now scrolls with the page instead of staying fixed behind it (`src/theme/marginalia/marginalia.css`).
+
 [Unreleased]: https://github.com/VB6Enjoyer/claude-project-template/commits/main
