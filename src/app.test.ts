@@ -1,22 +1,51 @@
 import { describe, expect, it } from 'vitest';
-import { mountApp, SITE_TITLE } from './app';
+import { mountApp } from './app';
+import { ContentError } from './data/content-error';
+import { normalizeContent } from './data/normalize';
+import { CONTENT_URL, minimalRawContent } from './test/fixtures';
+
+const content = normalizeContent(minimalRawContent(), CONTENT_URL);
 
 describe('mountApp', () => {
-  it('renders the site title as the page heading', () => {
+  it('renders the site title and every lyric', async () => {
     const root = document.createElement('div');
 
-    mountApp(root);
+    await mountApp(root, () => Promise.resolve(content));
 
-    expect(root.querySelector('h1')?.textContent).toBe(SITE_TITLE);
+    expect(root.querySelector('h1')?.textContent).toBe('Test Site');
+    expect(root.querySelectorAll('blockquote')).toHaveLength(1);
   });
 
-  it('replaces whatever the root already contained', () => {
+  it('gives each lyric its stable ID so deep links can target it', async () => {
+    const root = document.createElement('div');
+
+    await mountApp(root, () => Promise.resolve(content));
+
+    expect(root.querySelector(`#${content.lyrics[0]!.id}`)).not.toBeNull();
+  });
+
+  it('replaces whatever the root already contained', async () => {
     const root = document.createElement('div');
     root.innerHTML = '<p>stale</p>';
 
-    mountApp(root);
+    await mountApp(root, () => Promise.resolve(content));
 
     expect(root.querySelector('p')).toBeNull();
-    expect(root.children).toHaveLength(1);
+  });
+
+  it('shows the content problems when loading fails with a content error', async () => {
+    const root = document.createElement('div');
+
+    await mountApp(root, () => Promise.reject(new ContentError(['broken'])));
+
+    expect(root.querySelector('li')?.textContent).toBe('broken');
+  });
+
+  it('shows a generic error and rethrows when something unexpected fails', async () => {
+    const root = document.createElement('div');
+    const bug = new Error('bug');
+
+    await expect(mountApp(root, () => Promise.reject(bug))).rejects.toBe(bug);
+    expect(root.querySelector('h1')?.textContent).toBe('The page failed to load');
   });
 });
