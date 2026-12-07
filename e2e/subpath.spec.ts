@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, fulfillFromFixture, isContentRequest, test } from './test';
 import { waitForLayout } from './helpers';
 
 // GitHub Pages serves a project site from a folder named after the repository, e.g.
@@ -17,6 +18,10 @@ async function serveFromFolder(page: Page): Promise<string[]> {
       if (!url.pathname.startsWith(FOLDER)) {
         escaped.push(url.pathname);
         await route.abort();
+        return;
+      }
+      if (isContentRequest(url)) {
+        await fulfillFromFixture(route);
         return;
       }
       url.pathname = `/${url.pathname.slice(FOLDER.length)}`;

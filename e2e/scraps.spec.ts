@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 import { everyCombinationContent, FONT_FAMILIES, openSite } from './helpers';
 
 test('the sample content renders as scraps without errors', async ({ page }) => {

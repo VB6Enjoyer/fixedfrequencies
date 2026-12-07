@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <rect width="300" height="300" fill="#141a2e"/>
+  <g fill="#e9e4d0">
+    <circle cx="40" cy="40" r="2"/><circle cx="250" cy="30" r="2.5"/><circle cx="200" cy="80" r="1.5"/>
+    <circle cx="80" cy="95" r="1.5"/><circle cx="270" cy="120" r="2"/><circle cx="130" cy="30" r="1.5"/>
+  </g>
+  <path d="M40 300V170l110-70 110 70v130z" fill="#2a2f45"/>
+  <rect x="122" y="196" width="56" height="104" fill="#1b1f30"/>
+  <rect x="190" y="178" width="44" height="40" fill="#f6cf6b"/>
+  <path d="M212 178v40M190 198h44" stroke="#2a2f45" stroke-width="4"/>
+  <circle cx="104" cy="186" r="9" fill="#ffe08a"/>
+  <circle cx="104" cy="186" r="26" fill="#ffe08a" opacity=".18"/>
+  <text x="150" y="62" fill="#e9e4d0" font-family="'Courier New', monospace" font-size="24" text-anchor="middle">demo tapes</text>
+</svg>
