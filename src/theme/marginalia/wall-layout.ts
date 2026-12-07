@@ -123,17 +123,24 @@ export function keepWallLaidOut(
         });
   resizeObserver?.observe(wall);
 
+  // While the wall is hidden, the layout when it's shown covers every font loaded so far;
+  // a full pass per font would only make the page slower to appear.
+  let shown = false;
+  const layOutForNewFont = (): void => {
+    if (shown) scheduleLayout();
+  };
   const fonts = typeof document.fonts === 'undefined' ? undefined : document.fonts;
-  fonts?.addEventListener('loadingdone', scheduleLayout);
+  fonts?.addEventListener('loadingdone', layOutForNewFont);
 
   const ready = waitForFonts(fonts).then(() => {
     layOut();
+    shown = true;
     wall.classList.add(LAID_OUT_CLASS);
   });
 
   const stop = (): void => {
     resizeObserver?.disconnect();
-    fonts?.removeEventListener('loadingdone', scheduleLayout);
+    fonts?.removeEventListener('loadingdone', layOutForNewFont);
     if (pendingFrame !== 0) cancelAnimationFrame(pendingFrame);
   };
   return { ready, stop };

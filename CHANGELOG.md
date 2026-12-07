@@ -41,5 +41,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The project now requires Node.js 22.12 or newer (`package.json` `engines`).
 - The package is now an ES module (`"type": "module"`); the commitlint config moved to `commitlint.config.cjs`.
+- The wall is laid out one time fewer while the page loads (`src/theme/marginalia/wall-layout.ts`).
 
 [Unreleased]: https://github.com/VB6Enjoyer/claude-project-template/commits/main

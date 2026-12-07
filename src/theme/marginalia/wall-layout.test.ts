@@ -114,7 +114,74 @@ describe('applyLayout', () => {
   });
 });
 
+/** Stands in for document.fonts, with a `ready` promise the test settles. */
+function installFakeFonts() {
+  let settleReady = (): void => {};
+  const fonts = Object.assign(new EventTarget(), {
+    ready: new Promise<void>((resolve) => (settleReady = resolve)),
+  });
+  const original = Object.getOwnPropertyDescriptor(document, 'fonts');
+  Object.defineProperty(document, 'fonts', { configurable: true, value: fonts });
+  const restore = () => {
+    if (original) Object.defineProperty(document, 'fonts', original);
+    else Reflect.deleteProperty(document, 'fonts');
+  };
+  return { fonts, settleReady, restore };
+}
+
+/** A wall with one scrap that counts how often it's measured, i.e. how many layout passes run. */
+function countingWall() {
+  const wall = document.createElement('main');
+  const element = makeScrap('a');
+  wall.append(element);
+  let passes = 0;
+  Object.defineProperty(element, 'offsetWidth', {
+    configurable: true,
+    get: () => {
+      passes++;
+      return 100;
+    },
+  });
+  return { wall, scraps: [{ element, tilt: 0 }], passes: () => passes };
+}
+
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
 describe('keepWallLaidOut', () => {
+  it('does not re-arrange the hidden wall each time a font finishes loading', async () => {
+    const { fonts, settleReady, restore } = installFakeFonts();
+    const { wall, scraps, passes } = countingWall();
+    const { ready, stop } = keepWallLaidOut(wall, scraps);
+    const afterFirstPass = passes();
+
+    fonts.dispatchEvent(new Event('loadingdone'));
+    await nextFrame();
+    const whileHidden = passes();
+    settleReady();
+    await ready;
+    stop();
+    restore();
+
+    expect(whileHidden).toBe(afterFirstPass);
+  });
+
+  it('re-arranges the shown wall when a late font finishes loading', async () => {
+    const { fonts, settleReady, restore } = installFakeFonts();
+    const { wall, scraps, passes } = countingWall();
+    const { ready, stop } = keepWallLaidOut(wall, scraps);
+    settleReady();
+    await ready;
+    const whenShown = passes();
+
+    fonts.dispatchEvent(new Event('loadingdone'));
+    await nextFrame();
+    const afterLateFont = passes();
+    stop();
+    restore();
+
+    expect(afterLateFont).toBeGreaterThan(whenShown);
+  });
+
   it('positions the scraps straight away', () => {
     const wall = document.createElement('main');
     const element = makeScrap('a');
