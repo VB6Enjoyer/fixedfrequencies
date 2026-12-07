@@ -1,9 +1,8 @@
+import { hashString } from '../lib/hash';
+
 const MAX_SLUG_LENGTH = 32;
 const FALLBACK_PREFIX = 'lyric';
-
-// FNV-1a 32-bit parameters: http://www.isthe.com/chongo/tech/comp/fnv/
-const FNV_OFFSET_BASIS = 0x811c9dc5;
-const FNV_PRIME = 0x01000193;
+const HASH_LENGTH = 7;
 
 /**
  * Builds a stable, URL-safe ID for a lyric, like `kitchen-static-1x9k2ab`.
@@ -14,7 +13,9 @@ const FNV_PRIME = 0x01000193;
  */
 export function createLyricId(artist: string, songTitle: string, text: string): string {
   const slug = slugify(songTitle) || FALLBACK_PREFIX;
-  const hash = hashString([artist, songTitle, text].map(normalizeForHash).join('\u0000'));
+  const hash = hashString([artist, songTitle, text].map(normalizeForHash).join('\u0000'))
+    .toString(36)
+    .padStart(HASH_LENGTH, '0');
   return `${slug}-${hash}`;
 }
 
@@ -31,13 +32,4 @@ export function slugify(value: string): string {
 
 function normalizeForHash(value: string): string {
   return value.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
-}
-
-function hashString(value: string): string {
-  let hash = FNV_OFFSET_BASIS;
-  for (const byte of new TextEncoder().encode(value)) {
-    hash ^= byte;
-    hash = Math.imul(hash, FNV_PRIME);
-  }
-  return (hash >>> 0).toString(36).padStart(7, '0');
 }
