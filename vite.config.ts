@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import { prerenderShell } from './build/prerender-shell';
+import { prerenderShell } from './build/prerender-shell.ts';
 
 export default defineConfig({
   plugins: [prerenderShell()],

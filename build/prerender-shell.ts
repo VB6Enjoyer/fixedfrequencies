@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { CONTENT_PATH } from '../src/content-path';
+import { CONTENT_PATH } from '../src/content-path.ts';
 
 /** Class the theme's styles hang off; the prerendered header needs it to look right. */
 const THEME_CLASS = 'theme-marginalia';
