@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import { createFilterDefinitions, GRAIN_FILTER_ID, INK_FILTER_ID, paperFilterId } from './filters';
+import { PAPER_EDGES } from './materials';
+import { TEXTURE_VARIANT_COUNT } from './scrap-style';
+
+describe('createFilterDefinitions', () => {
+  const svg = createFilterDefinitions();
+  const filterIds = [...svg.querySelectorAll('filter')].map((filter) => filter.id);
+
+  it('defines a texture filter for every paper edge and variant a scrap can use', () => {
+    for (const edge of new Set(Object.values(PAPER_EDGES))) {
+      for (let variant = 0; variant < TEXTURE_VARIANT_COUNT; variant++) {
+        expect(filterIds).toContain(paperFilterId(edge, variant));
+      }
+    }
+  });
+
+  it('defines the ink and tape grain filters', () => {
+    expect(filterIds).toContain(INK_FILTER_ID);
+    expect(filterIds).toContain(GRAIN_FILTER_ID);
+  });
+
+  it('gives every filter a unique ID', () => {
+    expect(new Set(filterIds).size).toBe(filterIds.length);
+  });
+
+  it('is hidden from assistive technology', () => {
+    expect(svg.getAttribute('aria-hidden')).toBe('true');
+  });
+});
+
+describe('paperFilterId', () => {
+  it('names filters by edge and variant', () => {
+    expect(paperFilterId('torn', 2)).toBe('mg-paper-torn-2');
+  });
+});

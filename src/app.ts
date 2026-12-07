@@ -1,6 +1,7 @@
 import { ContentError } from './data/content-error';
-import type { Content, Lyric } from './data/types';
+import type { Content } from './data/types';
 import { renderError } from './error-view';
+import { renderMarginalia } from './theme/marginalia/wall';
 
 /**
  * Loads the content and renders the site into `root`, replacing anything already there.
@@ -23,32 +24,5 @@ export async function mountApp(
     }
     throw error;
   }
-  renderContent(root, content);
-}
-
-// Plain, unstyled rendering so the content pipeline can be checked end to end.
-// The Marginalia theme replaces this in step 3 of docs/plan.md.
-function renderContent(root: HTMLElement, content: Content): void {
-  document.title = content.site.title;
-  const heading = document.createElement('h1');
-  heading.textContent = content.site.title;
-  root.replaceChildren(heading, ...content.lyrics.map(renderLyric));
-}
-
-function renderLyric(lyric: Lyric): HTMLElement {
-  const figure = document.createElement('figure');
-  figure.id = lyric.id;
-
-  const quote = document.createElement('blockquote');
-  quote.textContent = lyric.text;
-  quote.style.whiteSpace = 'pre-line';
-  if (lyric.lang) {
-    quote.lang = lyric.lang;
-  }
-
-  const caption = document.createElement('figcaption');
-  caption.textContent = `${lyric.song.title} — ${lyric.song.artist}`;
-
-  figure.append(quote, caption);
-  return figure;
+  renderMarginalia(root, content);
 }
