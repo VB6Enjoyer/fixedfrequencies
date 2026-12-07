@@ -1,0 +1,130 @@
+{
+  "$schema": "../../src/data/content.schema.json",
+  "site": {
+    "title": "fixedfrequencies",
+    "translationLanguage": "en"
+  },
+  "songs": [
+    {
+      "title": "Kitchen Static",
+      "artist": "Placeholder Artist",
+      "album": "Rooms We Left On",
+      "year": 2004,
+      "links": {
+        "spotify": "https://open.spotify.com/search/kitchen%20static",
+        "youtube": "https://www.youtube.com/results?search_query=kitchen+static"
+      },
+      "lyrics": [
+        {
+          "text": "and the radio kept singing\nto an empty kitchen,\nlike it knew we'd be back",
+          "tags": ["home", "waiting"]
+        },
+        {
+          "text": "I tuned it to a station\nthat only plays the static\nbetween the songs we liked",
+          "tags": ["radio"]
+        }
+      ]
+    },
+    {
+      "title": "La tarde",
+      "artist": "Artista de Ejemplo",
+      "year": 1998,
+      "links": {
+        "spotify": "https://open.spotify.com/search/la%20tarde",
+        "youtube": "https://www.youtube.com/results?search_query=la+tarde"
+      },
+      "lyrics": [
+        {
+          "text": "Quedate un rato más,\nque la tarde todavía\nno aprendió a irse.",
+          "lang": "es",
+          "translation": "Stay a little longer,\nthe afternoon still hasn't\nlearned how to leave.",
+          "tags": ["longing"]
+        }
+      ]
+    },
+    {
+      "title": "Porch Light",
+      "artist": "Example Band",
+      "album": "Demo Tapes",
+      "links": {
+        "spotify": "https://open.spotify.com/search/porch%20light"
+      },
+      "lyrics": [
+        {
+          "text": "I left the porch light on\nfor a version of you\nthat doesn't come home anymore",
+          "tags": ["home", "loss"]
+        }
+      ]
+    },
+    {
+      "title": "Early",
+      "artist": "The Placeholders",
+      "year": 2011,
+      "links": {
+        "youtube": "https://www.youtube.com/results?search_query=early+placeholders"
+      },
+      "lyrics": [
+        { "text": "we were never lost,\njust early" },
+        { "text": "the map was right,\nwe just read it\nwith our eyes closed" }
+      ]
+    },
+    {
+      "title": "Maré baixa",
+      "artist": "Cantora Fictícia",
+      "album": "Areia",
+      "year": 2017,
+      "links": {
+        "spotify": "https://open.spotify.com/search/mare%20baixa",
+        "youtube": "https://www.youtube.com/results?search_query=mare+baixa"
+      },
+      "lyrics": [
+        {
+          "text": "O mar levou meu nome\ne devolveu só a areia",
+          "lang": "pt-BR",
+          "translation": "The sea took my name\nand gave back only the sand",
+          "tags": ["sea"]
+        }
+      ]
+    },
+    {
+      "title": "Lettres",
+      "artist": "Chanteur Imaginaire",
+      "year": 1972,
+      "links": {
+        "youtube": "https://www.youtube.com/results?search_query=lettres+chanson"
+      },
+      "lyrics": [
+        {
+          "text": "Chaque chanson est une lettre\npour quelqu'un qui ne la lira jamais",
+          "lang": "fr",
+          "translation": "Every song is a letter\nfor someone who will never read it"
+        }
+      ]
+    },
+    {
+      "title": "Receipt",
+      "artist": "Nobody In Particular",
+      "links": {
+        "spotify": "https://open.spotify.com/search/receipt"
+      },
+      "lyrics": [{ "text": "keep the change,\nI kept the song" }]
+    },
+    {
+      "title": "夜のラジオ",
+      "artist": "Kasō no Band",
+      "year": 2009,
+      "links": {
+        "youtube": "https://www.youtube.com/results?search_query=yoru+no+radio"
+      },
+      "lyrics": [
+        {
+          "text": "眠れない夜は\nラジオの声が星になる",
+          "lang": "ja",
+          "translation": "On sleepless nights\nthe voice on the radio becomes a star",
+          "tags": ["night", "radio"]
+        }
+      ]
+    }
+  ],
+  "stickers": []
+}
