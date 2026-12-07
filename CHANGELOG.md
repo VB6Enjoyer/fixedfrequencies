@@ -32,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Click a scrap, or tab to it and press Enter or Space, to flip it over and read the song, artist, album, year, English translation and Spotify/YouTube links on the back (`src/theme/marginalia/scrap.ts`, `interactions.ts`). One scrap is flipped at a time; clicking the desk or pressing Escape turns it back. Hovering a scrap pencils the song's name in its margin.
 - Shareable links to a lyric: the address follows the flipped scrap (e.g. `/#la-tarde-1kdhylm`), and opening such a link scrolls to that scrap and flips it.
 - Accessibility for the scraps: each has a real button with its song named for screen readers, back-side links can't be reached until the scrap is flipped, links say they open in a new tab, and flipping cross-fades instead of spinning when reduced motion is requested.
+- Album covers on the wall (`src/theme/marginalia/decorations.ts`): a song's `cover` from `content.json` appears as an instant photo with its album name, or a magazine cut-out, on the edge of the song's first scrap.
+- Stickers from `content.json`'s `stickers` list, spread along the wall with a die-cut white border and shadow. A sticker's `alt` text is read to screen readers; leave it empty for purely decorative ones.
+- Paper clips holding some scraps instead of tape, and coffee rings on the desk beside others.
+- Covers and stickers never cover lyric text, load lazily, and let clicks through to the scrap underneath. If an image is missing, the console names the file to fix.
 
 ### Changed
 

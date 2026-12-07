@@ -7,6 +7,8 @@ const FILTER_ID_PREFIX = 'mg';
 export const INK_FILTER_ID = `${FILTER_ID_PREFIX}-ink`;
 export const GRAIN_FILTER_ID = `${FILTER_ID_PREFIX}-grain`;
 export const WOOD_FILTER_ID = `${FILTER_ID_PREFIX}-wood`;
+export const STICKER_FILTER_ID = `${FILTER_ID_PREFIX}-sticker`;
+export const STAIN_FILTER_ID = `${FILTER_ID_PREFIX}-stain`;
 
 /** ID of the texture filter for a paper edge and seeded variant, e.g. `mg-paper-torn-2`. */
 export function paperFilterId(edge: PaperEdge, variant: number): string {
@@ -90,6 +92,33 @@ const WOOD_FILTER_MARKUP = `
                    values="0 0 0 .55 .12  0 0 0 .38 .08  0 0 0 .25 .05  0 0 0 0 1"/>
   </filter>`;
 
+// Die-cut sticker: the image's outline grown into a white border, with a soft shadow.
+// The region stays inside the sticker's padding, so it can't widen the page.
+const STICKER_FILTER_MARKUP = `
+  <filter id="${STICKER_FILTER_ID}" x="-12%" y="-12%" width="124%" height="124%"
+          color-interpolation-filters="sRGB">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="4" result="outline"/>
+    <feFlood flood-color="#fffdf6"/>
+    <feComposite in2="outline" operator="in" result="border"/>
+    <feGaussianBlur in="outline" stdDeviation="2" result="blurred"/>
+    <feOffset dx="1" dy="3" result="offsetBlur"/>
+    <feFlood flood-color="#000" flood-opacity="0.45"/>
+    <feComposite in2="offsetBlur" operator="in" result="shadow"/>
+    <feMerge>
+      <feMergeNode in="shadow"/>
+      <feMergeNode in="border"/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>`;
+
+// Coffee ring: a smooth ring made uneven, like a dried drip from the bottom of a mug.
+const STAIN_FILTER_MARKUP = `
+  <filter id="${STAIN_FILTER_ID}" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="5" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R"
+                       yChannelSelector="G"/>
+  </filter>`;
+
 /**
  * Creates the hidden `<svg>` holding every Marginalia filter. It must be in the document
  * for CSS `filter: url(#…)` references to resolve. The markup is built only from the
@@ -104,6 +133,6 @@ export function createFilterDefinitions(): SVGSVGElement {
   const paperFilters = (['torn', 'cut'] as const).flatMap((edge) =>
     Array.from({ length: TEXTURE_VARIANT_COUNT }, (_, variant) => paperFilterMarkup(edge, variant)),
   );
-  svg.innerHTML = `<defs>${paperFilters.join('')}${INK_FILTER_MARKUP}${GRAIN_FILTER_MARKUP}${WOOD_FILTER_MARKUP}</defs>`;
+  svg.innerHTML = `<defs>${paperFilters.join('')}${INK_FILTER_MARKUP}${GRAIN_FILTER_MARKUP}${WOOD_FILTER_MARKUP}${STICKER_FILTER_MARKUP}${STAIN_FILTER_MARKUP}</defs>`;
   return svg;
 }

@@ -84,6 +84,21 @@ describe('renderScrap', () => {
     expect(scrap.style.getPropertyValue('--paper-filter')).toBe('url(#mg-paper-cut-2)');
   });
 
+  it('holds the scrap with a paper clip, hidden from screen readers, when it has no tape', () => {
+    const scrap = renderScrap(lyric, { ...style, tape: 'clip' }, OPTIONS);
+    const clips = scrap.querySelectorAll('.scrap__clip');
+    expect(clips).toHaveLength(1);
+    expect(clips[0]!.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it.each(TAPE_TYPES.filter((tape) => tape !== 'clip'))(
+    'adds no paper clip with %s tape',
+    (tape) => {
+      const scrap = renderScrap(lyric, { ...style, tape }, OPTIONS);
+      expect(scrap.querySelector('.scrap__clip')).toBeNull();
+    },
+  );
+
   it.each(TAPE_TYPES)('adds the right number of strips for %s tape', (tape) => {
     const scrap = renderScrap(lyric, { ...style, tape }, OPTIONS);
     expect(scrap.querySelectorAll('.scrap__tape')).toHaveLength(TAPE_STRIP_COUNTS[tape]);

@@ -18,6 +18,7 @@ const TAPE_WEIGHTS: Readonly<Record<TapeType, number>> = {
   top: 4,
   corners: 2,
   washi: 2,
+  clip: 2,
 };
 
 /** Everything that decides how one scrap looks. */

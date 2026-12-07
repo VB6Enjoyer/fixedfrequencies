@@ -48,6 +48,30 @@ describe('renderMarginalia', () => {
     expect(root.querySelector('.desk')?.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('puts stains under all the paper and each cover or sticker right after its scrap', () => {
+    const raw = minimalRawContent();
+    raw.songs = Array.from({ length: 12 }, (_, index) => ({
+      title: `Song ${index}`,
+      artist: 'Artist',
+      cover: `covers/${index}.jpg`,
+      lyrics: [{ text: `lyric ${index}` }],
+    }));
+    raw.stickers = [{ src: 'stickers/star.png', alt: '' }];
+    const root = document.createElement('div');
+
+    renderMarginalia(root, normalizeContent(raw, CONTENT_URL))();
+
+    const wall = [...root.querySelector('.wall')!.children];
+    const kind = (element: Element) =>
+      element.classList.contains('scrap')
+        ? 'scrap'
+        : element.className.replace('decoration decoration--', '');
+    const sequence = `${wall.map(kind).join(' ')} `;
+    // Some stains first, then every scrap followed by its cover, with the sticker in there too.
+    expect(sequence).toMatch(/^(stain )+(scrap cover (sticker )?)+$/);
+    expect(sequence.match(/sticker/g)).toHaveLength(1);
+  });
+
   it('renders the same styles on every visit', () => {
     const first = document.createElement('div');
     const second = document.createElement('div');

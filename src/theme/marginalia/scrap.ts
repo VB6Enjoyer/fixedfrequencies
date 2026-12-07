@@ -46,6 +46,7 @@ export function renderScrap(lyric: Lyric, style: ScrapStyle, options: ScrapOptio
   inner.append(createFront(lyric), createFlipButton(lyric), createBack(lyric, options));
 
   scrap.append(inner, createCaption(lyric.song), ...createTape(TAPE_STRIP_COUNTS[style.tape]));
+  if (style.tape === 'clip') scrap.append(createPaperClip());
   return scrap;
 }
 
@@ -185,6 +186,20 @@ function createTape(stripCount: number): HTMLElement[] {
     strip.setAttribute('aria-hidden', 'true');
     return strip;
   });
+}
+
+// A bent-wire clip, drawn as one stroke. The markup is a constant, never content.
+const PAPER_CLIP_MARKUP = `
+  <svg viewBox="0 0 16 40" focusable="false">
+    <path d="M5 12 V31 a3 3 0 0 0 6 0 V7 a5 5 0 0 0 -10 0 V32 a7 7 0 0 0 14 0 V12"
+          fill="none" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+
+function createPaperClip(): HTMLElement {
+  const clip = createElement('span', 'scrap__clip');
+  clip.setAttribute('aria-hidden', 'true');
+  clip.innerHTML = PAPER_CLIP_MARKUP;
+  return clip;
 }
 
 function createElement<K extends keyof HTMLElementTagNameMap>(

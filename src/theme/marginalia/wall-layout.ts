@@ -1,4 +1,4 @@
-import { computeLayout, type LayoutItem, type WallLayout } from './layout';
+import { computeLayout, type LayoutDecoration, type LayoutItem, type WallLayout } from './layout';
 
 /** Class added once scraps are in place, so the wall never flashes in an unarranged state. */
 export const LAID_OUT_CLASS = 'is-laid-out';
@@ -10,6 +10,17 @@ export interface WallScrap {
   element: HTMLElement;
   /** Rotation in degrees, as applied by the stylesheet. */
   tilt: number;
+}
+
+/** A cover, sticker or stain on the wall, and where it goes. Its size comes from the page. */
+export interface WallDecoration extends Omit<LayoutDecoration, 'width' | 'height'> {
+  element: HTMLElement;
+}
+
+/** Reads a decoration's size from the page. Decorations have fixed CSS sizes, so images
+ * don't need to have loaded (they're lazy) for the layout to be right. */
+export function measureDecoration({ element, ...decoration }: WallDecoration): LayoutDecoration {
+  return { ...decoration, width: element.offsetWidth, height: element.offsetHeight };
 }
 
 /** Reads a scrap's size and text box from the page. Offsets ignore CSS transforms. */
@@ -49,13 +60,17 @@ function offsetWithin(element: HTMLElement, ancestor: HTMLElement): { left: numb
   return { left, top };
 }
 
-/** Moves each scrap to its place and sizes the wall to fit them all. */
+/** Moves each scrap and decoration to its place and sizes the wall to fit them all. */
 export function applyLayout(
   wall: HTMLElement,
   scraps: readonly WallScrap[],
   layout: WallLayout,
+  decorations: readonly WallDecoration[] = [],
 ): void {
-  const elementsById = new Map(scraps.map(({ element }) => [element.id, element]));
+  const elementsById = new Map([
+    ...scraps.map(({ element }) => [element.id, element] as const),
+    ...decorations.map(({ id, element }) => [id, element] as const),
+  ]);
   for (const { id, x, y } of layout.placements) {
     const element = elementsById.get(id);
     if (element) {
@@ -67,7 +82,7 @@ export function applyLayout(
 }
 
 /**
- * Lays the wall out now and keeps it laid out: again once web fonts have loaded (they
+ * Lays the wall (scraps and their decorations) out now and keeps it laid out: again once web fonts have loaded (they
  * change scrap sizes) and whenever the wall's width changes. Height-only changes, like a
  * phone's address bar appearing, are ignored so scraps don't jump around needlessly.
  *
@@ -77,6 +92,7 @@ export function applyLayout(
 export function keepWallLaidOut(
   wall: HTMLElement,
   scraps: readonly WallScrap[],
+  decorations: readonly WallDecoration[] = [],
 ): { ready: Promise<void>; stop: () => void } {
   let laidOutWidth = -1;
   let pendingFrame = 0;
@@ -84,7 +100,12 @@ export function keepWallLaidOut(
   const layOut = (): void => {
     pendingFrame = 0;
     laidOutWidth = wall.clientWidth;
-    applyLayout(wall, scraps, computeLayout(scraps.map(measureScrap), laidOutWidth));
+    const layout = computeLayout(
+      scraps.map(measureScrap),
+      laidOutWidth,
+      decorations.map(measureDecoration),
+    );
+    applyLayout(wall, scraps, layout, decorations);
   };
   const scheduleLayout = (): void => {
     if (pendingFrame === 0) {

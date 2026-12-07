@@ -500,7 +500,8 @@
 
 /* ---------- tape ---------- */
 
-.scrap__tape {
+.scrap__tape,
+.decoration__tape {
   position: absolute;
   width: 6.5rem;
   height: 1.8rem;
@@ -549,4 +550,123 @@
   bottom: -0.6rem;
   right: -1.2rem;
   transform: rotate(calc(-38deg + var(--tape-tilt)));
+}
+
+/* ---------- paper clip ---------- */
+
+/* Sits on the top edge, over the paper's top margin but short of the text, whose tallest
+   glyphs can rise a few pixels above its padding. */
+.scrap__clip {
+  position: absolute;
+  top: -0.5rem;
+  left: 2.2rem;
+  width: 0.7rem;
+  height: 1.75rem;
+  transform: rotate(var(--tape-tilt));
+  filter: drop-shadow(1px 1.5px 1px rgb(0 0 0 / 0.35));
+  pointer-events: none;
+}
+.scrap__clip svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke: #7f868d;
+}
+
+/* ---------- decorations: covers, stickers, stains ---------- */
+
+/* Placed by layout.ts like scraps. Purely decorative, so clicks fall through to the
+   paper underneath. Sizes are fixed so the layout is right before lazy images load. */
+.decoration {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: rotate(var(--tilt, 0deg));
+  pointer-events: none;
+  user-select: none;
+}
+
+.decoration img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.decoration.is-missing img {
+  visibility: hidden;
+}
+
+.decoration__photo {
+  aspect-ratio: 1;
+  /* An undeveloped photo shows through if the cover image can't load. */
+  background: #2b2926;
+  overflow: hidden;
+}
+.decoration__photo img {
+  object-fit: cover;
+  /* Slightly faded, like a print that's been in the sun. */
+  filter: sepia(0.15) saturate(0.85) contrast(0.95);
+}
+
+.decoration--cover[data-kind='instant'] {
+  width: 8.5rem;
+  padding: 0.5rem 0.5rem 0;
+  background: #fbf9f3;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 6px 14px var(--shadow);
+}
+
+.decoration__caption {
+  display: block;
+  height: 2.1rem;
+  overflow: hidden;
+  font-family: 'Caveat', cursive, sans-serif;
+  font-size: 1.2rem;
+  line-height: 2.1rem;
+  color: #1f2c75; /* INK_COLORS.ballpoint */
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.decoration__tape {
+  top: -0.8rem;
+  left: 50%;
+  width: 4.5rem;
+  transform: translateX(-50%) rotate(-4deg);
+}
+
+.decoration--cover[data-kind='cutout'] {
+  width: 7.5rem;
+  filter: drop-shadow(0 3px 4px var(--shadow));
+}
+.decoration--cover[data-kind='cutout'] .decoration__photo {
+  clip-path: var(--cut);
+}
+
+/* The padding leaves room for the die-cut border and shadow drawn by the filter. */
+.decoration--sticker {
+  box-sizing: border-box;
+  width: var(--size);
+  height: var(--size);
+  padding: 0.75rem;
+}
+.decoration--sticker img {
+  object-fit: contain;
+  filter: url(#mg-sticker); /* STICKER_FILTER_ID in filters.ts */
+}
+
+.decoration--stain {
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    transparent 78%,
+    rgb(214 170 120 / 0.1) 84%,
+    rgb(214 170 120 / 0.32) 89%,
+    rgb(214 170 120 / 0.12) 93%,
+    transparent 97%
+  );
+  filter: url(#mg-stain); /* STAIN_FILTER_ID in filters.ts */
 }

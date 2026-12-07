@@ -1,15 +1,17 @@
 import './marginalia.css';
 import type { Content } from '../../data/types';
+import { createDecorations } from './decorations';
 import { createFilterDefinitions, WOOD_FILTER_ID } from './filters';
 import { enableInteractions } from './interactions';
 import { renderScrap } from './scrap';
 import { pickScrapStyle } from './scrap-style';
-import { keepWallLaidOut, type WallScrap } from './wall-layout';
+import { keepWallLaidOut, type WallDecoration, type WallScrap } from './wall-layout';
 
 /**
  * Renders the whole site in the Marginalia (scrapbook) theme into `root`, replacing
- * anything already there, keeps the scraps arranged as the window changes, and makes
- * them flip to show their song.
+ * anything already there: lyric scraps with album covers, stickers and stains around
+ * them. Keeps everything arranged as the window changes, and makes scraps flip to show
+ * their song.
  *
  * @returns a function that stops the automatic re-arranging and removes listeners.
  */
@@ -31,10 +33,11 @@ export function renderMarginalia(root: HTMLElement, content: Content): () => voi
 
   const wall = document.createElement('main');
   wall.className = 'wall';
-  wall.append(...scraps.map(({ element }) => element));
+  const decorations = createDecorations(content);
+  wall.append(...stackingOrder(scraps, decorations));
 
   root.replaceChildren(createFilterDefinitions(), createDesk(), header, wall);
-  const layout = keepWallLaidOut(wall, scraps);
+  const layout = keepWallLaidOut(wall, scraps, decorations);
   const disableInteractions = enableInteractions(wall, layout.ready);
   return () => {
     layout.stop();
@@ -48,4 +51,23 @@ function createDesk(): HTMLElement {
   desk.setAttribute('aria-hidden', 'true');
   desk.style.setProperty('--wood-filter', `url(#${WOOD_FILTER_ID})`);
   return desk;
+}
+
+// Later elements paint on top: stains lie under all the paper, and each cover or sticker
+// sits on its own scrap but under the scraps that come after it.
+function stackingOrder(
+  scraps: readonly WallScrap[],
+  decorations: readonly WallDecoration[],
+): HTMLElement[] {
+  const below = decorations.filter((decoration) => decoration.layer === 'below');
+  const above = decorations.filter((decoration) => decoration.layer === 'above');
+  return [
+    ...below.map(({ element }) => element),
+    ...scraps.flatMap(({ element }) => [
+      element,
+      ...above
+        .filter((decoration) => decoration.anchorId === element.id)
+        .map((decoration) => decoration.element),
+    ]),
+  ];
 }

@@ -34,7 +34,8 @@ export const PAPER_EDGES: Readonly<Record<PaperType, PaperEdge>> = {
   receipt: 'torn',
 };
 
-export const TAPE_TYPES = ['none', 'top', 'corners', 'washi'] as const;
+/** How a scrap is held down: a style of tape, or a paper clip on its top edge. */
+export const TAPE_TYPES = ['none', 'top', 'corners', 'washi', 'clip'] as const;
 export type TapeType = (typeof TAPE_TYPES)[number];
 
 /** How many tape strips each tape style uses. */
@@ -43,4 +44,5 @@ export const TAPE_STRIP_COUNTS: Readonly<Record<TapeType, number>> = {
   top: 1,
   corners: 2,
   washi: 1,
+  clip: 0,
 };

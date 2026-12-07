@@ -5,6 +5,8 @@ import {
   INK_FILTER_ID,
   paperFilterId,
   WOOD_FILTER_ID,
+  STAIN_FILTER_ID,
+  STICKER_FILTER_ID,
 } from './filters';
 import { PAPER_EDGES } from './materials';
 import { TEXTURE_VARIANT_COUNT } from './scrap-style';
@@ -25,6 +27,11 @@ describe('createFilterDefinitions', () => {
     expect(filterIds).toContain(INK_FILTER_ID);
     expect(filterIds).toContain(GRAIN_FILTER_ID);
     expect(filterIds).toContain(WOOD_FILTER_ID);
+  });
+
+  it('defines the sticker border and coffee ring filters', () => {
+    expect(filterIds).toContain(STICKER_FILTER_ID);
+    expect(filterIds).toContain(STAIN_FILTER_ID);
   });
 
   it('gives every filter a unique ID', () => {

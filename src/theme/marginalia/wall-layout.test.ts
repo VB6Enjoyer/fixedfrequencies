@@ -3,7 +3,9 @@ import {
   applyLayout,
   keepWallLaidOut,
   LAID_OUT_CLASS,
+  measureDecoration,
   measureScrap,
+  type WallDecoration,
   type WallScrap,
 } from './wall-layout';
 
@@ -47,7 +49,44 @@ describe('measureScrap', () => {
   });
 });
 
+describe('measureDecoration', () => {
+  it('reports the decoration size along with its tilt, scrap and layer', () => {
+    const element = document.createElement('div');
+    fakeLayout(element, { offsetWidth: 120, offsetHeight: 140 });
+
+    expect(
+      measureDecoration({ element, id: 'cover-a', tilt: 4, anchorId: 'a', layer: 'above' }),
+    ).toEqual({ id: 'cover-a', width: 120, height: 140, tilt: 4, anchorId: 'a', layer: 'above' });
+  });
+});
+
 describe('applyLayout', () => {
+  it('moves decorations to their placements too', () => {
+    const wall = document.createElement('main');
+    const decoration: WallDecoration = {
+      element: document.createElement('div'),
+      id: 'sticker-0',
+      tilt: 0,
+      anchorId: 'a',
+      layer: 'above',
+    };
+
+    applyLayout(
+      wall,
+      [{ element: makeScrap('a'), tilt: 0 }],
+      {
+        placements: [
+          { id: 'a', x: 0, y: 0 },
+          { id: 'sticker-0', x: 15, y: 25 },
+        ],
+        height: 100,
+      },
+      [decoration],
+    );
+
+    expect([decoration.element.style.left, decoration.element.style.top]).toEqual(['15px', '25px']);
+  });
+
   it('moves each scrap to its placement and sizes the wall to fit', () => {
     const wall = document.createElement('main');
     const scraps: WallScrap[] = [
