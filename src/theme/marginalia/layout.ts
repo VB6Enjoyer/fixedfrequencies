@@ -52,7 +52,7 @@ export interface WallLayout {
 
 export const LAYOUT_SETTINGS = {
   /** Space kept between the wall's sides and any scrap. Narrow screens use the smaller one. */
-  sideMargin: { narrow: 12, wide: 32 },
+  sideMargin: { narrow: 12, wide: 48 },
   narrowBelow: 600,
   /** Preferred column width; the wall fits as many as it can. */
   columnWidth: 380,

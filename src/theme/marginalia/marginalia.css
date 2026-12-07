@@ -173,10 +173,12 @@
     linear-gradient(transparent calc(100% - 30rem), rgb(0 0 0 / 0.4));
 }
 
-/* Scraps are positioned by wall-layout.ts; the wall's height is set to fit them. */
+/* Scraps are positioned by wall-layout.ts; the wall's height is set to fit them. It spans
+   the window, up to a width where more columns would just spread the wall thin; the layout
+   keeps its own side margin (LAYOUT_SETTINGS.sideMargin). */
 .wall {
   position: relative;
-  max-width: 1600px;
+  max-width: 2400px;
   margin: 1.5rem auto 5rem;
   /* Paper texture filters draw into a transparent margin around each scrap so torn edges
      have room. Clip it at the sides so it can't make the page scroll sideways. */

@@ -53,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The wall is laid out one time fewer while the page loads (`src/theme/marginalia/wall-layout.ts`).
 - The built site uses relative paths (`vite.config.ts`), so the same build works in a GitHub Pages project folder, under any fork's repository name, and on a custom domain.
 - `content.json` now sets `site.url`, so shared links show a picture of the wall.
+- The wall now spans wide screens, up to 2400px, with a slimmer margin (48px instead of about 190px on a 1920px screen), so scraps get wider columns and overlap less (`src/theme/marginalia/layout.ts`, `marginalia.css`).
 - The site title is now written in marker on a strip of masking tape across the top of the desk.
 
 ### Fixed
