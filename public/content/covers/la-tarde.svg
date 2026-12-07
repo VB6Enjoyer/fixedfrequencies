@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <rect width="300" height="300" fill="#f2c27b"/>
+  <rect y="60" width="300" height="60" fill="#eda66a"/>
+  <rect y="120" width="300" height="50" fill="#d9774f"/>
+  <circle cx="150" cy="175" r="62" fill="#fbe3a6"/>
+  <rect y="175" width="300" height="125" fill="#7a3b3a"/>
+  <path d="M0 205h300M0 232h300M0 262h300" stroke="#a65a4c" stroke-width="5"/>
+  <path d="M95 205h110M115 232h70M132 262h36" stroke="#fbe3a6" stroke-width="5" opacity=".7"/>
+  <text x="24" y="44" fill="#7a3b3a" font-family="Georgia, serif" font-style="italic" font-size="30">la tarde</text>
+</svg>

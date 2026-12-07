@@ -11,4 +11,20 @@ describe('public/content/content.json', () => {
 
     expect(content.lyrics.length).toBeGreaterThan(0);
   });
+
+  it('only names images that exist in the content folder', () => {
+    // Keys only: the lazy glob lists the files without loading them.
+    const shippedFiles = new Set(
+      Object.keys(import.meta.glob('../../public/content/**/*')).map((path) =>
+        path.replace('../../public/content/', ''),
+      ),
+    );
+    const images = [
+      ...sampleContent.songs.flatMap((song) => ('cover' in song ? [song.cover] : [])),
+      ...sampleContent.stickers.map((sticker) => sticker.src),
+    ];
+
+    expect(images.length).toBeGreaterThan(0);
+    expect(images.filter((image) => !shippedFiles.has(image))).toEqual([]);
+  });
 });

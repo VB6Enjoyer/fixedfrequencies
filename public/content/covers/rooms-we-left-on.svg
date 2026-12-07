@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <rect width="300" height="300" fill="#2f3a3a"/>
+  <rect x="40" y="70" width="220" height="160" rx="18" fill="#c9b48a"/>
+  <rect x="58" y="88" width="134" height="124" rx="10" fill="#1d2424"/>
+  <g stroke="#7f8f8a" stroke-width="3" opacity=".75">
+    <path d="M66 104h118M66 118h96M66 132h118M66 146h72M66 160h118M66 174h104M66 188h88M66 202h118"/>
+  </g>
+  <circle cx="226" cy="118" r="17" fill="#6d5a3c"/>
+  <circle cx="226" cy="174" r="17" fill="#6d5a3c"/>
+  <path d="M226 104v14M226 160v14" stroke="#c9b48a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M110 70 80 30M190 70l30-40" stroke="#c9b48a" stroke-width="5" stroke-linecap="round"/>
+  <text x="150" y="266" fill="#e6dcc4" font-family="Georgia, serif" font-size="22" text-anchor="middle" letter-spacing="3">ROOMS WE LEFT ON</text>
+</svg>

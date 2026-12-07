@@ -8,6 +8,7 @@
     {
       "title": "Kitchen Static",
       "artist": "Placeholder Artist",
+      "cover": "covers/rooms-we-left-on.svg",
       "album": "Rooms We Left On",
       "year": 2004,
       "links": {
@@ -28,6 +29,7 @@
     {
       "title": "La tarde",
       "artist": "Artista de Ejemplo",
+      "cover": "covers/la-tarde.svg",
       "year": 1998,
       "links": {
         "spotify": "https://open.spotify.com/search/la%20tarde",
@@ -45,6 +47,7 @@
     {
       "title": "Porch Light",
       "artist": "Example Band",
+      "cover": "covers/demo-tapes.svg",
       "album": "Demo Tapes",
       "links": {
         "spotify": "https://open.spotify.com/search/porch%20light"
@@ -71,6 +74,7 @@
     {
       "title": "Maré baixa",
       "artist": "Cantora Fictícia",
+      "cover": "covers/areia.svg",
       "album": "Areia",
       "year": 2017,
       "links": {
@@ -112,6 +116,7 @@
     {
       "title": "夜のラジオ",
       "artist": "Kasō no Band",
+      "cover": "covers/yoru-no-radio.svg",
       "year": 2009,
       "links": {
         "youtube": "https://www.youtube.com/results?search_query=yoru+no+radio"
@@ -126,5 +131,11 @@
       ]
     }
   ],
-  "stickers": []
+  "stickers": [
+    { "src": "stickers/star.svg", "alt": "" },
+    { "src": "stickers/cassette.svg", "alt": "A red cassette tape" },
+    { "src": "stickers/moon.svg", "alt": "" },
+    { "src": "stickers/heart.svg", "alt": "" },
+    { "src": "stickers/record.svg", "alt": "A vinyl record" }
+  ]
 }

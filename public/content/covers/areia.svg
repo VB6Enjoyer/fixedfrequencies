@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <rect width="300" height="300" fill="#dbe7e4"/>
+  <rect y="150" width="300" height="150" fill="#e8d3a7"/>
+  <path d="M0 120c40-14 60 14 100 0s60 14 100 0 60 14 100 0v50H0z" fill="#5f9ea0"/>
+  <path d="M0 150c40-14 60 14 100 0s60 14 100 0 60 14 100 0v18c-40 14-60-14-100 0s-60-14-100 0-60-14-100 0z" fill="#f4f1ea"/>
+  <path d="M60 230q12-10 24 0t24 0M170 255q12-10 24 0t24 0" stroke="#b9975f" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <text x="150" y="70" fill="#2f5f63" font-family="Georgia, serif" font-size="40" text-anchor="middle" letter-spacing="10">AREIA</text>
+</svg>
