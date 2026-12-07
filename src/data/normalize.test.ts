@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT_URL, minimalRawContent } from '../test/fixtures';
 import { ContentError } from './content-error';
 import { normalizeContent } from './normalize';
+import { SITE_DEFAULTS } from './site-defaults';
 
 describe('normalizeContent', () => {
   it('flattens lyrics from every song in file order, each linked to its song', () => {
@@ -34,9 +35,30 @@ describe('normalizeContent', () => {
     const content = normalizeContent(minimalRawContent(), CONTENT_URL);
 
     expect(content.site.translationLanguage).toBe('en');
+    expect(content.site.description).toBe(SITE_DEFAULTS.description);
+    expect(content.site.repositoryUrl).toBe(SITE_DEFAULTS.repositoryUrl);
+    expect(content.site).not.toHaveProperty('url');
     expect(content.stickers).toEqual([]);
     expect(content.lyrics[0]!.tags).toEqual([]);
     expect(content.lyrics[0]!.song.links).toEqual({});
+  });
+
+  it('uses the site description, repository and address from the file', () => {
+    const raw = minimalRawContent();
+    raw.site = {
+      ...raw.site,
+      description: '  Lyrics I like.  ',
+      repository: 'https://github.com/someone/my-wall',
+      url: 'https://someone.github.io/my-wall/',
+    };
+
+    const { site } = normalizeContent(raw, CONTENT_URL);
+
+    expect(site).toMatchObject({
+      description: 'Lyrics I like.',
+      repositoryUrl: 'https://github.com/someone/my-wall',
+      url: 'https://someone.github.io/my-wall/',
+    });
   });
 
   it('trims surrounding whitespace from lyrics and translations but keeps line breaks', () => {

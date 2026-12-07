@@ -22,6 +22,9 @@ describe('validateContent', () => {
   it('accepts every optional field', () => {
     const content = minimalRawContent();
     content.site.translationLanguage = 'en';
+    content.site.description = 'Lyrics I like.';
+    content.site.repository = 'https://github.com/someone/my-wall';
+    content.site.url = 'https://someone.github.io/my-wall/';
     content.stickers = [{ src: 'stickers/star.png', alt: '' }];
     content.songs[0] = {
       title: 'Full',
@@ -33,6 +36,20 @@ describe('validateContent', () => {
       lyrics: [{ text: 'hola', lang: 'es', translation: 'hello', tags: ['a', 'b'] }],
     };
     expect(() => validateContent(content)).not.toThrow();
+  });
+
+  it('rejects a site description with no text', () => {
+    const content = minimalRawContent();
+    content.site.description = '   ';
+    expect(problemsFor(content)).toEqual(['Site settings › "description": must contain some text']);
+  });
+
+  it.each(['repository', 'url'] as const)('requires the site %s to be an https link', (field) => {
+    const content = minimalRawContent();
+    content.site[field] = 'http://example.com/';
+    expect(problemsFor(content)).toEqual([
+      `Site settings › "${field}": must be a full link starting with https://`,
+    ]);
   });
 
   it('accepts a $schema field so editors can find the schema', () => {

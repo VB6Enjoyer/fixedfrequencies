@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stickers from `content.json`'s `stickers` list, spread along the wall with a die-cut white border and shadow. A sticker's `alt` text is read to screen readers; leave it empty for purely decorative ones.
 - Paper clips holding some scraps instead of tape, and coffee rings on the desk beside others.
 - Covers and stickers never cover lyric text, load lazily, and let clicks through to the scrap underneath. If an image is missing, the console names the file to fix.
+- Optional `description`, `repository` and `url` fields in `content.json`'s `site`: what the site is, where to copy it from, and where it's published. `repository` and `url` must use `https://`.
 
 ### Changed
 
