@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An "About this wall" index card at the start of the wall (`src/theme/marginalia/about.ts`) with the site's description, how to flip a scrap, and a credit that all lyrics belong to their artists and songwriters.
 - A footer with a "Make your own" link to the site's repository (`site.repository`, this project's by default).
 - Favicon and home-screen icon (`public/favicon.svg`, `public/apple-touch-icon.png`), and a desk-brown browser colour.
+- The site is published to GitHub Pages at <https://vb6enjoyer.github.io/fixedfrequencies/> on every push to `main` (`.github/workflows/deploy.yml`). The README explains the one-time Pages setting for a fork.
 - Description and link-preview tags written into `index.html` at build time from `site.description` (`build/prerender-shell.ts`). When `site.url` is set, shared links also show a picture of the wall (`public/social-preview.jpg`).
 
 ### Changed
