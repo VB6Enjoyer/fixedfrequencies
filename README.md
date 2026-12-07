@@ -28,7 +28,8 @@ npm run dev
 | `npm run dev`       | Start the local dev server with hot reload    |
 | `npm run build`     | Typecheck and build the static site to `dist` |
 | `npm run preview`   | Serve the built site locally                  |
-| `npm test`          | Run the test suite once                       |
+| `npm test`          | Run the unit tests once                       |
+| `npm run test:e2e`  | Build the site and run the browser tests      |
 | `npm run typecheck` | Check types without building                  |
 | `npm run format`    | Format all files with Prettier                |
 

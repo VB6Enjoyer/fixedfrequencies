@@ -9,3 +9,5 @@ Thumbs.db
 *.log
 .claude/settings.local.json
 dist/
+test-results/
+playwright-report/

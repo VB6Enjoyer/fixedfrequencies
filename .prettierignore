@@ -3,3 +3,5 @@ package-lock.json
 # Keeps the empty bullets that contributors fill in
 .github/pull_request_template.md
 dist/
+test-results/
+playwright-report/
