@@ -155,11 +155,77 @@
   position: absolute;
   top: 0;
   left: 0;
+  display: grid;
   margin: 0;
   width: max-content;
   min-width: min(var(--min-width, 12rem), var(--scrap-room));
   max-width: min(var(--scrap-max-width), var(--scrap-room));
   transform: rotate(var(--tilt, 0deg));
+  perspective: 1400px;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+/* Lift a scrap off the desk when pointed at or focused, and keep a flipped one on top
+   so neighbouring paper never covers its details. */
+.scrap:focus-within {
+  z-index: 10;
+}
+.scrap.is-flipped {
+  z-index: 20;
+}
+@media (hover: hover) {
+  .scrap:hover {
+    z-index: 10;
+    transform: rotate(var(--tilt, 0deg)) translateY(-3px) scale(1.015);
+  }
+}
+
+/* The front sets the scrap's size. The back matches its width and may grow taller: a
+   flipped scrap sits above its neighbours, so a longer back simply overlaps them. */
+.scrap__inner {
+  position: relative;
+  display: grid;
+  /* Grid items won't shrink below their longest word by default; let them, so a long
+     unbroken word wraps instead of stretching the paper past its maximum width. */
+  min-width: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.scrap.is-flipped .scrap__inner {
+  transform: rotateY(180deg);
+}
+
+.scrap__face {
+  grid-area: 1 / 1;
+  position: relative;
+  min-width: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.scrap__face--back {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  min-height: 100%;
+  transform: rotateY(180deg);
+}
+
+/* Covers the scrap so its focus ring outlines the whole paper. Pointer clicks pass
+   through to the scrap (handled in interactions.ts) so lyric text stays selectable. */
+.scrap__flip {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: none;
+}
+.scrap__flip:focus-visible {
+  outline: 3px dashed var(--chalk);
+  outline-offset: 6px;
 }
 
 /* The sheet itself: a flat colour turned into paper by an SVG filter. */
@@ -175,7 +241,7 @@
   margin: 0;
   padding: var(--scrap-padding);
   color: var(--ink-color);
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
   /* Ink soaks into the paper rather than sitting on top of it. */
   mix-blend-mode: multiply;
   filter: var(--ink-filter);
@@ -191,6 +257,124 @@
 /* A blank line in the lyric is a stanza break. */
 .scrap__line:empty {
   height: 1lh;
+}
+
+/* The song, pencilled faintly in the bottom margin, shown when pointed at or focused. */
+.scrap__peek {
+  position: absolute;
+  right: 1.1rem;
+  bottom: 0.3rem;
+  left: 1.1rem;
+  overflow: hidden;
+  font-family: 'Caveat', cursive, sans-serif;
+  font-size: 1.1rem;
+  line-height: 1.3;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--note-color);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.scrap:focus-within .scrap__peek {
+  opacity: 0.9;
+}
+@media (hover: hover) {
+  .scrap:hover .scrap__peek {
+    opacity: 0.9;
+  }
+}
+
+/* ---------- back of the scrap: song details ---------- */
+
+.scrap__details {
+  position: relative;
+  padding: var(--scrap-padding);
+  color: var(--ink-color);
+  font-family: 'Special Elite', 'Courier New', monospace;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+  mix-blend-mode: multiply;
+}
+.scrap__details p {
+  margin: 0;
+}
+.scrap__song-title {
+  margin-bottom: 0.2rem;
+  font-family: 'Caveat', cursive, sans-serif;
+  font-weight: 600;
+  font-size: 1.9rem;
+  line-height: 1.05;
+}
+.scrap__release {
+  opacity: 0.85;
+}
+.scrap__translation {
+  margin-top: 0.8rem;
+}
+.scrap__label {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.scrap__translation-text {
+  font-family: 'Caveat', cursive, sans-serif;
+  font-size: 1.4rem;
+  line-height: 1.15;
+  color: var(--note-color);
+}
+.scrap__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.2rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.scrap__links a {
+  color: var(--link-color);
+  text-decoration: underline wavy;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.scrap__links a:focus-visible {
+  outline: 2px solid var(--link-color);
+  outline-offset: 3px;
+}
+.scrap__link-symbol {
+  margin-right: 0.3em;
+}
+
+/* For anyone who prefers less motion: no lifting, and the scrap cross-fades to its back
+   instead of turning over in 3D. */
+@media (prefers-reduced-motion: reduce) {
+  .scrap,
+  .scrap:hover {
+    transition: none;
+    transform: rotate(var(--tilt, 0deg));
+  }
+  .scrap__inner,
+  .scrap.is-flipped .scrap__inner {
+    transition: none;
+    transform: none;
+  }
+  .scrap__face {
+    transition: opacity 0.2s ease;
+  }
+  .scrap__face--back {
+    transform: none;
+    opacity: 0;
+  }
+  .scrap.is-flipped .scrap__face--front {
+    opacity: 0;
+  }
+  .scrap.is-flipped .scrap__face--back {
+    opacity: 1;
+  }
 }
 
 /* ---------- papers ---------- */

@@ -81,7 +81,7 @@ describe('keepWallLaidOut', () => {
     const element = makeScrap('a');
     wall.append(element);
 
-    const stop = keepWallLaidOut(wall, [{ element, tilt: 0 }]);
+    const { stop } = keepWallLaidOut(wall, [{ element, tilt: 0 }]);
     stop();
 
     expect(element.style.top).not.toBe('');
@@ -93,8 +93,9 @@ describe('keepWallLaidOut', () => {
     const element = makeScrap('a');
     wall.append(element);
 
-    const stop = keepWallLaidOut(wall, [{ element, tilt: 0 }]);
+    const { ready, stop } = keepWallLaidOut(wall, [{ element, tilt: 0 }]);
     await vi.runAllTimersAsync();
+    await ready;
     stop();
 
     expect(wall.classList.contains(LAID_OUT_CLASS)).toBe(true);

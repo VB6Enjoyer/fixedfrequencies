@@ -29,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Marginalia theme (`src/theme/marginalia/`): every lyric is drawn as a textured paper scrap (torn notebook page, aged paper, kraft, index card, sticky note or receipt) written in ballpoint, fountain pen, pencil, marker, typewriter or old print, with tape. Paper, ink, tilt and tape are picked at random per lyric but stay the same on every visit.
 - Self-hosted handwriting and typewriter fonts (Caveat, Homemade Apple, IM Fell English, Reenie Beanie, Special Elite) with their licences, so the site makes no requests to Google.
 - Scattered desk layout (`src/theme/marginalia/layout.ts`): scraps are strewn across a wood-grain desk in loose, tilted columns, with paper edges and tape overlapping but never covering another lyric's text. Phones get a loose single column. The arrangement is the same on every visit and rearranges when the window width changes.
+- Click a scrap, or tab to it and press Enter or Space, to flip it over and read the song, artist, album, year, English translation and Spotify/YouTube links on the back (`src/theme/marginalia/scrap.ts`, `interactions.ts`). One scrap is flipped at a time; clicking the desk or pressing Escape turns it back. Hovering a scrap pencils the song's name in its margin.
+- Shareable links to a lyric: the address follows the flipped scrap (e.g. `/#la-tarde-1kdhylm`), and opening such a link scrolls to that scrap and flips it.
+- Accessibility for the scraps: each has a real button with its song named for screen readers, back-side links can't be reached until the scrap is flipped, links say they open in a new tab, and flipping cross-fades instead of spinning when reduced motion is requested.
 
 ### Changed
 

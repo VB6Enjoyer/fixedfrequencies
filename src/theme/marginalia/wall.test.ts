@@ -26,7 +26,7 @@ describe('renderMarginalia', () => {
 
     renderMarginalia(root, contentWithLyrics('one'));
 
-    expect(root.querySelector('h1')?.textContent).toBe('Test Site');
+    expect(root.querySelector('header > h1')?.textContent).toBe('Test Site');
     expect(document.title).toBe('Test Site');
   });
 

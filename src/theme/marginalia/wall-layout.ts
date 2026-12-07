@@ -15,6 +15,7 @@ export interface WallScrap {
 /** Reads a scrap's size and text box from the page. Offsets ignore CSS transforms. */
 export function measureScrap({ element, tilt }: WallScrap): LayoutItem {
   const text = element.querySelector<HTMLElement>('.scrap__text');
+  const offset = text ? offsetWithin(text, element) : { left: 0, top: 0 };
   const padding = text ? getComputedStyle(text) : undefined;
   const paddingLeft = parseFloat(padding?.paddingLeft ?? '0') || 0;
   const paddingRight = parseFloat(padding?.paddingRight ?? '0') || 0;
@@ -25,13 +26,27 @@ export function measureScrap({ element, tilt }: WallScrap): LayoutItem {
     width: element.offsetWidth,
     height: element.offsetHeight,
     text: {
-      x: (text?.offsetLeft ?? 0) + paddingLeft,
-      y: (text?.offsetTop ?? 0) + paddingTop,
+      x: offset.left + paddingLeft,
+      y: offset.top + paddingTop,
       width: Math.max(0, (text?.clientWidth ?? 0) - paddingLeft - paddingRight),
       height: Math.max(0, (text?.clientHeight ?? 0) - paddingTop - paddingBottom),
     },
     tilt,
   };
+}
+
+/** Position of `element` relative to `ancestor`, summed through nested positioned boxes. */
+function offsetWithin(element: HTMLElement, ancestor: HTMLElement): { left: number; top: number } {
+  let left = 0;
+  let top = 0;
+  let current: HTMLElement | null = element;
+  while (current && current !== ancestor) {
+    left += current.offsetLeft;
+    top += current.offsetTop;
+    const parent: Element | null = current.offsetParent;
+    current = parent instanceof HTMLElement && ancestor.contains(parent) ? parent : null;
+  }
+  return { left, top };
 }
 
 /** Moves each scrap to its place and sizes the wall to fit them all. */
@@ -56,9 +71,13 @@ export function applyLayout(
  * change scrap sizes) and whenever the wall's width changes. Height-only changes, like a
  * phone's address bar appearing, are ignored so scraps don't jump around needlessly.
  *
- * @returns a function that stops watching.
+ * @returns `ready`, which resolves once the wall is laid out with its fonts and shown, and
+ *   `stop`, which stops watching.
  */
-export function keepWallLaidOut(wall: HTMLElement, scraps: readonly WallScrap[]): () => void {
+export function keepWallLaidOut(
+  wall: HTMLElement,
+  scraps: readonly WallScrap[],
+): { ready: Promise<void>; stop: () => void } {
   let laidOutWidth = -1;
   let pendingFrame = 0;
 
@@ -86,16 +105,17 @@ export function keepWallLaidOut(wall: HTMLElement, scraps: readonly WallScrap[])
   const fonts = typeof document.fonts === 'undefined' ? undefined : document.fonts;
   fonts?.addEventListener('loadingdone', scheduleLayout);
 
-  void waitForFonts(fonts).then(() => {
+  const ready = waitForFonts(fonts).then(() => {
     layOut();
     wall.classList.add(LAID_OUT_CLASS);
   });
 
-  return () => {
+  const stop = (): void => {
     resizeObserver?.disconnect();
     fonts?.removeEventListener('loadingdone', scheduleLayout);
     if (pendingFrame !== 0) cancelAnimationFrame(pendingFrame);
   };
+  return { ready, stop };
 }
 
 // The first layOut() measured the scraps, which makes the browser start loading the

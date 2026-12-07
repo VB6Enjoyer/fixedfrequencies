@@ -26,11 +26,11 @@ describe('mountApp', () => {
 
   it('replaces whatever the root already contained', async () => {
     const root = document.createElement('div');
-    root.innerHTML = '<p>stale</p>';
+    root.innerHTML = '<p id="stale">stale</p>';
 
     await mountApp(root, () => Promise.resolve(content));
 
-    expect(root.querySelector('p')).toBeNull();
+    expect(root.querySelector('#stale')).toBeNull();
   });
 
   it('shows the content problems when loading fails with a content error', async () => {
