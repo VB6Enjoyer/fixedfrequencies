@@ -93,6 +93,16 @@ describe('validateContent', () => {
     expect(problemsFor(content)[0]).toMatch(/"lang": must be a language code/);
   });
 
+  it('lists the allowed values when a paper override is misspelled', () => {
+    const content = minimalRawContent() as unknown as {
+      songs: { lyrics: Record<string, unknown>[] }[];
+    };
+    content.songs[0]!.lyrics[0]!['paper'] = 'napkin';
+    expect(problemsFor(content)).toEqual([
+      'Song 1 ("Song One" by Artist One) › lyric 1 › "paper": must be one of: notebook, aged, kraft, index-card, sticky-note, receipt',
+    ]);
+  });
+
   it('explains that the year must be a four-digit number', () => {
     const content = minimalRawContent() as unknown as { songs: Record<string, unknown>[] };
     content.songs[0]!['year'] = '1998';

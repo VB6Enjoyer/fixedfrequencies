@@ -24,6 +24,8 @@ export function normalizeContent(raw: RawContent, contentUrl: URL): Content {
         song,
         ...(rawLyric.lang !== undefined && { lang: rawLyric.lang }),
         ...(rawLyric.translation !== undefined && { translation: rawLyric.translation.trim() }),
+        ...(rawLyric.paper !== undefined && { paper: rawLyric.paper }),
+        ...(rawLyric.ink !== undefined && { ink: rawLyric.ink }),
       };
     });
   });

@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Working-style rules in `CLAUDE.md` (read before editing, smallest change, verify before claiming done).
 - `/changelog` and `/pr` slash commands in `.claude/commands/`.
 - Prettier formatting, `.editorconfig`, a pre-commit hook (lint-staged) and a `Format` CI check.
+- Optional `paper` and `ink` fields on each lyric in `content.json` to choose how it looks (e.g. `"paper": "sticky-note", "ink": "typewriter"`) instead of leaving it to chance.
 
 ### Changed
 

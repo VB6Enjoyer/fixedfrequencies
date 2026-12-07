@@ -49,6 +49,15 @@ describe('normalizeContent', () => {
     expect(lyric!.translation).toBe('hi \n there');
   });
 
+  it('keeps paper and ink overrides chosen by the author', () => {
+    const raw = minimalRawContent();
+    raw.songs[0]!.lyrics[0] = { text: 'x', paper: 'receipt', ink: 'typewriter' };
+
+    const [lyric] = normalizeContent(raw, CONTENT_URL).lyrics;
+
+    expect(lyric).toMatchObject({ paper: 'receipt', ink: 'typewriter' });
+  });
+
   it('resolves cover and sticker paths against the content file URL', () => {
     const raw = minimalRawContent();
     raw.songs[0]!.cover = 'covers/my cover.jpg';

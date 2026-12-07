@@ -31,12 +31,16 @@
       "type": "array",
       "minItems": 1,
       "description": "Songs, each with one or more lyric excerpts.",
-      "items": { "$ref": "#/definitions/song" }
+      "items": {
+        "$ref": "#/definitions/song"
+      }
     },
     "stickers": {
       "type": "array",
       "description": "Decorative images scattered around the page.",
-      "items": { "$ref": "#/definitions/sticker" }
+      "items": {
+        "$ref": "#/definitions/sticker"
+      }
     }
   },
   "definitions": {
@@ -45,9 +49,21 @@
       "required": ["title", "artist", "lyrics"],
       "additionalProperties": false,
       "properties": {
-        "title": { "type": "string", "minLength": 1, "description": "Song title." },
-        "artist": { "type": "string", "minLength": 1, "description": "Artist or band." },
-        "album": { "type": "string", "minLength": 1, "description": "Album the song is on." },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Song title."
+        },
+        "artist": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Artist or band."
+        },
+        "album": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Album the song is on."
+        },
         "year": {
           "type": "integer",
           "minimum": 1000,
@@ -64,15 +80,23 @@
           "description": "Where to listen to the song.",
           "additionalProperties": false,
           "properties": {
-            "spotify": { "$ref": "#/definitions/httpsUrl", "description": "Spotify link." },
-            "youtube": { "$ref": "#/definitions/httpsUrl", "description": "YouTube link." }
+            "spotify": {
+              "$ref": "#/definitions/httpsUrl",
+              "description": "Spotify link."
+            },
+            "youtube": {
+              "$ref": "#/definitions/httpsUrl",
+              "description": "YouTube link."
+            }
           }
         },
         "lyrics": {
           "type": "array",
           "minItems": 1,
           "description": "Excerpts from this song. Keep them short.",
-          "items": { "$ref": "#/definitions/lyric" }
+          "items": {
+            "$ref": "#/definitions/lyric"
+          }
         }
       }
     },
@@ -101,7 +125,20 @@
           "type": "array",
           "uniqueItems": true,
           "description": "Free-form labels like moods or themes. Reserved for future filters.",
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "paper": {
+          "enum": ["notebook", "aged", "kraft", "index-card", "sticky-note", "receipt"],
+          "description": "Optional: force the paper this lyric is written on instead of a random one.",
+          "errorHint": "must be one of: notebook, aged, kraft, index-card, sticky-note, receipt"
+        },
+        "ink": {
+          "enum": ["ballpoint", "fountain-pen", "pencil", "marker", "typewriter", "print"],
+          "description": "Optional: force the pen or type this lyric is written with instead of a random one.",
+          "errorHint": "must be one of: ballpoint, fountain-pen, pencil, marker, typewriter, print"
         }
       }
     },

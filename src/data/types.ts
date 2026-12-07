@@ -1,3 +1,5 @@
+import type { InkType, PaperType } from './style-overrides';
+
 /**
  * Shape of `content.json` exactly as written by hand. Mirrors `content.schema.json`;
  * keep the two in sync.
@@ -28,6 +30,8 @@ export interface RawLyric {
   lang?: string;
   translation?: string;
   tags?: string[];
+  paper?: PaperType;
+  ink?: InkType;
 }
 
 export interface RawSticker {
@@ -71,6 +75,10 @@ export interface Lyric {
   lang?: string;
   translation?: string;
   tags: string[];
+  /** Author-chosen paper; themes pick one when absent. */
+  paper?: PaperType;
+  /** Author-chosen pen or type; themes pick one when absent. */
+  ink?: InkType;
   song: Song;
 }
 
