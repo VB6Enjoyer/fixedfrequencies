@@ -1,8 +1,8 @@
 import { mountApp } from './app';
+import { CONTENT_PATH } from './content-path';
 import { loadContent } from './data/load';
 
 const APP_ROOT_ID = 'app';
-const CONTENT_PATH = 'content/content.json';
 
 const root = document.getElementById(APP_ROOT_ID);
 if (!root) {

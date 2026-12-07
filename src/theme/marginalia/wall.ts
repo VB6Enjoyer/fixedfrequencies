@@ -1,5 +1,6 @@
 import './marginalia.css';
-import type { Content } from '../../data/types';
+import type { Content, Site } from '../../data/types';
+import { renderAboutScrap } from './about';
 import { createDecorations } from './decorations';
 import { createFilterDefinitions, WOOD_FILTER_ID } from './filters';
 import { enableInteractions } from './interactions';
@@ -9,9 +10,9 @@ import { keepWallLaidOut, type WallDecoration, type WallScrap } from './wall-lay
 
 /**
  * Renders the whole site in the Marginalia (scrapbook) theme into `root`, replacing
- * anything already there: lyric scraps with album covers, stickers and stains around
- * them. Keeps everything arranged as the window changes, and makes scraps flip to show
- * their song.
+ * anything already there: the title, an about note, lyric scraps with album covers,
+ * stickers and stains around them, and a footer. Keeps everything arranged as the window
+ * changes, and makes scraps flip to show their song.
  *
  * @returns a function that stops the automatic re-arranging and removes listeners.
  */
@@ -31,13 +32,20 @@ export function renderMarginalia(root: HTMLElement, content: Content): () => voi
     return { element: renderScrap(lyric, style, options), tilt: style.tilt };
   });
 
+  const about = renderAboutScrap(content.site);
   const wall = document.createElement('main');
   wall.className = 'wall';
   const decorations = createDecorations(content);
-  wall.append(...stackingOrder(scraps, decorations));
+  wall.append(about.element, ...stackingOrder(scraps, decorations));
 
-  root.replaceChildren(createFilterDefinitions(), createDesk(), header, wall);
-  const layout = keepWallLaidOut(wall, scraps, decorations);
+  root.replaceChildren(
+    createFilterDefinitions(),
+    createDesk(),
+    header,
+    wall,
+    createFooter(content.site),
+  );
+  const layout = keepWallLaidOut(wall, [about, ...scraps], decorations);
   const disableInteractions = enableInteractions(wall, layout.ready);
   return () => {
     layout.stop();
@@ -70,4 +78,17 @@ function stackingOrder(
         .map((decoration) => decoration.element),
     ]),
   ];
+}
+
+// A pencilled note at the bottom of the desk pointing to where the site can be copied.
+function createFooter(site: Site): HTMLElement {
+  const footer = document.createElement('footer');
+  footer.className = 'site-footer';
+  const note = document.createElement('p');
+  const link = document.createElement('a');
+  link.href = site.repositoryUrl;
+  link.textContent = 'Make your own';
+  note.append('Want a wall like this? ', link, '. The whole site is free to copy.');
+  footer.append(note);
+  return footer;
 }

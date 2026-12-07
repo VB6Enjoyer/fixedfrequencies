@@ -24,6 +24,20 @@
         "translationLanguage": {
           "$ref": "#/definitions/languageCode",
           "description": "Language that translations are written in. Defaults to \"en\"."
+        },
+        "description": {
+          "type": "string",
+          "pattern": "\\S",
+          "errorHint": "must contain some text",
+          "description": "A sentence or two about the site, shown on the about note and in search results and link previews."
+        },
+        "repository": {
+          "$ref": "#/definitions/httpsUrl",
+          "description": "Where people can copy the site, linked as \"make your own\". Defaults to the original fixedfrequencies repository."
+        },
+        "url": {
+          "$ref": "#/definitions/httpsUrl",
+          "description": "The address the site is published at, e.g. \"https://you.github.io/fixedfrequencies/\". Needed for the preview image when the link is shared."
         }
       }
     },

@@ -55,7 +55,7 @@ export function enableInteractions(wall: HTMLElement, wallReady: Promise<void>):
   const handleClick = (event: MouseEvent): void => {
     const target = event.target instanceof Element ? event.target : null;
     const scrap = target?.closest<HTMLElement>('.scrap');
-    if (!scrap || !wall.contains(scrap)) {
+    if (!scrap || !wall.contains(scrap) || !isFlippable(scrap)) {
       if (flipped) flip(undefined);
       return;
     }
@@ -73,7 +73,7 @@ export function enableInteractions(wall: HTMLElement, wallReady: Promise<void>):
   const openFromHash = (): void => {
     const id = parseLyricHash(window.location.hash);
     const scrap = id ? wall.querySelector<HTMLElement>(`.scrap[id="${id}"]`) : null;
-    if (!scrap) return;
+    if (!scrap || !isFlippable(scrap)) return;
     flip(scrap);
     scrap.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     scrap.querySelector<HTMLElement>('.scrap__flip')?.focus({ preventScroll: true });
@@ -102,6 +102,11 @@ function updateUrl(lyricId: string | undefined): void {
   const hash = lyricId ? `#${lyricId}` : '';
   if (window.location.hash === hash) return;
   history.replaceState(history.state, '', `${pathname}${search}${hash}`);
+}
+
+// Lyric scraps have a back to turn to; notes like the about card don't.
+function isFlippable(scrap: HTMLElement): boolean {
+  return scrap.querySelector('.scrap__flip') !== null;
 }
 
 // Lets people select and copy lyric text without the scrap flipping under them.

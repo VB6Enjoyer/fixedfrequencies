@@ -36,10 +36,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stickers from `content.json`'s `stickers` list, spread along the wall with a die-cut white border and shadow. A sticker's `alt` text is read to screen readers; leave it empty for purely decorative ones.
 - Paper clips holding some scraps instead of tape, and coffee rings on the desk beside others.
 - Covers and stickers never cover lyric text, load lazily, and let clicks through to the scrap underneath. If an image is missing, the console names the file to fix.
+- Optional `description`, `repository` and `url` fields in `content.json`'s `site`: what the site is, where to copy it from, and where it's published. `repository` and `url` must use `https://`.
+- An "About this wall" index card at the start of the wall (`src/theme/marginalia/about.ts`) with the site's description, how to flip a scrap, and a credit that all lyrics belong to their artists and songwriters.
+- A footer with a "Make your own" link to the site's repository (`site.repository`, this project's by default).
+- Favicon and home-screen icon (`public/favicon.svg`, `public/apple-touch-icon.png`), and a desk-brown browser colour.
+- Description and link-preview tags written into `index.html` at build time from `site.description` (`build/prerender-shell.ts`). When `site.url` is set, shared links also show a picture of the wall (`public/social-preview.jpg`).
 
 ### Changed
 
 - The project now requires Node.js 22.12 or newer (`package.json` `engines`).
 - The package is now an ES module (`"type": "module"`); the commitlint config moved to `commitlint.config.cjs`.
+- The site title now appears as soon as the page opens, before any script runs: the build writes it into `index.html` from `content.json` (`build/prerender-shell.ts`). `content.json` also starts downloading right away instead of after the scripts.
+- The wall is laid out one time fewer while the page loads (`src/theme/marginalia/wall-layout.ts`).
+- The site title is now written in marker on a strip of masking tape across the top of the desk.
 
 [Unreleased]: https://github.com/VB6Enjoyer/claude-project-template/commits/main

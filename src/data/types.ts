@@ -13,6 +13,9 @@ export interface RawContent {
 export interface RawSite {
   title: string;
   translationLanguage?: string;
+  description?: string;
+  repository?: string;
+  url?: string;
 }
 
 export interface RawSong {
@@ -56,6 +59,12 @@ export interface Content {
 export interface Site {
   title: string;
   translationLanguage: string;
+  /** What the site is, in a sentence or two. */
+  description: string;
+  /** Where to copy the site from (an `https:` URL). */
+  repositoryUrl: string;
+  /** Where the site is published, if the author said. Always an `https:` URL. */
+  url?: string;
 }
 
 export interface Song {

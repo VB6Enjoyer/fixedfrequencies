@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeContent } from '../../data/normalize';
 import { CONTENT_URL, minimalRawContent } from '../../test/fixtures';
+import { ABOUT_ID, LYRICS_CREDIT } from './about';
 import { renderMarginalia } from './wall';
 
 function contentWithLyrics(...texts: string[]) {
@@ -16,7 +17,7 @@ describe('renderMarginalia', () => {
 
     renderMarginalia(root, content);
 
-    expect([...root.querySelectorAll('.scrap')].map((scrap) => scrap.id)).toEqual(
+    expect([...root.querySelectorAll('figure.scrap')].map((scrap) => scrap.id)).toEqual(
       content.lyrics.map((lyric) => lyric.id),
     );
   });
@@ -35,7 +36,7 @@ describe('renderMarginalia', () => {
 
     renderMarginalia(root, contentWithLyrics('one'));
 
-    const scrap = root.querySelector<HTMLElement>('.scrap')!;
+    const scrap = root.querySelector<HTMLElement>('figure.scrap')!;
     const filterId = /url\(#(.+)\)/.exec(scrap.style.getPropertyValue('--paper-filter'))![1]!;
     expect(root.querySelector(`filter[id="${filterId}"]`)).not.toBeNull();
   });
@@ -62,14 +63,52 @@ describe('renderMarginalia', () => {
     renderMarginalia(root, normalizeContent(raw, CONTENT_URL))();
 
     const wall = [...root.querySelector('.wall')!.children];
-    const kind = (element: Element) =>
-      element.classList.contains('scrap')
-        ? 'scrap'
-        : element.className.replace('decoration decoration--', '');
+    const kind = (element: Element) => {
+      if (element.id === ABOUT_ID) return 'about';
+      if (element.classList.contains('scrap')) return 'scrap';
+      return element.className.replace('decoration decoration--', '');
+    };
     const sequence = `${wall.map(kind).join(' ')} `;
-    // Some stains first, then every scrap followed by its cover, with the sticker in there too.
-    expect(sequence).toMatch(/^(stain )+(scrap cover (sticker )?)+$/);
+    // The about note, some stains, then every scrap followed by its cover, with the sticker in
+    // there too.
+    expect(sequence).toMatch(/^about (stain )+(scrap cover (sticker )?)+$/);
     expect(sequence.match(/sticker/g)).toHaveLength(1);
+  });
+
+  it('starts the wall with an about note giving the site description and the lyrics credit', () => {
+    const root = document.createElement('div');
+    const raw = minimalRawContent();
+    raw.site.description = 'Songs I like.';
+
+    renderMarginalia(root, normalizeContent(raw, CONTENT_URL))();
+
+    const about = root.querySelector('.wall')!.firstElementChild!;
+    expect(about.id).toBe(ABOUT_ID);
+    expect(about.textContent).toContain('Songs I like.');
+    expect(about.textContent).toContain(LYRICS_CREDIT);
+  });
+
+  it('names the about note for assistive technology by its heading', () => {
+    const root = document.createElement('div');
+
+    renderMarginalia(root, contentWithLyrics('one'))();
+
+    const about = root.querySelector<HTMLElement>(`#${ABOUT_ID}`)!;
+    const heading = root.querySelector(`#${about.getAttribute('aria-labelledby')!}`);
+    expect(heading?.tagName).toBe('H2');
+  });
+
+  it('ends the page with a "Make your own" link to the repository', () => {
+    const root = document.createElement('div');
+    const raw = minimalRawContent();
+    raw.site.repository = 'https://example.test/my-fork';
+
+    renderMarginalia(root, normalizeContent(raw, CONTENT_URL))();
+
+    const link = root.querySelector<HTMLAnchorElement>('footer a')!;
+    expect(link.textContent).toBe('Make your own');
+    expect(link.href).toBe('https://example.test/my-fork');
+    expect(root.lastElementChild?.tagName).toBe('FOOTER');
   });
 
   it('renders the same styles on every visit', () => {

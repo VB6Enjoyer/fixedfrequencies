@@ -1,8 +1,7 @@
 import { ContentError } from './content-error';
 import { createLyricId } from './lyric-id';
+import { SITE_DEFAULTS } from './site-defaults';
 import type { Content, Lyric, RawContent, RawSong, Song } from './types';
-
-const DEFAULT_TRANSLATION_LANGUAGE = 'en';
 
 /**
  * Converts validated raw content into the model the site renders: lyrics flattened into
@@ -35,7 +34,10 @@ export function normalizeContent(raw: RawContent, contentUrl: URL): Content {
   return {
     site: {
       title: raw.site.title,
-      translationLanguage: raw.site.translationLanguage ?? DEFAULT_TRANSLATION_LANGUAGE,
+      translationLanguage: raw.site.translationLanguage ?? SITE_DEFAULTS.translationLanguage,
+      description: raw.site.description?.trim() ?? SITE_DEFAULTS.description,
+      repositoryUrl: raw.site.repository ?? SITE_DEFAULTS.repositoryUrl,
+      ...(raw.site.url !== undefined && { url: raw.site.url }),
     },
     lyrics,
     stickers: (raw.stickers ?? []).map((sticker) => ({

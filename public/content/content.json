@@ -2,7 +2,9 @@
   "$schema": "../../src/data/content.schema.json",
   "site": {
     "title": "fixedfrequencies",
-    "translationLanguage": "en"
+    "translationLanguage": "en",
+    "description": "Lines from songs I keep coming back to, torn out and taped to the desk.",
+    "repository": "https://github.com/VB6Enjoyer/fixedfrequencies"
   },
   "songs": [
     {

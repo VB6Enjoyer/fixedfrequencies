@@ -39,7 +39,7 @@ export function renderScrap(lyric: Lyric, style: ScrapStyle, options: ScrapOptio
   scrap.dataset['paper'] = style.paper;
   scrap.dataset['ink'] = style.ink;
   scrap.dataset['tape'] = style.tape;
-  applyStyleProperties(scrap, style);
+  applyScrapStyle(scrap, style);
 
   const inner = document.createElement('div');
   inner.className = 'scrap__inner';
@@ -50,7 +50,8 @@ export function renderScrap(lyric: Lyric, style: ScrapStyle, options: ScrapOptio
   return scrap;
 }
 
-function applyStyleProperties(scrap: HTMLElement, style: ScrapStyle): void {
+/** Sets the stylesheet's per-scrap properties (paper, ink, tilt, tape...) on a scrap element. */
+export function applyScrapStyle(scrap: HTMLElement, style: ScrapStyle): void {
   const properties: Record<string, string> = {
     '--tilt': `${style.tilt.toFixed(2)}deg`,
     '--tape-tilt': `${style.tapeTilt.toFixed(2)}deg`,
