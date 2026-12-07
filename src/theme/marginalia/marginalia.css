@@ -556,6 +556,43 @@
   line-height: 1.4;
 }
 
+/* ---------- putting things on the wall ---------- */
+
+/* Paper, covers, photos and stickers arrive as they scroll into view (placement.ts): each
+   zooms down onto the wall and settles, then its tape or clip is pressed on. */
+.is-unplaced {
+  opacity: 0;
+}
+.is-placed {
+  animation: place-on-wall 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) var(--place-delay, 0ms) backwards;
+}
+.is-placed :is(.scrap__tape, .scrap__clip, .decoration__tape) {
+  animation: press-tape-on 0.3s ease-out calc(var(--place-delay, 0ms) + 0.45s) backwards;
+}
+@keyframes place-on-wall {
+  from {
+    opacity: 0;
+    scale: 1.12;
+  }
+  70% {
+    opacity: 1;
+    scale: 0.985;
+  }
+}
+@keyframes press-tape-on {
+  from {
+    opacity: 0;
+    scale: 1.3;
+    translate: 0 -0.4rem;
+  }
+}
+/* A printed page shows everything, scrolled to or not. */
+@media print {
+  .is-unplaced {
+    opacity: 1;
+  }
+}
+
 /* ---------- about note ---------- */
 
 /* A typed index card from the owner. It doesn't flip, so it doesn't act clickable. */

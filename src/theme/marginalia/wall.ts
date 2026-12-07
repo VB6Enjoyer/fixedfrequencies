@@ -4,6 +4,7 @@ import { renderAboutScrap } from './about';
 import { createDecorations } from './decorations';
 import { createFilterDefinitions, WOOD_FILTER_ID } from './filters';
 import { enableInteractions } from './interactions';
+import { placeOnScroll } from './placement';
 import { renderScrap } from './scrap';
 import { pickScrapStyle } from './scrap-style';
 import { keepWallLaidOut, type WallDecoration, type WallScrap } from './wall-layout';
@@ -12,7 +13,8 @@ import { keepWallLaidOut, type WallDecoration, type WallScrap } from './wall-lay
  * Renders the whole site in the Marginalia (scrapbook) theme into `root`, replacing
  * anything already there: the title, an about note, lyric scraps with album covers,
  * stickers and stains around them, and a footer. Keeps everything arranged as the window
- * changes, and makes scraps flip to show their song.
+ * changes, puts things on the wall as they scroll into view, and makes scraps flip to show
+ * their song.
  *
  * @returns a function that stops the automatic re-arranging and removes listeners.
  */
@@ -47,9 +49,18 @@ export function renderMarginalia(root: HTMLElement, content: Content): () => voi
   );
   const layout = keepWallLaidOut(wall, [about, ...scraps], decorations);
   const disableInteractions = enableInteractions(wall, layout.ready);
+  const stopPlacing = placeOnScroll(
+    [
+      about.element,
+      ...scraps.map(({ element }) => element),
+      ...decorations.filter(({ layer }) => layer === 'above').map(({ element }) => element),
+    ],
+    layout.ready,
+  );
   return () => {
     layout.stop();
     disableInteractions();
+    stopPlacing();
   };
 }
 

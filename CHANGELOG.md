@@ -45,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A "Make your own" guide in the README: fork the site, turn on Actions and Pages, edit `content.json`, add covers and stickers and replace the preview picture, all from GitHub's website.
 - A content guide (`docs/content-guide.md`) covering every `content.json` field, choosing a lyric's paper and ink, images, shared links, and what each common error message means.
 - Description and link-preview tags written into `index.html` at build time from `site.description` (`build/prerender-shell.ts`). When `site.url` is set, shared links also show a picture of the wall (`public/social-preview.jpg`).
+- Scraps, covers, photos and stickers are put up as they scroll into view: each one zooms down onto the wall, and its tape or paper clip goes on last. Things that come into view together land one after another. Not with reduced motion, and a printed page shows everything (`src/theme/marginalia/placement.ts`, `marginalia.css`).
 
 ### Changed
 
