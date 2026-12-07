@@ -6,10 +6,10 @@ listen, and a translation when it isn't in English.
 
 See it live at <https://vb6enjoyer.github.io/fixedfrequencies/>.
 
-It runs fully in the browser. All content will live in a single JSON file, so anyone can fork the
-site and make it their own.
+It runs fully in the browser. All content lives in a single JSON file, so anyone can fork the
+site and make it their own: see [Make your own](#make-your-own).
 
-> Work in progress. See [`docs/plan.md`](docs/plan.md) for the build plan and
+> See [`docs/plan.md`](docs/plan.md) for how the site was built and
 > [`docs/ideas.md`](docs/ideas.md) for future themes and features.
 
 ## Requirements
@@ -35,12 +35,53 @@ npm run dev
 | `npm run typecheck` | Check types without building                  |
 | `npm run format`    | Format all files with Prettier                |
 
+## Make your own
+
+You can run your own wall without installing anything, using only GitHub's website. Each step
+is done once.
+
+1. **Fork this repository:** click **Fork** at the top of its GitHub page. Name your copy
+   whatever you like; that name becomes part of your site's address.
+2. **Turn on Actions:** in your fork, open the **Actions** tab and click **I understand my
+   workflows, go ahead and enable them**. Then click **CI** in the list on the left, open the
+   **⋯** menu and choose **Disable workflow**. CI checks this repository's sample wall and
+   would fail once your content is different. Turn it back on if you change the code.
+3. **Turn on Pages:** in your fork's **Settings → Pages**, set **Source** to **GitHub Actions**.
+4. **Make it yours:** open `public/content/content.json` and click the pencil icon to edit it.
+   In `site`, set:
+   - `title`: your site's name;
+   - `description`: a sentence or two about it;
+   - `repository`: your fork's address, such as `https://github.com/you/my-wall`;
+   - `url`: where it will be published, `https://<your username>.github.io/<your fork's name>/`,
+     with your username in lowercase.
+
+   Then replace the sample songs with yours. [`docs/content-guide.md`](docs/content-guide.md)
+   explains every field.
+
+5. **Publish:** click **Commit changes** and commit straight to `main`. The **Deploy** workflow
+   checks the file, builds the site and publishes it, usually within two minutes. Your site is
+   then at the `url` you set. Every later commit to `main` publishes again.
+6. **Add covers and stickers** (optional): in `public/content/`, use **Add file → Upload
+   files** to add images to `covers/` or `stickers/`, then name them in `content.json`, such as
+   `"cover": "covers/my-album.jpg"`. Delete the sample images you no longer use.
+7. **Replace the preview picture:** links to your site show `public/social-preview.jpg`, a
+   1200 × 630 picture of this wall. Upload a screenshot of yours with the same name, or remove
+   `url` from `content.json` to share links without a picture. You can also replace the icon,
+   `public/favicon.svg` and `public/apple-touch-icon.png`.
+
+If the file has a mistake, the deploy stops and your live site stays as it was. Open the
+failed **Deploy** run in the **Actions** tab, then the **build** job, and expand **Run npm
+test**. It lists each problem in plain language, naming the song and lyric. The
+[content guide](docs/content-guide.md#when-somethings-wrong) explains the common ones.
+
+To preview changes on your own computer before publishing, install Node.js 22.12 or newer and
+see [Getting started](#getting-started): the page shows any mistakes as you save.
+
 ## Deployment
 
 Every push to `main` builds the site and publishes it to GitHub Pages
-(`.github/workflows/deploy.yml`). To publish your own copy, turn Pages on once: in the
-repository's **Settings → Pages**, set **Source** to **GitHub Actions**. The build uses relative
-paths, so it works under any repository name and on a custom domain without changes.
+(`.github/workflows/deploy.yml`), once Pages' source is set to GitHub Actions. The build uses
+relative paths, so it works under any repository name and on a custom domain without changes.
 
 ## License
 
