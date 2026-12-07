@@ -39,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Optional `description`, `repository` and `url` fields in `content.json`'s `site`: what the site is, where to copy it from, and where it's published. `repository` and `url` must use `https://`.
 - An "About this wall" index card at the start of the wall (`src/theme/marginalia/about.ts`) with the site's description, how to flip a scrap, and a credit that all lyrics belong to their artists and songwriters.
 - A footer with a "Make your own" link to the site's repository (`site.repository`, this project's by default).
+- Favicon and home-screen icon (`public/favicon.svg`, `public/apple-touch-icon.png`), and a desk-brown browser colour.
+- Description and link-preview tags written into `index.html` at build time from `site.description` (`build/prerender-shell.ts`). When `site.url` is set, shared links also show a picture of the wall (`public/social-preview.jpg`).
 
 ### Changed
 
