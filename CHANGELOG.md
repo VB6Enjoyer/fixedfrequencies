@@ -55,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A copy of the site with no covers or stickers, or without a `stickers` list, no longer fails to deploy (`src/data/sample-content.test.ts`). The deploy log now names images that `content.json` mentions but that aren't in `public/content/`.
 - Coffee rings no longer slide over the wood when you scroll: the desk now scrolls with the page instead of staying fixed behind it (`src/theme/marginalia/marginalia.css`).
 
 [Unreleased]: https://github.com/VB6Enjoyer/claude-project-template/commits/main
