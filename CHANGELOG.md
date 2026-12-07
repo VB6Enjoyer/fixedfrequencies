@@ -48,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The package is now an ES module (`"type": "module"`); the commitlint config moved to `commitlint.config.cjs`.
 - The site title now appears as soon as the page opens, before any script runs: the build writes it into `index.html` from `content.json` (`build/prerender-shell.ts`). `content.json` also starts downloading right away instead of after the scripts.
 - The wall is laid out one time fewer while the page loads (`src/theme/marginalia/wall-layout.ts`).
+- The built site uses relative paths (`vite.config.ts`), so the same build works in a GitHub Pages project folder, under any fork's repository name, and on a custom domain.
 - The site title is now written in marker on a strip of masking tape across the top of the desk.
 
 [Unreleased]: https://github.com/VB6Enjoyer/claude-project-template/commits/main
