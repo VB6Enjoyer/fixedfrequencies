@@ -31,3 +31,8 @@ npm run dev
 | `npm test`          | Run the test suite once                       |
 | `npm run typecheck` | Check types without building                  |
 | `npm run format`    | Format all files with Prettier                |
+
+## License
+
+Public domain, under [The Unlicense](LICENSE). Fork it, copy it, change it, do whatever you like.
+Lyrics, album covers and other content belong to their respective artists.

@@ -18,7 +18,7 @@
     "lint": "npm run format:check"
   },
   "keywords": [],
-  "license": "UNLICENSED",
+  "license": "Unlicense",
   "engines": {
     "node": ">=22.12.0"
   },

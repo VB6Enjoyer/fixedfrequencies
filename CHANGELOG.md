@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Vitest test setup with a DOM environment (`vite.config.ts`).
 - `CI` GitHub Actions workflow that typechecks, tests and builds on pull requests and pushes to `main`.
 - Project README describing the site and how to run it.
+- `LICENSE`: the project is released into the public domain under The Unlicense.
 - Commit, PR-title and changelog enforcement (commitlint, Husky, GitHub Actions).
 - PR template organized by Keep a Changelog categories.
 - Code quality, comment, testing and security rules for Claude in `.claude/rules/`.
