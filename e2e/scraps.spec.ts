@@ -1,44 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { INK_TYPES, PAPER_TYPES } from '../src/data/style-overrides';
-
-const FONT_FAMILIES = [
-  'Caveat',
-  'Homemade Apple',
-  'IM Fell English',
-  'Reenie Beanie',
-  'Special Elite',
-];
-
-// Long lines and an unbreakable word stress wrapping in every font and paper.
-const STRESS_TEXT =
-  'a line that keeps going well past where a short scrap would end\n' +
-  'Supercalifragilisticexpialidociousness-without-any-spaces\nshort';
-
-/** Content with one lyric for every paper and ink combination. */
-function everyCombinationContent() {
-  return {
-    site: { title: 'Every combination' },
-    songs: PAPER_TYPES.flatMap((paper) =>
-      INK_TYPES.map((ink) => ({
-        title: `${paper} with ${ink}`,
-        artist: 'Test',
-        lyrics: [{ text: STRESS_TEXT, paper, ink }],
-      })),
-    ),
-  };
-}
-
-async function openWithContent(page: Page, content: unknown): Promise<void> {
-  await page.route('**/content/content.json', (route) => route.fulfill({ json: content }));
-  await page.goto('/');
-  await page.locator('.scrap').first().waitFor();
-  // fonts.ready alone can resolve before the browser has even started loading a font,
-  // so request each family explicitly before measuring anything.
-  await page.evaluate(
-    (families) => Promise.all(families.map((family) => document.fonts.load(`16px "${family}"`))),
-    FONT_FAMILIES,
-  );
-}
+import { expect, test } from '@playwright/test';
+import { everyCombinationContent, FONT_FAMILIES, openSite } from './helpers';
 
 test('the sample content renders as scraps without errors', async ({ page }) => {
   const errors: string[] = [];
@@ -47,8 +8,7 @@ test('the sample content renders as scraps without errors', async ({ page }) => 
     if (message.type() === 'error') errors.push(message.text());
   });
 
-  await page.goto('/');
-  await page.locator('.scrap').first().waitFor();
+  await openSite(page);
 
   await expect(page.locator('.scrap')).toHaveCount(10);
   expect(errors).toEqual([]);
@@ -60,7 +20,7 @@ test('every font loads from the site itself', async ({ page }) => {
     if (!request.url().startsWith('http://localhost')) externalRequests.push(request.url());
   });
 
-  await openWithContent(page, everyCombinationContent());
+  await openSite(page, everyCombinationContent());
 
   for (const family of FONT_FAMILIES) {
     expect(await page.evaluate((name) => document.fonts.check(`16px "${name}"`), family)).toBe(
@@ -76,7 +36,7 @@ for (const viewport of [
 ]) {
   test(`no paper and ink combination overflows on ${viewport.name}`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await openWithContent(page, everyCombinationContent());
+    await openSite(page, everyCombinationContent());
 
     const overflowing = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('.scrap')]
@@ -90,5 +50,18 @@ for (const viewport of [
 
     const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(pageWidth).toBeLessThanOrEqual(viewport.width);
+
+    // The wall clips sideways overflow, so also check nothing visible is cut off.
+    const offScreen = await page.evaluate(
+      (width) =>
+        [...document.querySelectorAll<HTMLElement>('.scrap__paper, .scrap__tape')]
+          .filter((part) => {
+            const rect = part.getBoundingClientRect();
+            return rect.left < 0 || rect.right > width;
+          })
+          .map((part) => `${part.className} of ${part.closest('.scrap')!.id}`),
+      viewport.width,
+    );
+    expect(offScreen).toEqual([]);
   });
 }
