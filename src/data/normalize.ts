@@ -1,7 +1,10 @@
 import { ContentError } from './content-error';
 import { createLyricId } from './lyric-id';
 import { SITE_DEFAULTS } from './site-defaults';
+import type { PhotoShape } from './style-overrides';
 import type { Content, Lyric, RawContent, RawSong, Song } from './types';
+
+const DEFAULT_PHOTO_SHAPE: PhotoShape = 'square';
 
 /**
  * Converts validated raw content into the model the site renders: lyrics flattened into
@@ -43,6 +46,12 @@ export function normalizeContent(raw: RawContent, contentUrl: URL): Content {
     stickers: (raw.stickers ?? []).map((sticker) => ({
       url: new URL(sticker.src, contentUrl).href,
       alt: sticker.alt,
+    })),
+    photos: (raw.photos ?? []).map((photo) => ({
+      url: new URL(photo.src, contentUrl).href,
+      alt: photo.alt,
+      shape: photo.shape ?? DEFAULT_PHOTO_SHAPE,
+      ...(photo.caption !== undefined && { caption: photo.caption.trim() }),
     })),
   };
 }

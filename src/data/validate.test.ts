@@ -26,6 +26,9 @@ describe('validateContent', () => {
     content.site.repository = 'https://github.com/someone/my-wall';
     content.site.url = 'https://someone.github.io/my-wall/';
     content.stickers = [{ src: 'stickers/star.png', alt: '' }];
+    content.photos = [
+      { src: 'photos/gig.jpg', alt: 'A crowd', caption: 'Rosario', shape: 'portrait' },
+    ];
     content.songs[0] = {
       title: 'Full',
       artist: 'Everything',
@@ -36,6 +39,26 @@ describe('validateContent', () => {
       lyrics: [{ text: 'hola', lang: 'es', translation: 'hello', tags: ['a', 'b'] }],
     };
     expect(() => validateContent(content)).not.toThrow();
+  });
+
+  it('names the photo and the accepted shapes when a shape is misspelled', () => {
+    const content = minimalRawContent();
+    content.photos = [
+      { src: 'photos/a.jpg', alt: '' },
+      { src: 'photos/b.jpg', alt: '', shape: 'round' as 'square' },
+    ];
+    expect(problemsFor(content)).toEqual([
+      'Photo 2 › "shape": must be one of: square, portrait, landscape',
+    ]);
+  });
+
+  it('requires alt text on a photo and a path inside the content folder', () => {
+    const content = minimalRawContent();
+    content.photos = [{ src: 'https://example.com/a.jpg' } as { src: string; alt: string }];
+    expect(problemsFor(content)).toEqual([
+      'Photo 1: is missing "alt"',
+      'Photo 1 › "src": must be a file path inside the content folder, like "covers/album.jpg", not a web address',
+    ]);
   });
 
   it('rejects a site description with no text', () => {

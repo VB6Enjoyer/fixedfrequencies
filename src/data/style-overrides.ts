@@ -21,5 +21,9 @@ export const INK_TYPES = [
   'print',
 ] as const;
 
+/** Shapes of photo print; keep in sync with the photo `shape` enum in the schema. */
+export const PHOTO_SHAPES = ['square', 'portrait', 'landscape'] as const;
+
 export type PaperType = (typeof PAPER_TYPES)[number];
 export type InkType = (typeof INK_TYPES)[number];
+export type PhotoShape = (typeof PHOTO_SHAPES)[number];

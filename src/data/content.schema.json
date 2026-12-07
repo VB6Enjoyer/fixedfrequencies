@@ -55,6 +55,13 @@
       "items": {
         "$ref": "#/definitions/sticker"
       }
+    },
+    "photos": {
+      "type": "array",
+      "description": "Your own photos, shown as instant photos scattered around the page.",
+      "items": {
+        "$ref": "#/definitions/photo"
+      }
     }
   },
   "definitions": {
@@ -168,6 +175,31 @@
         "alt": {
           "type": "string",
           "description": "Short description for screen readers. Use \"\" if purely decorative."
+        }
+      }
+    },
+    "photo": {
+      "type": "object",
+      "required": ["src", "alt"],
+      "additionalProperties": false,
+      "properties": {
+        "src": {
+          "$ref": "#/definitions/localPath",
+          "description": "Image file, relative to the content folder, e.g. \"photos/gig.jpg\"."
+        },
+        "alt": {
+          "type": "string",
+          "description": "Short description of the photo for screen readers. Use \"\" if purely decorative."
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Handwritten under the photo, e.g. \"Rosario, 2019\". Keep it short."
+        },
+        "shape": {
+          "enum": ["square", "portrait", "landscape"],
+          "description": "Shape of the print: square (the default), portrait (taller) or landscape (wider). The photo is cropped to fill it.",
+          "errorHint": "must be one of: square, portrait, landscape"
         }
       }
     },

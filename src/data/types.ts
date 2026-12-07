@@ -1,4 +1,4 @@
-import type { InkType, PaperType } from './style-overrides';
+import type { InkType, PaperType, PhotoShape } from './style-overrides';
 
 /**
  * Shape of `content.json` exactly as written by hand. Mirrors `content.schema.json`;
@@ -8,6 +8,7 @@ export interface RawContent {
   site: RawSite;
   songs: RawSong[];
   stickers?: RawSticker[];
+  photos?: RawPhoto[];
 }
 
 export interface RawSite {
@@ -42,6 +43,13 @@ export interface RawSticker {
   alt: string;
 }
 
+export interface RawPhoto {
+  src: string;
+  alt: string;
+  caption?: string;
+  shape?: PhotoShape;
+}
+
 /** Listening links for a song. Always `https:` URLs. */
 export interface SongLinks {
   spotify?: string;
@@ -54,6 +62,7 @@ export interface Content {
   /** Every lyric from every song, in file order. */
   lyrics: Lyric[];
   stickers: Sticker[];
+  photos: Photo[];
 }
 
 export interface Site {
@@ -95,4 +104,13 @@ export interface Sticker {
   /** Absolute URL of the image. */
   url: string;
   alt: string;
+}
+
+/** One of the author's own photos, not tied to a song. */
+export interface Photo {
+  /** Absolute URL of the image. */
+  url: string;
+  alt: string;
+  caption?: string;
+  shape: PhotoShape;
 }

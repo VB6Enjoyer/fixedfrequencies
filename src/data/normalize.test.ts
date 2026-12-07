@@ -39,6 +39,7 @@ describe('normalizeContent', () => {
     expect(content.site.repositoryUrl).toBe(SITE_DEFAULTS.repositoryUrl);
     expect(content.site).not.toHaveProperty('url');
     expect(content.stickers).toEqual([]);
+    expect(content.photos).toEqual([]);
     expect(content.lyrics[0]!.tags).toEqual([]);
     expect(content.lyrics[0]!.song.links).toEqual({});
   });
@@ -92,6 +93,26 @@ describe('normalizeContent', () => {
     );
     expect(content.stickers).toEqual([
       { url: 'https://example.test/site/content/stickers/star.png', alt: 'a star' },
+    ]);
+  });
+
+  it('resolves photo paths, trims captions and makes prints square unless told otherwise', () => {
+    const raw = minimalRawContent();
+    raw.photos = [
+      { src: 'photos/gig.jpg', alt: 'A crowd', caption: '  Rosario, 2019 ' },
+      { src: 'photos/beach.jpg', alt: '', shape: 'landscape' },
+    ];
+
+    const content = normalizeContent(raw, CONTENT_URL);
+
+    expect(content.photos).toEqual([
+      {
+        url: 'https://example.test/site/content/photos/gig.jpg',
+        alt: 'A crowd',
+        caption: 'Rosario, 2019',
+        shape: 'square',
+      },
+      { url: 'https://example.test/site/content/photos/beach.jpg', alt: '', shape: 'landscape' },
     ]);
   });
 

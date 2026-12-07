@@ -140,5 +140,19 @@
     { "src": "stickers/moon.svg", "alt": "" },
     { "src": "stickers/heart.svg", "alt": "" },
     { "src": "stickers/record.svg", "alt": "A vinyl record" }
+  ],
+  "photos": [
+    {
+      "src": "photos/rooftop.svg",
+      "alt": "A rooftop at dusk with string lights and the city skyline",
+      "caption": "the roof, last summer",
+      "shape": "landscape"
+    },
+    {
+      "src": "photos/soundcheck.svg",
+      "alt": "A microphone stand under a single spotlight on an empty stage",
+      "caption": "soundcheck",
+      "shape": "portrait"
+    }
   ]
 }

@@ -27,6 +27,7 @@ describe('public/content/content.json', () => {
     const images = [
       ...raw.songs.flatMap((song) => song.cover ?? []),
       ...(raw.stickers ?? []).map((sticker) => sticker.src),
+      ...(raw.photos ?? []).map((photo) => photo.src),
     ];
 
     const missing = images.filter((image) => !shippedFiles.has(image));

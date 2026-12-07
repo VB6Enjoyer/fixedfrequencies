@@ -1,4 +1,4 @@
-import type { Content, Lyric, Song, Sticker } from '../../data/types';
+import type { Content, Lyric, Photo, Song, Sticker } from '../../data/types';
 import { createSeededRandom, type SeededRandom } from '../../lib/random';
 import type { WallDecoration } from './wall-layout';
 
@@ -12,7 +12,15 @@ export const MISSING_IMAGE_CLASS = 'is-missing';
 export const STAIN_CHANCE = 0.3;
 
 const COVER_TILT = 8;
+const PHOTO_TILT = 8;
 const STICKER_TILT = 18;
+/**
+ * Where along the lyrics each kind of decoration starts its even spread, as a share of the
+ * gap between two: stickers sit mid-gap and photos a quarter in, so they rarely pile up by
+ * the same scrap.
+ */
+const STICKER_SPREAD_OFFSET = 0.5;
+const PHOTO_SPREAD_OFFSET = 0.25;
 const STAIN_TILT = 180;
 const STICKER_SIZE_REM = { min: 5.5, max: 8 } as const;
 const STAIN_SIZE_REM = { min: 6.5, max: 9 } as const;
@@ -22,21 +30,26 @@ const CUT_JITTER = 0.04;
 /**
  * Creates the clutter around the scraps:
  * - each song's album cover, as an instant photo or magazine cut-out by its first lyric;
- * - the stickers from `content.json`, spread evenly along the wall;
+ * - the stickers and photos from `content.json`, each spread evenly along the wall;
  * - coffee rings on the desk beside some scraps.
  *
- * Looks and placement are seeded from lyric IDs and sticker positions, so they're the same
- * on every visit. Covers and stains are hidden from assistive technology (the scrap already
- * names its song); a sticker is too when its `alt` is empty.
+ * Looks and placement are seeded from lyric IDs and sticker and photo positions, so they're
+ * the same on every visit. Covers and stains are hidden from assistive technology (the scrap
+ * already names its song); a sticker or photo is too when its `alt` is empty.
  */
 export function createDecorations(content: Content): WallDecoration[] {
+  const { lyrics, stickers, photos } = content;
   return [
-    ...createCovers(content.lyrics),
-    ...content.stickers.flatMap((sticker, index) => {
-      const anchor = stickerAnchor(content.lyrics, index, content.stickers.length);
+    ...createCovers(lyrics),
+    ...stickers.flatMap((sticker, index) => {
+      const anchor = spreadAnchor(lyrics, index, stickers.length, STICKER_SPREAD_OFFSET);
       return anchor ? [createSticker(sticker, index, anchor)] : [];
     }),
-    ...content.lyrics.flatMap((lyric) => createStain(lyric) ?? []),
+    ...photos.flatMap((photo, index) => {
+      const anchor = spreadAnchor(lyrics, index, photos.length, PHOTO_SPREAD_OFFSET);
+      return anchor ? [createPhoto(photo, index, anchor)] : [];
+    }),
+    ...lyrics.flatMap((lyric) => createStain(lyric) ?? []),
   ];
 }
 
@@ -59,28 +72,56 @@ function createCover(lyric: Lyric, coverUrl: string): WallDecoration {
   element.dataset['kind'] = kind;
   element.setAttribute('aria-hidden', 'true');
 
-  const photo = document.createElement('div');
-  photo.className = 'decoration__photo';
-  photo.append(createImage(coverUrl, '', element));
-  element.append(photo);
-
   if (kind === 'instant') {
-    const caption = document.createElement('span');
-    caption.className = 'decoration__caption';
-    caption.textContent = lyric.song.album ?? lyric.song.title;
-    const tape = document.createElement('span');
-    tape.className = 'decoration__tape';
-    element.append(caption, tape);
+    fillInstantPhoto(element, coverUrl, '', lyric.song.album ?? lyric.song.title);
   } else {
+    element.append(createPrint(coverUrl, '', element));
     element.style.setProperty('--cut', scissorCut(random));
   }
 
   return { element, id: `cover-${lyric.id}`, tilt, anchorId: lyric.id, layer: 'above' };
 }
 
-/** Spreads stickers evenly through the lyrics, e.g. 2 stickers on 10 lyrics go by the 3rd and 8th. */
-function stickerAnchor(lyrics: readonly Lyric[], index: number, count: number): Lyric | undefined {
-  return lyrics[Math.floor(((index + 0.5) * lyrics.length) / count)];
+function createPhoto(photo: Photo, index: number, anchor: Lyric): WallDecoration {
+  const random = createSeededRandom(`photo:${index}:${photo.url}`);
+  const tilt = random.between(-PHOTO_TILT, PHOTO_TILT);
+
+  const element = createDecorationElement('photo', tilt);
+  element.dataset['shape'] = photo.shape;
+  if (photo.alt === '') element.setAttribute('aria-hidden', 'true');
+  fillInstantPhoto(element, photo.url, photo.alt, photo.caption ?? '');
+
+  return { element, id: `photo-${index}`, tilt, anchorId: anchor.id, layer: 'above' };
+}
+
+/** An instant photo: the print, a handwritten caption on the frame below it, and tape. */
+function fillInstantPhoto(element: HTMLElement, url: string, alt: string, caption: string): void {
+  const captionElement = document.createElement('span');
+  captionElement.className = 'decoration__caption';
+  captionElement.textContent = caption;
+  const tape = document.createElement('span');
+  tape.className = 'decoration__tape';
+  element.append(createPrint(url, alt, element), captionElement, tape);
+}
+
+function createPrint(url: string, alt: string, decoration: HTMLElement): HTMLElement {
+  const print = document.createElement('div');
+  print.className = 'decoration__photo';
+  print.append(createImage(url, alt, decoration));
+  return print;
+}
+
+/**
+ * Spreads items evenly through the lyrics, `offset` of the way into each share: e.g. with
+ * an offset of 0.5, 2 stickers on 10 lyrics go by the 3rd and 8th.
+ */
+function spreadAnchor(
+  lyrics: readonly Lyric[],
+  index: number,
+  count: number,
+  offset: number,
+): Lyric | undefined {
+  return lyrics[Math.floor(((index + offset) * lyrics.length) / count)];
 }
 
 function createSticker(sticker: Sticker, index: number, anchor: Lyric): WallDecoration {
@@ -109,7 +150,10 @@ function createStain(lyric: Lyric): WallDecoration | undefined {
   return { element, id: `stain-${lyric.id}`, tilt, anchorId: lyric.id, layer: 'below' };
 }
 
-function createDecorationElement(type: 'cover' | 'sticker' | 'stain', tilt: number): HTMLElement {
+function createDecorationElement(
+  type: 'cover' | 'photo' | 'sticker' | 'stain',
+  tilt: number,
+): HTMLElement {
   const element = document.createElement('div');
   element.className = `decoration decoration--${type}`;
   element.style.setProperty('--tilt', `${tilt.toFixed(2)}deg`);

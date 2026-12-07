@@ -60,9 +60,10 @@ is done once.
 5. **Publish:** click **Commit changes** and commit straight to `main`. The **Deploy** workflow
    checks the file, builds the site and publishes it, usually within two minutes. Your site is
    then at the `url` you set. Every later commit to `main` publishes again.
-6. **Add covers and stickers** (optional): in `public/content/`, use **Add file → Upload
-   files** to add images to `covers/` or `stickers/`, then name them in `content.json`, such as
-   `"cover": "covers/my-album.jpg"`. Delete the sample images you no longer use.
+6. **Add covers, stickers and photos** (optional): in `public/content/`, use **Add file →
+   Upload files** to add images to `covers/`, `stickers/` or `photos/`, then name them in
+   `content.json`, such as `"cover": "covers/my-album.jpg"`. Delete the sample images you no
+   longer use.
 7. **Replace the preview picture:** links to your site show `public/social-preview.jpg`, a
    1200 × 630 picture of this wall. Upload a screenshot of yours with the same name, or remove
    `url` from `content.json` to share links without a picture. You can also replace the icon,

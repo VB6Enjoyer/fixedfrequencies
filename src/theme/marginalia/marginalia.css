@@ -747,7 +747,8 @@
   filter: sepia(0.15) saturate(0.85) contrast(0.95);
 }
 
-.decoration--cover[data-kind='instant'] {
+.decoration--cover[data-kind='instant'],
+.decoration--photo {
   width: 8.5rem;
   padding: 0.5rem 0.5rem 0;
   background: #fbf9f3;
@@ -782,6 +783,25 @@
 }
 .decoration--cover[data-kind='cutout'] .decoration__photo {
   clip-path: var(--cut);
+}
+
+/* The author's own photos: instant prints a little bigger than covers, in three shapes.
+   The size is fixed before the image loads, so the wall can be laid out straight away; the
+   photo is cropped to fill the print. */
+.decoration--photo {
+  width: 9.5rem;
+}
+.decoration--photo[data-shape='portrait'] {
+  width: 8.5rem;
+}
+.decoration--photo[data-shape='portrait'] .decoration__photo {
+  aspect-ratio: 3 / 4;
+}
+.decoration--photo[data-shape='landscape'] {
+  width: 12rem;
+}
+.decoration--photo[data-shape='landscape'] .decoration__photo {
+  aspect-ratio: 4 / 3;
 }
 
 /* The padding leaves room for the die-cut border and shadow drawn by the filter. */
