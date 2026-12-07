@@ -40,13 +40,21 @@ describe('renderMarginalia', () => {
     expect(root.querySelector(`filter[id="${filterId}"]`)).not.toBeNull();
   });
 
+  it('puts the lyrics on a decorative desk hidden from assistive technology', () => {
+    const root = document.createElement('div');
+
+    renderMarginalia(root, contentWithLyrics('one'))();
+
+    expect(root.querySelector('.desk')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
   it('renders the same styles on every visit', () => {
     const first = document.createElement('div');
     const second = document.createElement('div');
     const content = contentWithLyrics('one', 'two');
 
-    renderMarginalia(first, content);
-    renderMarginalia(second, content);
+    renderMarginalia(first, content)();
+    renderMarginalia(second, content)();
 
     expect(second.innerHTML).toBe(first.innerHTML);
   });

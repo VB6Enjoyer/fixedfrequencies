@@ -1,14 +1,17 @@
 import './marginalia.css';
 import type { Content } from '../../data/types';
-import { createFilterDefinitions } from './filters';
+import { createFilterDefinitions, WOOD_FILTER_ID } from './filters';
 import { renderScrap } from './scrap';
 import { pickScrapStyle } from './scrap-style';
+import { keepWallLaidOut, type WallScrap } from './wall-layout';
 
 /**
  * Renders the whole site in the Marginalia (scrapbook) theme into `root`, replacing
- * anything already there.
+ * anything already there, and keeps the scraps arranged as the window changes.
+ *
+ * @returns a function that stops the automatic re-arranging.
  */
-export function renderMarginalia(root: HTMLElement, content: Content): void {
+export function renderMarginalia(root: HTMLElement, content: Content): () => void {
   document.title = content.site.title;
   document.documentElement.classList.add('theme-marginalia');
 
@@ -16,10 +19,23 @@ export function renderMarginalia(root: HTMLElement, content: Content): void {
   heading.className = 'site-title';
   heading.textContent = content.site.title;
 
-  // Simple wrapping flow for now; the scattered desk layout arrives in step 4.
+  const scraps: WallScrap[] = content.lyrics.map((lyric) => {
+    const style = pickScrapStyle(lyric);
+    return { element: renderScrap(lyric, style), tilt: style.tilt };
+  });
+
   const wall = document.createElement('main');
   wall.className = 'wall';
-  wall.append(...content.lyrics.map((lyric) => renderScrap(lyric, pickScrapStyle(lyric))));
+  wall.append(...scraps.map(({ element }) => element));
 
-  root.replaceChildren(createFilterDefinitions(), heading, wall);
+  root.replaceChildren(createFilterDefinitions(), createDesk(), heading, wall);
+  return keepWallLaidOut(wall, scraps);
+}
+
+function createDesk(): HTMLElement {
+  const desk = document.createElement('div');
+  desk.className = 'desk';
+  desk.setAttribute('aria-hidden', 'true');
+  desk.style.setProperty('--wood-filter', `url(#${WOOD_FILTER_ID})`);
+  return desk;
 }

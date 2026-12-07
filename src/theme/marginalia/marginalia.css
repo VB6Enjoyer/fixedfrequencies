@@ -100,13 +100,34 @@
   color: var(--chalk);
 }
 
+/* The desk: wood grain from an SVG filter, a warm lamp glow and darker edges. */
+.desk {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--desk-color);
+  filter: var(--wood-filter);
+}
+.desk::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgb(255 214 150 / 0.18), transparent 60%),
+    radial-gradient(ellipse at 50% 120%, rgb(0 0 0 / 0.55), transparent 70%);
+}
+
+/* Scraps are positioned by wall-layout.ts; the wall's height is set to fit them. */
 .wall {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 3.5rem 3rem;
-  padding: 2rem clamp(1rem, 4vw, 4rem) 5rem;
+  position: relative;
+  max-width: 1600px;
+  margin: 1.5rem auto 5rem;
+  /* Paper texture filters draw into a transparent margin around each scrap so torn edges
+     have room. Clip it at the sides so it can't make the page scroll sideways. */
+  overflow-x: clip;
+}
+.wall:not(.is-laid-out) {
+  visibility: hidden;
 }
 
 .visually-hidden {
@@ -131,7 +152,9 @@
 /* ---------- scrap ---------- */
 
 .scrap {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
   margin: 0;
   width: max-content;
   min-width: min(var(--min-width, 12rem), var(--scrap-room));

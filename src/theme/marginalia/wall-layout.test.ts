@@ -1,0 +1,102 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  applyLayout,
+  keepWallLaidOut,
+  LAID_OUT_CLASS,
+  measureScrap,
+  type WallScrap,
+} from './wall-layout';
+
+function makeScrap(id: string): HTMLElement {
+  const scrap = document.createElement('figure');
+  scrap.id = id;
+  const text = document.createElement('blockquote');
+  text.className = 'scrap__text';
+  scrap.append(text);
+  return scrap;
+}
+
+/** happy-dom doesn't do layout, so give an element the sizes a browser would report. */
+function fakeLayout(element: HTMLElement, sizes: Record<string, number>): void {
+  for (const [property, value] of Object.entries(sizes)) {
+    Object.defineProperty(element, property, { configurable: true, value });
+  }
+}
+
+afterEach(() => {
+  vi.useRealTimers();
+  document.body.replaceChildren();
+});
+
+describe('measureScrap', () => {
+  it('reports the scrap size, its tilt and the text box without padding', () => {
+    const element = makeScrap('a');
+    document.body.append(element); // computed styles need the element in the document
+    const text = element.querySelector<HTMLElement>('.scrap__text')!;
+    text.style.padding = '10px 20px 30px 40px';
+    fakeLayout(element, { offsetWidth: 300, offsetHeight: 200 });
+    fakeLayout(text, { offsetLeft: 0, offsetTop: 0, clientWidth: 300, clientHeight: 200 });
+
+    expect(measureScrap({ element, tilt: 3 })).toEqual({
+      id: 'a',
+      width: 300,
+      height: 200,
+      text: { x: 40, y: 10, width: 240, height: 160 },
+      tilt: 3,
+    });
+  });
+});
+
+describe('applyLayout', () => {
+  it('moves each scrap to its placement and sizes the wall to fit', () => {
+    const wall = document.createElement('main');
+    const scraps: WallScrap[] = [
+      { element: makeScrap('a'), tilt: 0 },
+      { element: makeScrap('b'), tilt: 0 },
+    ];
+
+    applyLayout(wall, scraps, {
+      placements: [
+        { id: 'a', x: 10, y: 20 },
+        { id: 'b', x: 30.25, y: 40.75 },
+      ],
+      height: 512.2,
+    });
+
+    const positions = scraps.map(({ element }) => [
+      parseFloat(element.style.left),
+      parseFloat(element.style.top),
+    ]);
+    expect(positions).toEqual([
+      [10, 20],
+      [30.3, 40.8],
+    ]);
+    expect(wall.style.height).toBe('513px');
+  });
+});
+
+describe('keepWallLaidOut', () => {
+  it('positions the scraps straight away', () => {
+    const wall = document.createElement('main');
+    const element = makeScrap('a');
+    wall.append(element);
+
+    const stop = keepWallLaidOut(wall, [{ element, tilt: 0 }]);
+    stop();
+
+    expect(element.style.top).not.toBe('');
+  });
+
+  it('reveals the wall once fonts are ready, or after the wait limit', async () => {
+    vi.useFakeTimers();
+    const wall = document.createElement('main');
+    const element = makeScrap('a');
+    wall.append(element);
+
+    const stop = keepWallLaidOut(wall, [{ element, tilt: 0 }]);
+    await vi.runAllTimersAsync();
+    stop();
+
+    expect(wall.classList.contains(LAID_OUT_CLASS)).toBe(true);
+  });
+});

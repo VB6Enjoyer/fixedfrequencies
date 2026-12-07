@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Optional `paper` and `ink` fields on each lyric in `content.json` to choose how it looks (e.g. `"paper": "sticky-note", "ink": "typewriter"`) instead of leaving it to chance.
 - Marginalia theme (`src/theme/marginalia/`): every lyric is drawn as a textured paper scrap (torn notebook page, aged paper, kraft, index card, sticky note or receipt) written in ballpoint, fountain pen, pencil, marker, typewriter or old print, with tape. Paper, ink, tilt and tape are picked at random per lyric but stay the same on every visit.
 - Self-hosted handwriting and typewriter fonts (Caveat, Homemade Apple, IM Fell English, Reenie Beanie, Special Elite) with their licences, so the site makes no requests to Google.
+- Scattered desk layout (`src/theme/marginalia/layout.ts`): scraps are strewn across a wood-grain desk in loose, tilted columns, with paper edges and tape overlapping but never covering another lyric's text. Phones get a loose single column. The arrangement is the same on every visit and rearranges when the window width changes.
 
 ### Changed
 

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { createFilterDefinitions, GRAIN_FILTER_ID, INK_FILTER_ID, paperFilterId } from './filters';
+import {
+  createFilterDefinitions,
+  GRAIN_FILTER_ID,
+  INK_FILTER_ID,
+  paperFilterId,
+  WOOD_FILTER_ID,
+} from './filters';
 import { PAPER_EDGES } from './materials';
 import { TEXTURE_VARIANT_COUNT } from './scrap-style';
 
@@ -15,9 +21,10 @@ describe('createFilterDefinitions', () => {
     }
   });
 
-  it('defines the ink and tape grain filters', () => {
+  it('defines the ink, tape grain and desk wood filters', () => {
     expect(filterIds).toContain(INK_FILTER_ID);
     expect(filterIds).toContain(GRAIN_FILTER_ID);
+    expect(filterIds).toContain(WOOD_FILTER_ID);
   });
 
   it('gives every filter a unique ID', () => {

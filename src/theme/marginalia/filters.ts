@@ -6,6 +6,7 @@ const FILTER_ID_PREFIX = 'mg';
 
 export const INK_FILTER_ID = `${FILTER_ID_PREFIX}-ink`;
 export const GRAIN_FILTER_ID = `${FILTER_ID_PREFIX}-grain`;
+export const WOOD_FILTER_ID = `${FILTER_ID_PREFIX}-wood`;
 
 /** ID of the texture filter for a paper edge and seeded variant, e.g. `mg-paper-torn-2`. */
 export function paperFilterId(edge: PaperEdge, variant: number): string {
@@ -70,13 +71,23 @@ const INK_FILTER_MARKUP = `
     <feComposite in="wobbly" in2="bleed" operator="over"/>
   </filter>`;
 
-// Grain for tape strips.
+// Grain for tape strips. The region is exactly the strip: by default filters draw into a
+// margin around their element, and that invisible margin still widens the page.
 const GRAIN_FILTER_MARKUP = `
-  <filter id="${GRAIN_FILTER_ID}">
+  <filter id="${GRAIN_FILTER_ID}" x="0" y="0" width="100%" height="100%">
     <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="1" result="noise"/>
     <feColorMatrix in="noise" type="matrix"
                    values="0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .35  0 0 0 -1.4 .9" result="grain"/>
     <feComposite in="grain" in2="SourceGraphic" operator="atop"/>
+  </filter>`;
+
+// Desk wood grain: noise stretched along one axis and tinted brown.
+const WOOD_FILTER_MARKUP = `
+  <filter id="${WOOD_FILTER_ID}" x="0" y="0" width="100%" height="100%"
+          color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.0025 0.09" numOctaves="4" seed="3"/>
+    <feColorMatrix type="matrix"
+                   values="0 0 0 .55 .12  0 0 0 .38 .08  0 0 0 .25 .05  0 0 0 0 1"/>
   </filter>`;
 
 /**
@@ -93,6 +104,6 @@ export function createFilterDefinitions(): SVGSVGElement {
   const paperFilters = (['torn', 'cut'] as const).flatMap((edge) =>
     Array.from({ length: TEXTURE_VARIANT_COUNT }, (_, variant) => paperFilterMarkup(edge, variant)),
   );
-  svg.innerHTML = `<defs>${paperFilters.join('')}${INK_FILTER_MARKUP}${GRAIN_FILTER_MARKUP}</defs>`;
+  svg.innerHTML = `<defs>${paperFilters.join('')}${INK_FILTER_MARKUP}${GRAIN_FILTER_MARKUP}${WOOD_FILTER_MARKUP}</defs>`;
   return svg;
 }
