@@ -1,0 +1,116 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { openSite, waitForLayout } from './helpers';
+
+const SPANISH_LYRIC = '#la-tarde-1kdhylm';
+
+function flipButton(page: Page, scrap: string) {
+  return page.locator(`${scrap} .scrap__flip`);
+}
+
+test('clicking a scrap turns it over to show the song, and the address follows', async ({
+  page,
+}) => {
+  await openSite(page);
+
+  await page.locator(SPANISH_LYRIC).click();
+
+  await expect(page.locator(SPANISH_LYRIC)).toHaveClass(/is-flipped/);
+  await expect(flipButton(page, SPANISH_LYRIC)).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator(`${SPANISH_LYRIC} .scrap__song-title`)).toHaveText('La tarde');
+  await expect(page.locator(`${SPANISH_LYRIC} .scrap__translation-text`)).toContainText(
+    'Stay a little longer',
+  );
+  expect(new URL(page.url()).hash).toBe(SPANISH_LYRIC);
+});
+
+test('the keyboard can flip a scrap, reach its links and turn it back', async ({ page }) => {
+  await openSite(page);
+  const button = flipButton(page, SPANISH_LYRIC);
+
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator(SPANISH_LYRIC)).toHaveClass(/is-flipped/);
+
+  await page.keyboard.press('Tab');
+  await expect(page.locator(`${SPANISH_LYRIC} a`).first()).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator(SPANISH_LYRIC)).not.toHaveClass(/is-flipped/);
+  await expect(button).toBeFocused();
+  expect(new URL(page.url()).hash).toBe('');
+});
+
+test('Space flips a scrap too', async ({ page }) => {
+  await openSite(page);
+
+  await flipButton(page, SPANISH_LYRIC).focus();
+  await page.keyboard.press('Space');
+
+  await expect(page.locator(SPANISH_LYRIC)).toHaveClass(/is-flipped/);
+});
+
+test('links on the back of an unflipped scrap are skipped by Tab', async ({ page }) => {
+  await openSite(page);
+  const buttons = page.locator('.scrap__flip');
+
+  await buttons.nth(0).focus();
+  await page.keyboard.press('Tab');
+
+  await expect(buttons.nth(1)).toBeFocused();
+});
+
+test('opening a shared address scrolls to that scrap and turns it over', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  const lastLyric = '#lyric-0l903zt';
+
+  await page.goto(`/${lastLyric}`);
+  await waitForLayout(page);
+
+  await expect(page.locator(lastLyric)).toHaveClass(/is-flipped/);
+  await expect(page.locator(lastLyric)).toBeInViewport();
+});
+
+test('selecting lyric text with the mouse does not flip the scrap', async ({ page }) => {
+  await openSite(page);
+  const line = page.locator(`${SPANISH_LYRIC} .scrap__line`).first();
+  const box = (await line.boundingBox())!;
+
+  await page.mouse.move(box.x + 4, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 4, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+
+  expect(await page.evaluate(() => window.getSelection()?.toString())).not.toBe('');
+  await expect(page.locator(SPANISH_LYRIC)).not.toHaveClass(/is-flipped/);
+});
+
+test('hovering a scrap pencils its song into the margin', async ({ page }) => {
+  await openSite(page);
+  const peek = page.locator(`${SPANISH_LYRIC} .scrap__peek`);
+
+  await page.locator(SPANISH_LYRIC).hover();
+
+  await expect(peek).toHaveCSS('opacity', '0.9');
+});
+
+test('with reduced motion, the scrap cross-fades instead of turning over', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openSite(page);
+
+  await page.locator(SPANISH_LYRIC).click();
+
+  await expect(page.locator(`${SPANISH_LYRIC} .scrap__inner`)).toHaveCSS('transform', 'none');
+  await expect(page.locator(`${SPANISH_LYRIC} .scrap__face--back`)).toHaveCSS('opacity', '1');
+  await expect(page.locator(`${SPANISH_LYRIC} .scrap__face--front`)).toHaveCSS('opacity', '0');
+});
+
+test('the page has no automatically detectable accessibility problems', async ({ page }) => {
+  await openSite(page);
+  const front = await new AxeBuilder({ page }).analyze();
+  expect(front.violations.map((violation) => violation.id)).toEqual([]);
+
+  await page.locator(SPANISH_LYRIC).click();
+  const flipped = await new AxeBuilder({ page }).analyze();
+  expect(flipped.violations.map((violation) => violation.id)).toEqual([]);
+});
