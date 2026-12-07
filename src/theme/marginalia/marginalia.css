@@ -75,6 +75,8 @@
   --tape-color: rgb(232 222 190 / 0.6);
   --washi-a: rgb(214 120 110 / 0.6);
   --washi-b: rgb(240 220 200 / 0.6);
+  --masking-tape: rgb(228 214 172 / 0.94);
+  --marker-ink: #24211d;
   --scrap-max-width: 27rem;
   --scrap-padding: 1.75rem 1.9rem;
   /* Widest a scrap may get on narrow screens: leaves room for tilt and overhanging tape. */
@@ -90,14 +92,62 @@
   font-family: 'IM Fell English', Georgia, serif;
 }
 
+/* The title, written in marker on a strip of masking tape stuck across the top of the
+   desk. Drawn with gradients only: the prerendered page shows it before the SVG filters
+   exist (build/prerender-shell.ts). */
 .site-title {
-  margin: 0;
-  padding: 2.5rem 1rem 1rem;
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  max-width: calc(100% - 3rem);
+  margin: 2.5rem auto 1rem;
+  padding: 0.15em 0.8em 0.05em;
   text-align: center;
   font-family: 'Reenie Beanie', cursive;
   font-weight: normal;
   font-size: clamp(2.5rem, 6vw, 4rem);
-  color: var(--chalk);
+  line-height: 1.1;
+  color: var(--marker-ink);
+  transform: rotate(-1.5deg);
+}
+.site-title::before,
+.site-title::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+}
+/* The tape: creped paper with a faint sheen and hand-torn ends. */
+.site-title::before {
+  inset: 0;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.22), transparent 45%, rgb(90 60 20 / 0.08)),
+    repeating-linear-gradient(90deg, rgb(90 60 20 / 0.035) 0 2px, transparent 2px 5px),
+    var(--masking-tape);
+  clip-path: polygon(
+    0% 6%,
+    1.2% 0%,
+    2.4% 9%,
+    3.6% 2%,
+    96.4% 3%,
+    97.6% 0%,
+    98.8% 8%,
+    100% 2%,
+    100% 94%,
+    98.8% 100%,
+    97.6% 91%,
+    96.4% 98%,
+    3.6% 97%,
+    2.4% 100%,
+    1.2% 92%,
+    0% 99%
+  );
+}
+/* Its shadow on the desk. */
+.site-title::after {
+  inset: 0.3rem 0.4rem -0.2rem;
+  z-index: -2;
+  background: rgb(0 0 0 / 0.4);
+  filter: blur(5px);
 }
 
 /* The desk: wood grain from an SVG filter, a warm lamp glow and darker edges. */
@@ -496,6 +546,58 @@
   font-family: 'IM Fell English', Georgia, serif;
   font-size: 1.35rem;
   line-height: 1.4;
+}
+
+/* ---------- about note ---------- */
+
+/* A typed index card from the owner. It doesn't flip, so it doesn't act clickable. */
+.scrap--about {
+  cursor: auto;
+}
+@media (hover: hover) {
+  .scrap--about:hover {
+    transform: rotate(var(--tilt, 0deg));
+  }
+}
+/* Whole lines only, so the text stays on the card's rules. */
+.scrap--about h2,
+.scrap--about p {
+  margin: 0;
+  font: inherit;
+}
+.scrap--about h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.scrap--about p + p {
+  margin-top: 1lh;
+}
+
+/* ---------- footer ---------- */
+
+/* A pencilled note at the bottom of the desk. Hidden until the wall is laid out, so it
+   doesn't show at the top of an empty wall and then jump down. */
+.site-footer {
+  padding: 0 1rem 3rem;
+  text-align: center;
+  font-family: 'Caveat', cursive, sans-serif;
+  font-size: 1.4rem;
+  color: var(--chalk);
+}
+.wall:not(.is-laid-out) + .site-footer {
+  visibility: hidden;
+}
+.site-footer p {
+  margin: 0;
+}
+.site-footer a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.site-footer a:focus-visible {
+  outline: 3px dashed var(--chalk);
+  outline-offset: 4px;
 }
 
 /* ---------- tape ---------- */

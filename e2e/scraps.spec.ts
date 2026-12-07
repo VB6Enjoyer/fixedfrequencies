@@ -10,7 +10,7 @@ test('the sample content renders as scraps without errors', async ({ page }) => 
 
   await openSite(page);
 
-  await expect(page.locator('.scrap')).toHaveCount(10);
+  await expect(page.locator('figure.scrap')).toHaveCount(10);
   expect(errors).toEqual([]);
 });
 

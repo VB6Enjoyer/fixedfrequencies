@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Lyric } from '../../data/types';
+import type { Lyric, Site } from '../../data/types';
+import { ABOUT_ID, renderAboutScrap } from './about';
 import { enableInteractions, FLIPPED_CLASS, parseLyricHash, setFlipped } from './interactions';
 import { renderScrap } from './scrap';
 import { pickScrapStyle } from './scrap-style';
@@ -12,6 +13,13 @@ function makeLyric(id: string): Lyric {
     song: { title: id, artist: 'Artist', links: { spotify: 'https://open.spotify.com/x' } },
   };
 }
+
+const SITE: Site = {
+  title: 'Test Site',
+  translationLanguage: 'en',
+  description: 'A test wall.',
+  repositoryUrl: 'https://example.test/repo',
+};
 
 let wall: HTMLElement;
 let stop: (() => void) | undefined;
@@ -27,7 +35,9 @@ function flippedIds(): string[] {
 async function setUpWall(ids: string[], hash = ''): Promise<void> {
   history.replaceState(null, '', `/${hash}`);
   wall = document.createElement('main');
+  // Like the real wall, it starts with the about note.
   wall.append(
+    renderAboutScrap(SITE).element,
     ...ids.map((id) =>
       renderScrap(makeLyric(id), pickScrapStyle({ id }), { translationLanguage: 'en' }),
     ),
@@ -201,6 +211,30 @@ describe('enableInteractions', () => {
     window.dispatchEvent(new HashChangeEvent('hashchange'));
 
     expect(flippedIds()).toEqual(['a-1']);
+  });
+
+  it('does not flip the about note, which has no back', async () => {
+    await setUpWall(['a-1']);
+
+    scrap(ABOUT_ID).click();
+
+    expect(flippedIds()).toEqual([]);
+  });
+
+  it('turns a flipped scrap back when the about note is clicked', async () => {
+    await setUpWall(['a-1']);
+    scrap('a-1').click();
+
+    scrap(ABOUT_ID).click();
+
+    expect(flippedIds()).toEqual([]);
+  });
+
+  it('ignores an address naming the about note', async () => {
+    await setUpWall(['a-1'], `#${ABOUT_ID}`);
+
+    expect(flippedIds()).toEqual([]);
+    expect(scrap(ABOUT_ID).scrollIntoView).not.toHaveBeenCalled();
   });
 
   it('stops responding once disabled', async () => {

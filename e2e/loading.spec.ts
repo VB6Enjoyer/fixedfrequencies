@@ -22,7 +22,7 @@ test('content.json is downloaded once, early, and reused by the page', async ({ 
   await waitForLayout(page);
 
   expect(contentRequests).toHaveLength(1);
-  await expect(page.locator('.scrap')).toHaveCount(10);
+  await expect(page.locator('figure.scrap')).toHaveCount(10);
 });
 
 test('the early title is replaced by the same heading, not doubled', async ({ page }) => {
