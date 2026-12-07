@@ -9,11 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Vite + TypeScript site scaffold (`index.html`, `src/`) with `dev`, `build`, `preview`, `typecheck` and `test` scripts.
+- Vitest test setup with a DOM environment (`vite.config.ts`).
+- `CI` GitHub Actions workflow that typechecks, tests and builds on pull requests and pushes to `main`.
+- Project README describing the site and how to run it.
 - Commit, PR-title and changelog enforcement (commitlint, Husky, GitHub Actions).
 - PR template organized by Keep a Changelog categories.
 - Code quality, comment, testing and security rules for Claude in `.claude/rules/`.
 - Working-style rules in `CLAUDE.md` (read before editing, smallest change, verify before claiming done).
 - `/changelog` and `/pr` slash commands in `.claude/commands/`.
 - Prettier formatting, `.editorconfig`, a pre-commit hook (lint-staged) and a `Format` CI check.
+
+### Changed
+
+- The project now requires Node.js 22.12 or newer (`package.json` `engines`).
+- The package is now an ES module (`"type": "module"`); the commitlint config moved to `commitlint.config.cjs`.
 
 [Unreleased]: https://github.com/VB6Enjoyer/claude-project-template/commits/main

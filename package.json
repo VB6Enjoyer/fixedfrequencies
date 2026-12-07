@@ -1,9 +1,16 @@
 {
-  "name": "claude-project-template",
-  "version": "1.0.0",
+  "name": "fixedfrequencies",
+  "version": "0.0.0",
   "private": true,
-  "description": "Template repository with Conventional Commits, Keep a Changelog and PR conventions for Claude Code.",
+  "description": "An experimental scrapbook of favourite lyric excerpts, built fully in the frontend from a JSON file.",
+  "type": "module",
   "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "lint:commits": "commitlint --from origin/main --to HEAD --verbose",
     "prepare": "husky",
     "format": "prettier --write .",
@@ -12,15 +19,18 @@
   },
   "keywords": [],
   "license": "UNLICENSED",
-  "type": "commonjs",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12.0"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
+    "happy-dom": "21.0.4",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
-    "prettier": "^3.10.2"
+    "prettier": "^3.10.2",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
   }
 }
