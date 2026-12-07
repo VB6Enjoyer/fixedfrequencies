@@ -1,0 +1,176 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "fixedfrequencies content",
+  "description": "Everything shown on the site: settings, songs with their lyric excerpts, and stickers.",
+  "type": "object",
+  "required": ["site", "songs"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Path to this schema, so editors can autocomplete and check the file."
+    },
+    "site": {
+      "type": "object",
+      "description": "Site-wide settings.",
+      "required": ["title"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The site's name, shown at the top of the page and in the browser tab."
+        },
+        "translationLanguage": {
+          "$ref": "#/definitions/languageCode",
+          "description": "Language that translations are written in. Defaults to \"en\"."
+        }
+      }
+    },
+    "songs": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Songs, each with one or more lyric excerpts.",
+      "items": {
+        "$ref": "#/definitions/song"
+      }
+    },
+    "stickers": {
+      "type": "array",
+      "description": "Decorative images scattered around the page.",
+      "items": {
+        "$ref": "#/definitions/sticker"
+      }
+    }
+  },
+  "definitions": {
+    "song": {
+      "type": "object",
+      "required": ["title", "artist", "lyrics"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Song title."
+        },
+        "artist": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Artist or band."
+        },
+        "album": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Album the song is on."
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 9999,
+          "description": "Release year, e.g. 1998.",
+          "errorHint": "must be a four-digit year, like 1998"
+        },
+        "cover": {
+          "$ref": "#/definitions/localPath",
+          "description": "Album cover image, relative to the content folder, e.g. \"covers/album.jpg\"."
+        },
+        "links": {
+          "type": "object",
+          "description": "Where to listen to the song.",
+          "additionalProperties": false,
+          "properties": {
+            "spotify": {
+              "$ref": "#/definitions/httpsUrl",
+              "description": "Spotify link."
+            },
+            "youtube": {
+              "$ref": "#/definitions/httpsUrl",
+              "description": "YouTube link."
+            }
+          }
+        },
+        "lyrics": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Excerpts from this song. Keep them short.",
+          "items": {
+            "$ref": "#/definitions/lyric"
+          }
+        }
+      }
+    },
+    "lyric": {
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "The excerpt. Use \\n for line breaks.",
+          "errorHint": "must contain some text"
+        },
+        "lang": {
+          "$ref": "#/definitions/languageCode",
+          "description": "Language of the excerpt, e.g. \"es\" or \"pt-BR\". Leave out for English."
+        },
+        "translation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Translation of the excerpt into the site's translation language."
+        },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "Free-form labels like moods or themes. Reserved for future filters.",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "paper": {
+          "enum": ["notebook", "aged", "kraft", "index-card", "sticky-note", "receipt"],
+          "description": "Optional: force the paper this lyric is written on instead of a random one.",
+          "errorHint": "must be one of: notebook, aged, kraft, index-card, sticky-note, receipt"
+        },
+        "ink": {
+          "enum": ["ballpoint", "fountain-pen", "pencil", "marker", "typewriter", "print"],
+          "description": "Optional: force the pen or type this lyric is written with instead of a random one.",
+          "errorHint": "must be one of: ballpoint, fountain-pen, pencil, marker, typewriter, print"
+        }
+      }
+    },
+    "sticker": {
+      "type": "object",
+      "required": ["src", "alt"],
+      "additionalProperties": false,
+      "properties": {
+        "src": {
+          "$ref": "#/definitions/localPath",
+          "description": "Image file, relative to the content folder, e.g. \"stickers/star.png\"."
+        },
+        "alt": {
+          "type": "string",
+          "description": "Short description for screen readers. Use \"\" if purely decorative."
+        }
+      }
+    },
+    "httpsUrl": {
+      "type": "string",
+      "pattern": "^https://[^\\s/]+\\.[^\\s]+$",
+      "errorHint": "must be a full link starting with https://"
+    },
+    "localPath": {
+      "type": "string",
+      "pattern": "^(?![A-Za-z][A-Za-z0-9+.-]*:)(?![/\\\\]).*\\S",
+      "errorHint": "must be a file path inside the content folder, like \"covers/album.jpg\", not a web address"
+    },
+    "languageCode": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+      "errorHint": "must be a language code, like \"es\" or \"pt-BR\""
+    }
+  }
+}

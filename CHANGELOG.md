@@ -9,11 +9,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Vite + TypeScript site scaffold (`index.html`, `src/`) with `dev`, `build`, `preview`, `typecheck` and `test` scripts.
+- Vitest test setup with a DOM environment (`vite.config.ts`).
+- `CI` GitHub Actions workflow that typechecks, tests and builds on pull requests and pushes to `main`.
+- Project README describing the site and how to run it.
+- `LICENSE`: the project is released into the public domain under The Unlicense.
+- Placeholder content in `public/content/content.json`: 10 original excerpts across 8 fictional songs, in English, Spanish, Portuguese, French and Japanese, plus 5 original album covers (`public/content/covers/`) and 5 stickers (`public/content/stickers/`). A test keeps the shipped file valid and checks that every image it names exists.
+- The page now loads `content/content.json` and shows its lyrics, or shows a readable error page listing what to fix (`src/error-view.ts`).
+- Content schema (`src/data/content.schema.json`) for `content.json`: songs with their lyric excerpts, optional album, year, cover, Spotify/YouTube links, translations and tags, plus stickers. Editors that support JSON Schema autocomplete and check the file while you type.
+- Content loader and validator (`src/data/`): every problem in `content.json` is reported in plain language, naming the song, lyric and field affected. Listening links must use `https://` and images must live in the content folder.
+- Stable, URL-safe IDs for every lyric (e.g. `kitchen-static-0kshc64`), unaffected by reordering the file.
 - Commit, PR-title and changelog enforcement (commitlint, Husky, GitHub Actions).
 - PR template organized by Keep a Changelog categories.
 - Code quality, comment, testing and security rules for Claude in `.claude/rules/`.
 - Working-style rules in `CLAUDE.md` (read before editing, smallest change, verify before claiming done).
 - `/changelog` and `/pr` slash commands in `.claude/commands/`.
 - Prettier formatting, `.editorconfig`, a pre-commit hook (lint-staged) and a `Format` CI check.
+- Optional `paper` and `ink` fields on each lyric in `content.json` to choose how it looks (e.g. `"paper": "sticky-note", "ink": "typewriter"`) instead of leaving it to chance.
+- Marginalia theme (`src/theme/marginalia/`): every lyric is drawn as a textured paper scrap (torn notebook page, aged paper, kraft, index card, sticky note or receipt) written in ballpoint, fountain pen, pencil, marker, typewriter or old print, with tape. Paper, ink, tilt and tape are picked at random per lyric but stay the same on every visit.
+- Self-hosted handwriting and typewriter fonts (Caveat, Homemade Apple, IM Fell English, Reenie Beanie, Special Elite) with their licences, so the site makes no requests to Google.
+- Scattered desk layout (`src/theme/marginalia/layout.ts`): scraps are strewn across a wood-grain desk in loose, tilted columns, with paper edges and tape overlapping but never covering another lyric's text. Phones get a loose single column. The arrangement is the same on every visit and rearranges when the window width changes.
+- Click a scrap, or tab to it and press Enter or Space, to flip it over and read the song, artist, album, year, English translation and Spotify/YouTube links on the back (`src/theme/marginalia/scrap.ts`, `interactions.ts`). One scrap is flipped at a time; clicking the desk or pressing Escape turns it back. Hovering a scrap pencils the song's name in its margin.
+- Shareable links to a lyric: the address follows the flipped scrap (e.g. `/#la-tarde-1kdhylm`), and opening such a link scrolls to that scrap and flips it.
+- Accessibility for the scraps: each has a real button with its song named for screen readers, back-side links can't be reached until the scrap is flipped, links say they open in a new tab, and flipping cross-fades instead of spinning when reduced motion is requested.
+- Album covers on the wall (`src/theme/marginalia/decorations.ts`): a song's `cover` from `content.json` appears as an instant photo with its album name, or a magazine cut-out, on the edge of the song's first scrap.
+- Stickers from `content.json`'s `stickers` list, spread along the wall with a die-cut white border and shadow. A sticker's `alt` text is read to screen readers; leave it empty for purely decorative ones.
+- Paper clips holding some scraps instead of tape, and coffee rings on the desk beside others.
+- Covers and stickers never cover lyric text, load lazily, and let clicks through to the scrap underneath. If an image is missing, the console names the file to fix.
+
+### Changed
+
+- The project now requires Node.js 22.12 or newer (`package.json` `engines`).
+- The package is now an ES module (`"type": "module"`); the commitlint config moved to `commitlint.config.cjs`.
 
 [Unreleased]: https://github.com/VB6Enjoyer/claude-project-template/commits/main

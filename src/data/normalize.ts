@@ -1,0 +1,74 @@
+import { ContentError } from './content-error';
+import { createLyricId } from './lyric-id';
+import type { Content, Lyric, RawContent, RawSong, Song } from './types';
+
+const DEFAULT_TRANSLATION_LANGUAGE = 'en';
+
+/**
+ * Converts validated raw content into the model the site renders: lyrics flattened into
+ * one list (each pointing at its song), stable IDs assigned, defaults filled in and
+ * image paths resolved against the content file's URL.
+ *
+ * @param contentUrl URL `content.json` was loaded from; image paths are relative to it.
+ * @throws {ContentError} if the same lyric appears more than once.
+ */
+export function normalizeContent(raw: RawContent, contentUrl: URL): Content {
+  const lyrics = raw.songs.flatMap((rawSong) => {
+    const song = normalizeSong(rawSong, contentUrl);
+    return rawSong.lyrics.map((rawLyric): Lyric => {
+      const text = rawLyric.text.trim();
+      return {
+        id: createLyricId(song.artist, song.title, text),
+        text,
+        tags: rawLyric.tags ?? [],
+        song,
+        ...(rawLyric.lang !== undefined && { lang: rawLyric.lang }),
+        ...(rawLyric.translation !== undefined && { translation: rawLyric.translation.trim() }),
+        ...(rawLyric.paper !== undefined && { paper: rawLyric.paper }),
+        ...(rawLyric.ink !== undefined && { ink: rawLyric.ink }),
+      };
+    });
+  });
+
+  assertUniqueIds(lyrics);
+
+  return {
+    site: {
+      title: raw.site.title,
+      translationLanguage: raw.site.translationLanguage ?? DEFAULT_TRANSLATION_LANGUAGE,
+    },
+    lyrics,
+    stickers: (raw.stickers ?? []).map((sticker) => ({
+      url: new URL(sticker.src, contentUrl).href,
+      alt: sticker.alt,
+    })),
+  };
+}
+
+function normalizeSong(raw: RawSong, contentUrl: URL): Song {
+  return {
+    title: raw.title,
+    artist: raw.artist,
+    links: { ...raw.links },
+    ...(raw.album !== undefined && { album: raw.album }),
+    ...(raw.year !== undefined && { year: raw.year }),
+    ...(raw.cover !== undefined && { coverUrl: new URL(raw.cover, contentUrl).href }),
+  };
+}
+
+function assertUniqueIds(lyrics: readonly Lyric[]): void {
+  const seen = new Set<string>();
+  const problems: string[] = [];
+  for (const lyric of lyrics) {
+    if (seen.has(lyric.id)) {
+      const excerpt = lyric.text.split('\n')[0];
+      problems.push(
+        `"${lyric.song.title}" by ${lyric.song.artist}: the lyric starting "${excerpt}" appears more than once`,
+      );
+    }
+    seen.add(lyric.id);
+  }
+  if (problems.length > 0) {
+    throw new ContentError(problems);
+  }
+}
