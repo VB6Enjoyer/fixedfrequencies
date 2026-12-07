@@ -1,0 +1,81 @@
+/**
+ * Shape of `content.json` exactly as written by hand. Mirrors `content.schema.json`;
+ * keep the two in sync.
+ */
+export interface RawContent {
+  site: RawSite;
+  songs: RawSong[];
+  stickers?: RawSticker[];
+}
+
+export interface RawSite {
+  title: string;
+  translationLanguage?: string;
+}
+
+export interface RawSong {
+  title: string;
+  artist: string;
+  album?: string;
+  year?: number;
+  cover?: string;
+  links?: SongLinks;
+  lyrics: RawLyric[];
+}
+
+export interface RawLyric {
+  text: string;
+  lang?: string;
+  translation?: string;
+  tags?: string[];
+}
+
+export interface RawSticker {
+  src: string;
+  alt: string;
+}
+
+/** Listening links for a song. Always `https:` URLs. */
+export interface SongLinks {
+  spotify?: string;
+  youtube?: string;
+}
+
+/** Content after validation and normalization: what the site renders. */
+export interface Content {
+  site: Site;
+  /** Every lyric from every song, in file order. */
+  lyrics: Lyric[];
+  stickers: Sticker[];
+}
+
+export interface Site {
+  title: string;
+  translationLanguage: string;
+}
+
+export interface Song {
+  title: string;
+  artist: string;
+  album?: string;
+  year?: number;
+  /** Absolute URL of the cover image. */
+  coverUrl?: string;
+  links: SongLinks;
+}
+
+export interface Lyric {
+  /** Stable, URL-safe identifier, used for deep links and seeded styling. */
+  id: string;
+  text: string;
+  lang?: string;
+  translation?: string;
+  tags: string[];
+  song: Song;
+}
+
+export interface Sticker {
+  /** Absolute URL of the image. */
+  url: string;
+  alt: string;
+}

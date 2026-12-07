@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import { CONTENT_URL, minimalRawContent } from '../test/fixtures';
+import { ContentError } from './content-error';
+import { normalizeContent } from './normalize';
+
+describe('normalizeContent', () => {
+  it('flattens lyrics from every song in file order, each linked to its song', () => {
+    const raw = minimalRawContent();
+    raw.songs.push({
+      title: 'Song Two',
+      artist: 'Artist Two',
+      lyrics: [{ text: 'a' }, { text: 'b' }],
+    });
+
+    const { lyrics } = normalizeContent(raw, CONTENT_URL);
+
+    expect(lyrics.map((lyric) => [lyric.song.title, lyric.text])).toEqual([
+      ['Song One', 'first line\nsecond line'],
+      ['Song Two', 'a'],
+      ['Song Two', 'b'],
+    ]);
+  });
+
+  it('gives lyrics from the same song the same song object', () => {
+    const raw = minimalRawContent();
+    raw.songs[0]!.lyrics.push({ text: 'another' });
+
+    const { lyrics } = normalizeContent(raw, CONTENT_URL);
+
+    expect(lyrics[0]!.song).toBe(lyrics[1]!.song);
+  });
+
+  it('fills in defaults for optional fields', () => {
+    const content = normalizeContent(minimalRawContent(), CONTENT_URL);
+
+    expect(content.site.translationLanguage).toBe('en');
+    expect(content.stickers).toEqual([]);
+    expect(content.lyrics[0]!.tags).toEqual([]);
+    expect(content.lyrics[0]!.song.links).toEqual({});
+  });
+
+  it('trims surrounding whitespace from lyrics and translations but keeps line breaks', () => {
+    const raw = minimalRawContent();
+    raw.songs[0]!.lyrics[0] = { text: '\n  line one\nline two  \n', translation: ' hi \n there ' };
+
+    const [lyric] = normalizeContent(raw, CONTENT_URL).lyrics;
+
+    expect(lyric!.text).toBe('line one\nline two');
+    expect(lyric!.translation).toBe('hi \n there');
+  });
+
+  it('resolves cover and sticker paths against the content file URL', () => {
+    const raw = minimalRawContent();
+    raw.songs[0]!.cover = 'covers/my cover.jpg';
+    raw.stickers = [{ src: 'stickers/star.png', alt: 'a star' }];
+
+    const content = normalizeContent(raw, CONTENT_URL);
+
+    expect(content.lyrics[0]!.song.coverUrl).toBe(
+      'https://example.test/site/content/covers/my%20cover.jpg',
+    );
+    expect(content.stickers).toEqual([
+      { url: 'https://example.test/site/content/stickers/star.png', alt: 'a star' },
+    ]);
+  });
+
+  it('rejects the same lyric listed twice, naming the song', () => {
+    const raw = minimalRawContent();
+    raw.songs[0]!.lyrics.push({ text: 'First line\nsecond   line' });
+
+    expect(() => normalizeContent(raw, CONTENT_URL)).toThrow(ContentError);
+    try {
+      normalizeContent(raw, CONTENT_URL);
+    } catch (error) {
+      expect((error as ContentError).problems).toEqual([
+        '"Song One" by Artist One: the lyric starting "First line" appears more than once',
+      ]);
+    }
+  });
+});
