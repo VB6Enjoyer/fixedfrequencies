@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Project README describing the site and how to run it.
 - `LICENSE`: the project is released into the public domain under The Unlicense.
 - Placeholder content in `public/content/content.json`: 10 original excerpts across 8 fictional songs, in English, Spanish, Portuguese, French and Japanese. A test keeps the shipped file valid.
-- The page now loads `content/content.json` and lists its lyrics (unstyled until the Marginalia theme lands), or shows a readable error page listing what to fix (`src/error-view.ts`).
+- The page now loads `content/content.json` and shows its lyrics, or shows a readable error page listing what to fix (`src/error-view.ts`).
 - Content schema (`src/data/content.schema.json`) for `content.json`: songs with their lyric excerpts, optional album, year, cover, Spotify/YouTube links, translations and tags, plus stickers. Editors that support JSON Schema autocomplete and check the file while you type.
 - Content loader and validator (`src/data/`): every problem in `content.json` is reported in plain language, naming the song, lyric and field affected. Listening links must use `https://` and images must live in the content folder.
 - Stable, URL-safe IDs for every lyric (e.g. `kitchen-static-0kshc64`), unaffected by reordering the file.
