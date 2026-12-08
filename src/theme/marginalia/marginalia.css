@@ -173,10 +173,12 @@
     linear-gradient(transparent calc(100% - 30rem), rgb(0 0 0 / 0.4));
 }
 
-/* Scraps are positioned by wall-layout.ts; the wall's height is set to fit them. */
+/* Scraps are positioned by wall-layout.ts; the wall's height is set to fit them. It spans
+   the window, up to a width where more columns would just spread the wall thin; the layout
+   keeps its own side margin (LAYOUT_SETTINGS.sideMargin). */
 .wall {
   position: relative;
-  max-width: 1600px;
+  max-width: 2400px;
   margin: 1.5rem auto 5rem;
   /* Paper texture filters draw into a transparent margin around each scrap so torn edges
      have room. Clip it at the sides so it can't make the page scroll sideways. */
@@ -554,6 +556,43 @@
   line-height: 1.4;
 }
 
+/* ---------- putting things on the wall ---------- */
+
+/* Paper, covers, photos and stickers arrive as they scroll into view (placement.ts): each
+   zooms down onto the wall and settles, then its tape or clip is pressed on. */
+.is-unplaced {
+  opacity: 0;
+}
+.is-placed {
+  animation: place-on-wall 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) var(--place-delay, 0ms) backwards;
+}
+.is-placed :is(.scrap__tape, .scrap__clip, .decoration__tape) {
+  animation: press-tape-on 0.3s ease-out calc(var(--place-delay, 0ms) + 0.45s) backwards;
+}
+@keyframes place-on-wall {
+  from {
+    opacity: 0;
+    scale: 1.12;
+  }
+  70% {
+    opacity: 1;
+    scale: 0.985;
+  }
+}
+@keyframes press-tape-on {
+  from {
+    opacity: 0;
+    scale: 1.3;
+    translate: 0 -0.4rem;
+  }
+}
+/* A printed page shows everything, scrolled to or not. */
+@media print {
+  .is-unplaced {
+    opacity: 1;
+  }
+}
+
 /* ---------- about note ---------- */
 
 /* A typed index card from the owner. It doesn't flip, so it doesn't act clickable. */
@@ -660,6 +699,36 @@
   transform: rotate(calc(-38deg + var(--tape-tilt)));
 }
 
+/* Turning a scrap over: the tape or clip comes off as it starts to turn and goes back on
+   once it lands, like re-taping a card. Two identical animations, one per direction, so
+   the animation restarts each time the class changes. Only after the first turn
+   (TURNED_CLASS in interactions.ts), so nothing moves on load, and not with reduced
+   motion, where the scrap cross-fades instead. */
+@media (prefers-reduced-motion: no-preference) {
+  .scrap.has-turned.is-flipped :is(.scrap__tape, .scrap__clip) {
+    animation: retape-onto-back 0.9s ease;
+  }
+  .scrap.has-turned:not(.is-flipped) :is(.scrap__tape, .scrap__clip) {
+    animation: retape-onto-front 0.9s ease;
+  }
+}
+@keyframes retape-onto-back {
+  15%,
+  70% {
+    opacity: 0;
+    scale: 1.2;
+    translate: 0 -0.4rem;
+  }
+}
+@keyframes retape-onto-front {
+  15%,
+  70% {
+    opacity: 0;
+    scale: 1.2;
+    translate: 0 -0.4rem;
+  }
+}
+
 /* ---------- paper clip ---------- */
 
 /* Sits on the top edge, over the paper's top margin but short of the text, whose tallest
@@ -715,7 +784,8 @@
   filter: sepia(0.15) saturate(0.85) contrast(0.95);
 }
 
-.decoration--cover[data-kind='instant'] {
+.decoration--cover[data-kind='instant'],
+.decoration--photo {
   width: 8.5rem;
   padding: 0.5rem 0.5rem 0;
   background: #fbf9f3;
@@ -750,6 +820,25 @@
 }
 .decoration--cover[data-kind='cutout'] .decoration__photo {
   clip-path: var(--cut);
+}
+
+/* The author's own photos: instant prints a little bigger than covers, in three shapes.
+   The size is fixed before the image loads, so the wall can be laid out straight away; the
+   photo is cropped to fill the print. */
+.decoration--photo {
+  width: 9.5rem;
+}
+.decoration--photo[data-shape='portrait'] {
+  width: 8.5rem;
+}
+.decoration--photo[data-shape='portrait'] .decoration__photo {
+  aspect-ratio: 3 / 4;
+}
+.decoration--photo[data-shape='landscape'] {
+  width: 12rem;
+}
+.decoration--photo[data-shape='landscape'] .decoration__photo {
+  aspect-ratio: 4 / 3;
 }
 
 /* The padding leaves room for the die-cut border and shadow drawn by the filter. */

@@ -123,6 +123,46 @@ test('with reduced motion, the scrap cross-fades instead of turning over', async
   await expect(page.locator(`${SPANISH_LYRIC} .scrap__face--front`)).toHaveCSS('opacity', '0');
 });
 
+// The first lyric scrap held on with tape (not a paper clip or nothing).
+const TAPED_SCRAP = 'figure.scrap:has(.scrap__tape) >> nth=0';
+
+/** Resolves once the first taped scrap's tape is off (`gone`) or fully back on (`stuck`). */
+function tapeOpacity(page: Page, check: 'gone' | 'stuck') {
+  return page.waitForFunction(
+    (check) => {
+      const tape = document.querySelector('figure.scrap .scrap__tape')!;
+      const opacity = Number(getComputedStyle(tape).opacity);
+      return check === 'gone' ? opacity < 0.1 : opacity === 1;
+    },
+    check,
+    { polling: 'raf', timeout: 3000 },
+  );
+}
+
+test('the tape comes off while a scrap turns and goes back on afterwards', async ({ page }) => {
+  await openSite(page);
+  const scrap = page.locator(TAPED_SCRAP);
+
+  await scrap.click();
+  await tapeOpacity(page, 'gone');
+  await tapeOpacity(page, 'stuck');
+
+  await scrap.click();
+  await tapeOpacity(page, 'gone');
+  await tapeOpacity(page, 'stuck');
+});
+
+test('with reduced motion, the tape stays on while a scrap turns', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openSite(page);
+  const tape = page.locator(TAPED_SCRAP).locator('.scrap__tape').first();
+
+  await page.locator(TAPED_SCRAP).click();
+
+  await expect(tape).toHaveCSS('animation-name', 'none');
+  await expect(tape).toHaveCSS('opacity', '1');
+});
+
 test('the page has no automatically detectable accessibility problems', async ({ page }) => {
   await openSite(page);
   const front = await new AxeBuilder({ page }).analyze();

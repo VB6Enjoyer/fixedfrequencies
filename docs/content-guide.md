@@ -36,7 +36,15 @@ the README.
       ]
     }
   ],
-  "stickers": [{ "src": "stickers/star.png", "alt": "" }]
+  "stickers": [{ "src": "stickers/star.png", "alt": "" }],
+  "photos": [
+    {
+      "src": "photos/rosario.jpg",
+      "alt": "A crowd in front of an outdoor stage at dusk",
+      "caption": "Rosario, 2019",
+      "shape": "landscape"
+    }
+  ]
 }
 ```
 
@@ -98,15 +106,32 @@ Stickers are scattered evenly along the wall with a white die-cut border.
 PNG or SVG with a transparent background works best, so the border follows the sticker's
 outline.
 
+## `photos`: your own pictures
+
+Photos are shown as instant photos with a handwritten caption, spread evenly along the wall.
+They aren't tied to a song. To show a picture as a sticker instead, with a white die-cut
+border, put it in `stickers`.
+
+| Field     | Required | What it does                                                                                                                                                       |
+| --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src`     | yes      | The image, as a path inside `public/content/`, such as `"photos/rosario.jpg"`.                                                                                     |
+| `alt`     | yes      | What the photo shows, read to screen readers. Use `""` for a purely decorative one.                                                                                |
+| `caption` | no       | Written on the frame under the photo, like `"Rosario, 2019"`. About 20 characters fit, more on a landscape print; longer captions are cut off with “…”.            |
+| `shape`   | no       | The print's shape: `"square"` (the default), `"portrait"` (taller, 3:4) or `"landscape"` (wider, 4:3). The photo is cropped to fill it, so pick the closest match. |
+
+The wall is arranged before photos finish downloading, so it can't measure them: that's why
+you choose the shape.
+
 ## Images
 
-Covers and stickers live in `public/content/`, in any folders you like (`covers/` and
-`stickers/` by convention). In `content.json`, write their path from there: `"covers/a.jpg"`,
+Covers, stickers and photos live in `public/content/`, in any folders you like (`covers/`,
+`stickers/` and `photos/` by convention). In `content.json`, write their path from there: `"covers/a.jpg"`,
 not `"public/content/covers/a.jpg"` and not a web address. Images from other sites aren't
 allowed: the site only loads files it ships.
 
 - Any format browsers show works: JPEG, PNG, WebP, SVG.
-- Keep them small. About 600 × 600 pixels is plenty for a cover; big files slow the wall down.
+- Keep them small. About 600 × 600 pixels is plenty for a cover, and about 800 pixels on the
+  long side for a photo; big files slow the wall down. Phone photos are usually far bigger.
 - Paths are case-sensitive once published: `Covers/A.jpg` and `covers/a.jpg` are different files.
 
 If a path names a file that doesn't exist, the deploy stops and says which one. If an image
@@ -173,4 +198,5 @@ Common messages and what to do:
 | `… › lyric 1 › "lang": must be a language code, like "es" or "pt-BR"`                                                                                                                             | Use a code, not the language's name (`"es"`, not `"Spanish"`).                                                                                                               |
 | `"Song" by Artist: the lyric starting "…" appears more than once`                                                                                                                                 | The same excerpt is in the file twice. Remove one.                                                                                                                           |
 | `Sticker 1: is missing "alt"`                                                                                                                                                                     | Add `"alt": ""` for a decorative sticker, or a short description.                                                                                                            |
+| `Photo 1 › "shape": must be one of: square, portrait, landscape`                                                                                                                                  | Use one of the listed shapes exactly.                                                                                                                                        |
 | `These images are named in content.json but not in public/content/` (deploy log only), followed by the file names                                                                                 | That file isn't in `public/content/`. Check the spelling, capitals and folder, or upload it.                                                                                 |

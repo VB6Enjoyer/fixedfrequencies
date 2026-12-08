@@ -128,3 +128,23 @@ test('the wall stays put when only the window height changes', async ({ page }) 
 
   expect(await readScrapBoxes(page)).toEqual(before);
 });
+
+test('on a 1920px screen the wall spreads across it, leaving a slim margin', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await openSite(page, everyCombinationContent());
+
+  const { left, right } = await page.evaluate(() => {
+    const papers = [...document.querySelectorAll('.scrap__paper')].map((paper) =>
+      paper.getBoundingClientRect(),
+    );
+    return {
+      left: Math.min(...papers.map((paper) => paper.left)),
+      right: innerWidth - Math.max(...papers.map((paper) => paper.right)),
+    };
+  });
+
+  for (const clearance of [left, right]) {
+    expect(clearance).toBeGreaterThanOrEqual(24);
+    expect(clearance).toBeLessThanOrEqual(100);
+  }
+});

@@ -12,7 +12,7 @@ const ERROR_HINT_KEYWORD = 'errorHint';
 const LOCATION_SEPARATOR = ' › ';
 
 /** Lists whose items get a friendly label ("lyric 2") instead of a bare index. */
-const LIST_FIELDS = new Set(['songs', 'lyrics', 'stickers', 'tags']);
+const LIST_FIELDS = new Set(['songs', 'lyrics', 'stickers', 'photos', 'tags']);
 
 const TYPE_DESCRIPTIONS: Record<string, string> = {
   string: 'text in quotes',
@@ -131,6 +131,8 @@ function describeListItem(listName: string | undefined, index: number, data: unk
       return `lyric ${position}`;
     case 'stickers':
       return `sticker ${position}`;
+    case 'photos':
+      return `photo ${position}`;
     case 'tags':
       return `tag ${position}`;
     default:

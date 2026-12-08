@@ -13,8 +13,12 @@ function song(title: string, lyricCount: number, extra: Partial<RawSong> = {}): 
   };
 }
 
-function content(songs: RawSong[], stickers: RawContent['stickers'] = []): Content {
-  return normalizeContent({ ...minimalRawContent(), songs, stickers }, CONTENT_URL);
+function content(
+  songs: RawSong[],
+  stickers: RawContent['stickers'] = [],
+  photos: RawContent['photos'] = [],
+): Content {
+  return normalizeContent({ ...minimalRawContent(), songs, stickers, photos }, CONTENT_URL);
 }
 
 function ofType(decorations: ReturnType<typeof createDecorations>, type: string) {
@@ -144,6 +148,70 @@ describe('createDecorations: stickers', () => {
   });
 });
 
+describe('createDecorations: photos', () => {
+  const photos: NonNullable<RawContent['photos']> = [
+    { src: 'photos/gig.jpg', alt: 'A crowd at dusk', caption: 'Rosario, 2019' },
+    { src: 'photos/beach.jpg', alt: '', shape: 'landscape' },
+  ];
+
+  it('spreads the photos evenly along the wall, offset from the stickers', () => {
+    const site = content([song('Song', 10)], [], photos);
+
+    const anchors = ofType(createDecorations(site), 'photo').map((photo) => photo.anchorId);
+
+    expect(anchors).toEqual([site.lyrics[1]!.id, site.lyrics[6]!.id]);
+  });
+
+  it('shows each photo as an instant photo with its caption written below', () => {
+    const site = content([song('Song', 2)], [], photos);
+
+    const photo = ofType(createDecorations(site), 'photo')[0]!.element;
+
+    expect(photo.querySelector('.decoration__photo img')).not.toBeNull();
+    expect(photo.querySelector('.decoration__caption')!.textContent).toBe('Rosario, 2019');
+    expect(photo.querySelector('.decoration__tape')).not.toBeNull();
+  });
+
+  it('gives the print the shape asked for, square by default', () => {
+    const site = content([song('Song', 2)], [], photos);
+
+    const shapes = ofType(createDecorations(site), 'photo').map(
+      ({ element }) => element.dataset['shape'],
+    );
+
+    expect(shapes).toEqual(['square', 'landscape']);
+  });
+
+  it('describes a photo to screen readers, or hides it when its alt text is empty', () => {
+    const site = content([song('Song', 2)], [], photos);
+
+    const [described, decorative] = ofType(createDecorations(site), 'photo').map(
+      ({ element }) => element,
+    );
+
+    expect(described!.querySelector('img')!.alt).toBe('A crowd at dusk');
+    expect(described!.hasAttribute('aria-hidden')).toBe(false);
+    expect(decorative!.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('loads photos lazily from the content folder', () => {
+    const site = content([song('Song', 2)], [], photos);
+
+    const image = ofType(createDecorations(site), 'photo')[0]!.element.querySelector('img')!;
+
+    expect(image.src).toBe('https://example.test/site/content/photos/gig.jpg');
+    expect(image.loading).toBe('lazy');
+  });
+
+  it('lies on top of the scraps, like covers and stickers', () => {
+    const site = content([song('Song', 2)], [], photos);
+
+    for (const photo of ofType(createDecorations(site), 'photo')) {
+      expect(photo.layer).toBe('above');
+    }
+  });
+});
+
 describe('createDecorations: coffee rings', () => {
   const manyLyrics = () => content([song('Song', 100)]);
 
@@ -167,6 +235,10 @@ describe('createDecorations', () => {
     const site = content(
       [song('A', 20, { cover: 'covers/a.jpg' }), song('B', 20, { cover: 'covers/b.jpg' })],
       [{ src: 'stickers/star.png', alt: '' }],
+      [
+        { src: 'photos/a.jpg', alt: '' },
+        { src: 'photos/a.jpg', alt: '' },
+      ],
     );
 
     const ids = createDecorations(site).map((decoration) => decoration.id);

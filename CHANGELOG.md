@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Accessibility for the scraps: each has a real button with its song named for screen readers, back-side links can't be reached until the scrap is flipped, links say they open in a new tab, and flipping cross-fades instead of spinning when reduced motion is requested.
 - Album covers on the wall (`src/theme/marginalia/decorations.ts`): a song's `cover` from `content.json` appears as an instant photo with its album name, or a magazine cut-out, on the edge of the song's first scrap.
 - Stickers from `content.json`'s `stickers` list, spread along the wall with a die-cut white border and shadow. A sticker's `alt` text is read to screen readers; leave it empty for purely decorative ones.
+- Your own photos on the wall: a `photos` list in `content.json` shows each picture as an instant photo with an optional handwritten `caption`, as a square, portrait or landscape print (`shape`), spread along the wall and never covering lyric text (`src/theme/marginalia/decorations.ts`). The sample content has two placeholder photos (`public/content/photos/`).
 - Paper clips holding some scraps instead of tape, and coffee rings on the desk beside others.
 - Covers and stickers never cover lyric text, load lazily, and let clicks through to the scrap underneath. If an image is missing, the console names the file to fix.
 - Optional `description`, `repository` and `url` fields in `content.json`'s `site`: what the site is, where to copy it from, and where it's published. `repository` and `url` must use `https://`.
@@ -44,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A "Make your own" guide in the README: fork the site, turn on Actions and Pages, edit `content.json`, add covers and stickers and replace the preview picture, all from GitHub's website.
 - A content guide (`docs/content-guide.md`) covering every `content.json` field, choosing a lyric's paper and ink, images, shared links, and what each common error message means.
 - Description and link-preview tags written into `index.html` at build time from `site.description` (`build/prerender-shell.ts`). When `site.url` is set, shared links also show a picture of the wall (`public/social-preview.jpg`).
+- Scraps, covers, photos and stickers are put up as they scroll into view: each one zooms down onto the wall, and its tape or paper clip goes on last. Things that come into view together land one after another. Not with reduced motion, and a printed page shows everything (`src/theme/marginalia/placement.ts`, `marginalia.css`).
 
 ### Changed
 
@@ -53,6 +55,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The wall is laid out one time fewer while the page loads (`src/theme/marginalia/wall-layout.ts`).
 - The built site uses relative paths (`vite.config.ts`), so the same build works in a GitHub Pages project folder, under any fork's repository name, and on a custom domain.
 - `content.json` now sets `site.url`, so shared links show a picture of the wall.
+- The wall now spans wide screens, up to 2400px, with a slimmer margin (48px instead of about 190px on a 1920px screen), so scraps get wider columns and overlap less (`src/theme/marginalia/layout.ts`, `marginalia.css`).
+- Turning a scrap over now lifts its tape or paper clip off and sticks it back on once the scrap lands, instead of leaving it floating in place. Not with reduced motion (`src/theme/marginalia/marginalia.css`, `interactions.ts`).
 - The site title is now written in marker on a strip of masking tape across the top of the desk.
 
 ### Fixed

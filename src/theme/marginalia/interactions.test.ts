@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Lyric, Site } from '../../data/types';
 import { ABOUT_ID, renderAboutScrap } from './about';
-import { enableInteractions, FLIPPED_CLASS, parseLyricHash, setFlipped } from './interactions';
+import {
+  enableInteractions,
+  FLIPPED_CLASS,
+  parseLyricHash,
+  setFlipped,
+  TURNED_CLASS,
+} from './interactions';
 import { renderScrap } from './scrap';
 import { pickScrapStyle } from './scrap-style';
 
@@ -97,6 +103,19 @@ describe('setFlipped', () => {
       button.getAttribute('aria-expanded'),
       back.inert,
     ]).toEqual([false, 'false', true]);
+  });
+});
+
+describe('setFlipped: turned marker', () => {
+  it('marks a scrap as turned once it really turns, so its tape only re-sticks then', async () => {
+    await setUpWall(['a-1']);
+    const element = scrap('a-1');
+
+    setFlipped(element, false);
+    expect(element.classList.contains(TURNED_CLASS)).toBe(false);
+
+    setFlipped(element, true);
+    expect(element.classList.contains(TURNED_CLASS)).toBe(true);
   });
 });
 

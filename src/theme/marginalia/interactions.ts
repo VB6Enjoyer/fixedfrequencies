@@ -1,6 +1,8 @@
 import { detailsId } from './scrap';
 
 export const FLIPPED_CLASS = 'is-flipped';
+/** Marks a scrap that has been turned at least once, so its tape re-sticks on each turn. */
+export const TURNED_CLASS = 'has-turned';
 
 /** Lyric IDs are lowercase letters, digits and hyphens (see createLyricId). */
 const LYRIC_ID_PATTERN = /^[a-z0-9-]+$/;
@@ -23,9 +25,11 @@ export function parseLyricHash(hash: string): string | undefined {
 
 /**
  * Turns a scrap over (or back), keeping the button state and the back's `inert` flag
- * in step so the details' links are only reachable while they're showing.
+ * in step so the details' links are only reachable while they're showing. The stylesheet
+ * lifts the tape off while it turns and sticks it back on afterwards.
  */
 export function setFlipped(scrap: HTMLElement, flipped: boolean): void {
+  if (scrap.classList.contains(FLIPPED_CLASS) !== flipped) scrap.classList.add(TURNED_CLASS);
   scrap.classList.toggle(FLIPPED_CLASS, flipped);
   scrap.querySelector('.scrap__flip')?.setAttribute('aria-expanded', String(flipped));
   const back = scrap.querySelector<HTMLElement>(`[id="${detailsId(scrap.id)}"]`);

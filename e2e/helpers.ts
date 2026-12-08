@@ -37,7 +37,7 @@ export async function openSite(page: Page, content?: unknown): Promise<void> {
   await waitForLayout(page);
 }
 
-/** Waits until every font is loaded and the wall has been arranged with them. */
+/** Waits until every font is loaded, the wall has been arranged with them, and what's in view has landed. */
 export async function waitForLayout(page: Page): Promise<void> {
   await page.locator('.wall.is-laid-out').waitFor();
   // fonts.ready alone can resolve before the browser has even started loading a font,
@@ -48,5 +48,16 @@ export async function waitForLayout(page: Page): Promise<void> {
   );
   await page.evaluate(
     () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+  await waitForAnimations(page);
+}
+
+/**
+ * Waits for running animations, such as scraps being put on the wall, to finish, so
+ * positions and sizes measured next are the final ones.
+ */
+export async function waitForAnimations(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))),
   );
 }

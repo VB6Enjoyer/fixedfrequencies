@@ -24,7 +24,7 @@ const SAMPLE_STICKERS = [
   'stickers/record.svg',
 ];
 
-/** Every paper and ink, each song with a cover, and a dozen stickers: a crowded wall. */
+/** Every paper and ink, each song with a cover, a dozen stickers and six photos: a crowded wall. */
 function crowdedContent() {
   const content = everyCombinationContent();
   return {
@@ -37,11 +37,20 @@ function crowdedContent() {
       src: SAMPLE_STICKERS[index % SAMPLE_STICKERS.length],
       alt: '',
     })),
+    // The fixture has no photos folder, so its covers stand in as photos.
+    photos: ['square', 'portrait', 'landscape', 'landscape', 'portrait', 'square'].map(
+      (shape, index) => ({
+        src: SAMPLE_COVERS[index % SAMPLE_COVERS.length],
+        alt: '',
+        caption: `photo ${index}`,
+        shape,
+      }),
+    ),
   };
 }
 
-// Covers, stickers and paper clips: everything that lies on top of paper.
-const ON_TOP = '.decoration--cover, .decoration--sticker, .scrap__clip';
+// Covers, photos, stickers and paper clips: everything that lies on top of paper.
+const ON_TOP = '.decoration--cover, .decoration--photo, .decoration--sticker, .scrap__clip';
 // Positions are rounded to a tenth of a pixel, so allow a hair of rounding.
 const TOLERANCE = 0.5;
 
@@ -77,7 +86,7 @@ const CONTENTS = [
 
 for (const { name, content } of CONTENTS) {
   for (const width of [1440, 1024, 768, 375]) {
-    test(`no cover, sticker or paper clip lies on lyric text at ${width}px with ${name}`, async ({
+    test(`no cover, photo, sticker or paper clip lies on lyric text at ${width}px with ${name}`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -162,4 +171,28 @@ test('coffee rings stay put on the desk as the page scrolls', async ({ page }) =
   expect(after.deskHeight).toBeGreaterThanOrEqual(
     await page.evaluate(() => document.documentElement.scrollHeight),
   );
+});
+
+test('photos show as instant prints in the shape asked for, with their caption', async ({
+  page,
+}) => {
+  await openSite(page, crowdedContent());
+
+  const prints = await page.locator('.decoration--photo').evaluateAll((photos) =>
+    photos.map((photo) => {
+      const print = photo.querySelector('.decoration__photo')!;
+      return {
+        shape: (photo as HTMLElement).dataset['shape'],
+        ratio: print.clientWidth / print.clientHeight,
+        caption: photo.querySelector('.decoration__caption')!.textContent,
+      };
+    }),
+  );
+
+  const ratioOf = { square: 1, portrait: 3 / 4, landscape: 4 / 3 };
+  expect(prints).toHaveLength(6);
+  for (const { shape, ratio, caption } of prints) {
+    expect(ratio).toBeCloseTo(ratioOf[shape as keyof typeof ratioOf], 1);
+    expect(caption).toMatch(/^photo \d$/);
+  }
 });
