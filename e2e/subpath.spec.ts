@@ -66,3 +66,17 @@ test('the icons and the content.json preload point inside the folder', async ({ 
   for (const href of hrefs) expect(href.startsWith(FOLDER), href).toBe(true);
   expect(escaped).toEqual([]);
 });
+
+test('the content editor works from a folder, with the site’s content and preview', async ({
+  page,
+}) => {
+  const escaped = await serveFromFolder(page);
+
+  await page.goto(`${FOLDER}editor/`);
+
+  await expect(page.getByRole('status')).toHaveText("Editing the site's content.");
+  await expect(
+    page.frameLocator('iframe[title="Preview of the wall"]').locator('figure.scrap'),
+  ).toHaveCount(10);
+  expect(escaped).toEqual([]);
+});

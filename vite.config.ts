@@ -8,6 +8,16 @@ export default defineConfig({
   // index.html at the site's root.
   base: './',
   plugins: [prerenderShell()],
+  build: {
+    rolldownOptions: {
+      // The wall, plus the content editor and the preview it shows the wall in.
+      input: {
+        main: 'index.html',
+        editor: 'editor/index.html',
+        preview: 'editor/preview.html',
+      },
+    },
+  },
   test: {
     environment: 'happy-dom',
     include: ['src/**/*.test.ts', 'build/**/*.test.ts'],

@@ -1,0 +1,10 @@
+/* The preview redraws the wall after every edit. Putting everything up again each time
+   (placement.ts) would distract from the change, so the preview shows the wall as it is
+   once everything has landed. These follow the theme's rules, so they win over them. */
+.is-unplaced {
+  opacity: 1;
+}
+.is-placed,
+.is-placed :is(.scrap__tape, .scrap__clip, .decoration__tape) {
+  animation: none;
+}
