@@ -80,19 +80,25 @@ function socialPreviewUrl(siteUrl: string): string {
   return new URL(SOCIAL_PREVIEW.file, folder).href;
 }
 
-/** Vite plugin that runs fillShell with the site details from `public/content/content.json`. */
+/**
+ * Vite plugin that runs fillShell with the site details from `public/content/content.json`,
+ * on the wall's own page only (not the editor's).
+ */
 export function prerenderShell(): Plugin {
+  let wallPage = '';
   let contentFile = '';
   let contentHref = '';
   let warn: (message: string) => void = () => {};
   return {
     name: 'fixedfrequencies:prerender-shell',
     configResolved(config) {
+      wallPage = path.resolve(config.root, 'index.html');
       contentFile = path.join(config.publicDir, CONTENT_PATH);
       contentHref = `${config.base}${CONTENT_PATH}`;
       warn = (message) => config.logger.warn(message);
     },
-    transformIndexHtml(html) {
+    transformIndexHtml(html, { filename }) {
+      if (path.resolve(filename) !== wallPage) return html;
       return fillShell(html, { contentHref, site: readSite(contentFile, warn) });
     },
   };

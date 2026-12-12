@@ -1,0 +1,279 @@
+/* The content editor: a plain worktable beside a window onto the wall. */
+
+:root {
+  color-scheme: light;
+  --ink: #2b2018;
+  --muted: #5d4b3b;
+  --paper: #f7f1e6;
+  --card: #fffdf8;
+  --line: #cdbda5;
+  --field-border: #8f7b62;
+  --desk: #3b2a1e;
+  --on-desk: #f6ecd9;
+  --highlight: #e9a23b;
+  --problem: #b3261e;
+  --fine: #2e6b30;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font:
+    1rem/1.5 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+h1,
+h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: normal;
+}
+
+:focus-visible {
+  outline: 3px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+button {
+  font: inherit;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--field-border);
+  border-radius: 0.4rem;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.button--primary {
+  border-color: var(--highlight);
+  background: var(--highlight);
+  color: #2b1a0c;
+  font-weight: 600;
+}
+.button--quiet {
+  background: transparent;
+}
+.button--add {
+  border-style: dashed;
+}
+
+/* ---------- header: actions, status and problems ---------- */
+
+.editor__header {
+  padding: 1.25rem clamp(1rem, 3vw, 2rem);
+  background: var(--desk);
+  color: var(--on-desk);
+}
+.editor__header h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.75rem;
+}
+.editor__header p {
+  max-width: 75ch;
+  margin: 0.25rem 0;
+}
+.editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.9rem 0 0.5rem;
+}
+.editor__status {
+  min-height: 1.5em;
+}
+.problems {
+  max-width: 75ch;
+  max-height: 12rem;
+  overflow: auto;
+  margin: 0.5rem 0;
+  padding: 0.6rem 1rem;
+  border-left: 0.3rem solid var(--problem);
+  border-radius: 0.3rem;
+  background: #fff4e8;
+  color: var(--ink);
+}
+.problems--none {
+  border-left-color: var(--fine);
+}
+.problems h2 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.problems ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+}
+.problems ul:empty {
+  display: none;
+}
+.how-to summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
+.how-to ol {
+  max-width: 75ch;
+  margin: 0.5rem 0 0;
+}
+
+/* ---------- form beside the preview ---------- */
+
+.editor__panes {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.5rem clamp(1rem, 3vw, 2rem);
+}
+.editor__preview {
+  /* On narrow screens the preview comes first, at most of the window's height. */
+  order: -1;
+  position: relative;
+  height: 70vh;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--desk);
+  box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 0.25);
+}
+@media (min-width: 1000px) {
+  .editor__panes {
+    grid-template-columns: minmax(26rem, 1fr) minmax(0, 1.3fr);
+    align-items: start;
+  }
+  .editor__preview {
+    order: 0;
+    position: sticky;
+    top: 1rem;
+    height: calc(100vh - 2rem);
+  }
+}
+.editor__preview iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.editor__preview--empty iframe {
+  visibility: hidden;
+}
+.editor__preview-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 2rem;
+  color: var(--on-desk);
+  text-align: center;
+}
+.editor__preview:not(.editor__preview--empty) .editor__preview-empty {
+  display: none;
+}
+
+.form-section {
+  margin-bottom: 2rem;
+}
+.form-section h2 {
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid var(--line);
+  font-size: 1.4rem;
+}
+
+.item {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+}
+.item--lyric {
+  background: var(--paper);
+}
+details.item > summary {
+  padding: 0.25rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+.item-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+.item-controls button {
+  padding: 0.15rem 0.6rem;
+  font-size: 0.875rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  margin: 0.5rem 0;
+}
+.field label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.field input,
+.field textarea,
+.field select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--field-border);
+  border-radius: 0.3rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+.field textarea {
+  resize: vertical;
+}
+.field__hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0 1rem;
+}
+
+.image-field__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* On narrow screens the button drops below rather than squeezing the path. */
+.image-field__row input {
+  flex: 1 1 12rem;
+}
+.image-field__row button {
+  flex: none;
+}
+.image-field__thumbnail {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  background: #fff;
+  object-fit: cover;
+}

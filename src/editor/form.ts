@@ -1,0 +1,575 @@
+import { INK_TYPES, PAPER_TYPES, PHOTO_SHAPES } from '../data/style-overrides';
+import {
+  createImageEntry,
+  createLyric,
+  createSong,
+  fieldText,
+  imagePaths,
+  linkText,
+  moveItem,
+  setLink,
+  setOptionalText,
+  setTags,
+  setYear,
+  tagsText,
+  type Draft,
+  type Entry,
+  type SongEntry,
+} from './draft';
+import {
+  button,
+  itemControls,
+  readableChoice,
+  selectField,
+  textAreaField,
+  textField,
+  uniqueId,
+  type Choice,
+} from './fields';
+import type { ImageFolder, NewImages } from './new-images';
+
+export interface FormContext {
+  draft: Draft;
+  newImages: NewImages;
+  /** Where to show the image at a content-folder path from. */
+  imageUrl: (path: string) => string;
+  /** A field changed. */
+  edited: () => void;
+  /** An item was added, moved or removed: redraw, then focus the control with this key. */
+  restructured: (focusKey: string) => void;
+  /** Songs shown unfolded, so they stay that way when the form is redrawn. */
+  openSongs: WeakSet<SongEntry>;
+  confirm: (message: string) => boolean;
+}
+
+const PAPER_CHOICES: Choice[] = [
+  { value: '', label: 'Picked from the words' },
+  ...PAPER_TYPES.map((paper) => ({ value: paper, label: readableChoice(paper) })),
+];
+const INK_CHOICES: Choice[] = [
+  { value: '', label: 'Picked from the words' },
+  ...INK_TYPES.map((ink) => ({ value: ink, label: readableChoice(ink) })),
+];
+const SHAPE_CHOICES: Choice[] = [
+  { value: '', label: 'Square (the default)' },
+  ...PHOTO_SHAPES.filter((shape) => shape !== 'square').map((shape) => ({
+    value: shape,
+    label: readableChoice(shape),
+  })),
+];
+
+/** The whole form: site settings, songs with their lyrics, stickers and photos. */
+export function renderForm(context: FormContext): HTMLElement[] {
+  return [
+    siteSection(context),
+    songsSection(context),
+    stickersSection(context),
+    photosSection(context),
+  ];
+}
+
+function section(title: string, ...children: HTMLElement[]): HTMLElement {
+  const element = document.createElement('section');
+  element.className = 'form-section';
+  const heading = document.createElement('h2');
+  heading.id = uniqueId('section');
+  heading.textContent = title;
+  element.setAttribute('aria-labelledby', heading.id);
+  element.append(heading, ...children);
+  return element;
+}
+
+function siteSection({ draft, edited }: FormContext): HTMLElement {
+  const site = draft.site;
+  const optional = (key: string) => (value: string) => {
+    setOptionalText(site, key, value);
+    edited();
+  };
+  return section(
+    'Site',
+    textField({
+      label: 'Title',
+      key: 'site.title',
+      value: fieldText(site, 'title'),
+      onInput: (value) => {
+        site['title'] = value;
+        edited();
+      },
+      hint: 'Shown at the top of the wall and in the browser tab.',
+    }),
+    textAreaField({
+      label: 'Description',
+      key: 'site.description',
+      rows: 2,
+      value: fieldText(site, 'description'),
+      onInput: optional('description'),
+      hint: 'A sentence or two about the wall, for the about note and link previews.',
+    }),
+    textField({
+      label: 'Published at',
+      key: 'site.url',
+      value: fieldText(site, 'url'),
+      onInput: optional('url'),
+      placeholder: 'https://you.github.io/my-wall/',
+      hint: 'Where the wall is published. Needed for the picture in link previews.',
+    }),
+    textField({
+      label: 'Repository',
+      key: 'site.repository',
+      value: fieldText(site, 'repository'),
+      onInput: optional('repository'),
+      placeholder: 'https://github.com/you/my-wall',
+      hint: 'Your copy of the site on GitHub, linked as "Make your own".',
+    }),
+    textField({
+      label: 'Language of translations',
+      key: 'site.translationLanguage',
+      value: fieldText(site, 'translationLanguage'),
+      onInput: optional('translationLanguage'),
+      placeholder: 'en',
+      hint: 'A language code, like en or es. English when left empty.',
+    }),
+  );
+}
+
+function songsSection(context: FormContext): HTMLElement {
+  const { draft, restructured, openSongs } = context;
+  const list = document.createElement('div');
+  list.className = 'item-list';
+  list.append(...draft.songs.map((song, index) => songItem(context, song, index)));
+  const add = button('Add a song', 'songs.add', () => {
+    const song = createSong();
+    draft.songs.push(song);
+    openSongs.add(song);
+    restructured(`songs.${draft.songs.length - 1}.title`);
+  });
+  add.className = 'button--add';
+  return section('Songs', list, add);
+}
+
+function songItem(context: FormContext, song: SongEntry, index: number): HTMLElement {
+  const { draft, edited, restructured, openSongs, confirm } = context;
+  const key = `songs.${index}`;
+  const details = document.createElement('details');
+  details.className = 'item item--song';
+  details.open = openSongs.has(song);
+  details.addEventListener('toggle', () => {
+    if (details.open) openSongs.add(song);
+    else openSongs.delete(song);
+  });
+
+  const summary = document.createElement('summary');
+  const describe = () => {
+    const title = fieldText(song, 'title').trim() || 'New song';
+    const artist = fieldText(song, 'artist').trim();
+    const count = song.lyrics.length;
+    summary.textContent = `${title}${artist === '' ? '' : ` · ${artist}`} (${count} ${count === 1 ? 'lyric' : 'lyrics'})`;
+  };
+  describe();
+
+  const required = (field: string) => (value: string) => {
+    song[field] = value;
+    describe();
+    edited();
+  };
+  const optional = (field: string) => (value: string) => {
+    setOptionalText(song, field, value);
+    edited();
+  };
+  const name = `song ${index + 1}`;
+
+  const lyrics = document.createElement('div');
+  lyrics.className = 'item-list';
+  lyrics.append(...song.lyrics.map((_, lyricIndex) => lyricItem(context, song, index, lyricIndex)));
+  const addLyric = button('Add a lyric', `${key}.lyrics.add`, () => {
+    song.lyrics.push(createLyric());
+    restructured(`${key}.lyrics.${song.lyrics.length - 1}.text`);
+  });
+  addLyric.className = 'button--add';
+
+  details.append(
+    summary,
+    itemControls({
+      name,
+      keyPrefix: key,
+      index,
+      count: draft.songs.length,
+      onMove: (to) => {
+        moveItem(draft.songs, index, to);
+        restructured(`songs.${to}.${to < index ? 'up' : 'down'}`);
+      },
+      onRemove: () => {
+        const label = fieldText(song, 'title').trim() || name;
+        if (!confirm(`Remove "${label}" and its lyrics?`)) return;
+        draft.songs.splice(index, 1);
+        restructured('songs.add');
+      },
+    }),
+    fieldRow(
+      textField({
+        label: 'Title',
+        key: `${key}.title`,
+        value: fieldText(song, 'title'),
+        onInput: required('title'),
+      }),
+      textField({
+        label: 'Artist',
+        key: `${key}.artist`,
+        value: fieldText(song, 'artist'),
+        onInput: required('artist'),
+      }),
+    ),
+    fieldRow(
+      textField({
+        label: 'Album',
+        key: `${key}.album`,
+        value: fieldText(song, 'album'),
+        onInput: optional('album'),
+      }),
+      textField({
+        label: 'Year',
+        key: `${key}.year`,
+        value: fieldText(song, 'year'),
+        onInput: (value) => {
+          setYear(song, value);
+          edited();
+        },
+        placeholder: '1998',
+      }),
+    ),
+    imageField(context, song, {
+      label: 'Album cover',
+      name: `the cover of ${name}`,
+      key: `${key}.cover`,
+      field: 'cover',
+      folder: 'covers',
+      hint: 'Shown as an instant photo or a cut-out beside the song.',
+    }),
+    fieldRow(
+      textField({
+        label: 'Spotify link',
+        key: `${key}.spotify`,
+        value: linkText(song, 'spotify'),
+        onInput: (value) => {
+          setLink(song, 'spotify', value);
+          edited();
+        },
+        placeholder: 'https://open.spotify.com/track/…',
+      }),
+      textField({
+        label: 'YouTube link',
+        key: `${key}.youtube`,
+        value: linkText(song, 'youtube'),
+        onInput: (value) => {
+          setLink(song, 'youtube', value);
+          edited();
+        },
+        placeholder: 'https://www.youtube.com/watch?v=…',
+      }),
+    ),
+    lyrics,
+    addLyric,
+  );
+  return details;
+}
+
+function lyricItem(
+  { edited, restructured }: FormContext,
+  song: SongEntry,
+  songIndex: number,
+  index: number,
+): HTMLElement {
+  const lyric = song.lyrics[index]!;
+  const key = `songs.${songIndex}.lyrics.${index}`;
+  const optional = (field: string) => (value: string) => {
+    setOptionalText(lyric, field, value);
+    edited();
+  };
+  const name = `lyric ${index + 1} of song ${songIndex + 1}`;
+  return fieldset(
+    `Lyric ${index + 1}`,
+    'item item--lyric',
+    itemControls({
+      name,
+      keyPrefix: key,
+      index,
+      count: song.lyrics.length,
+      onMove: (to) => {
+        moveItem(song.lyrics, index, to);
+        restructured(`songs.${songIndex}.lyrics.${to}.${to < index ? 'up' : 'down'}`);
+      },
+      onRemove: () => {
+        song.lyrics.splice(index, 1);
+        restructured(`songs.${songIndex}.lyrics.add`);
+      },
+    }),
+    textAreaField({
+      label: 'Words',
+      key: `${key}.text`,
+      rows: 4,
+      value: fieldText(lyric, 'text'),
+      onInput: (value) => {
+        lyric['text'] = value;
+        edited();
+      },
+      hint: 'Line breaks are kept. Keep it short: a few lines.',
+    }),
+    fieldRow(
+      textField({
+        label: 'Language',
+        key: `${key}.lang`,
+        value: fieldText(lyric, 'lang'),
+        onInput: optional('lang'),
+        hint: 'A code like es or pt-BR. Leave empty for English.',
+      }),
+      textField({
+        label: 'Tags',
+        key: `${key}.tags`,
+        value: tagsText(lyric),
+        onInput: (value) => {
+          setTags(lyric, value);
+          edited();
+        },
+        hint: 'Separated by commas.',
+      }),
+    ),
+    textAreaField({
+      label: 'Translation',
+      key: `${key}.translation`,
+      rows: 3,
+      value: fieldText(lyric, 'translation'),
+      onInput: optional('translation'),
+      hint: 'Shown on the back of the scrap.',
+    }),
+    fieldRow(
+      selectField({
+        label: 'Paper',
+        key: `${key}.paper`,
+        value: fieldText(lyric, 'paper'),
+        choices: PAPER_CHOICES,
+        onInput: optional('paper'),
+      }),
+      selectField({
+        label: 'Pen',
+        key: `${key}.ink`,
+        value: fieldText(lyric, 'ink'),
+        choices: INK_CHOICES,
+        onInput: optional('ink'),
+      }),
+    ),
+    hintParagraph(
+      'Paper and pen are picked from the words unless you choose them, so they can change as you type.',
+    ),
+  );
+}
+
+function stickersSection(context: FormContext): HTMLElement {
+  const { draft, restructured } = context;
+  const list = document.createElement('div');
+  list.className = 'item-list';
+  list.append(
+    ...draft.stickers.map((sticker, index) =>
+      fieldset(
+        `Sticker ${index + 1}`,
+        'item',
+        imageListControls(context, draft.stickers, index, 'stickers', `sticker ${index + 1}`),
+        imageField(context, sticker, {
+          label: 'Image',
+          name: `sticker ${index + 1}`,
+          key: `stickers.${index}.src`,
+          field: 'src',
+          folder: 'stickers',
+          hint: 'A PNG or SVG with a see-through background looks best.',
+        }),
+        descriptionField(context, sticker, `stickers.${index}.alt`),
+      ),
+    ),
+  );
+  const add = button('Add a sticker', 'stickers.add', () => {
+    draft.stickers.push(createImageEntry());
+    restructured(`stickers.${draft.stickers.length - 1}.src.choose`);
+  });
+  add.className = 'button--add';
+  return section('Stickers', list, add);
+}
+
+function photosSection(context: FormContext): HTMLElement {
+  const { draft, restructured, edited } = context;
+  const list = document.createElement('div');
+  list.className = 'item-list';
+  list.append(
+    ...draft.photos.map((photo, index) =>
+      fieldset(
+        `Photo ${index + 1}`,
+        'item',
+        imageListControls(context, draft.photos, index, 'photos', `photo ${index + 1}`),
+        imageField(context, photo, {
+          label: 'Image',
+          name: `photo ${index + 1}`,
+          key: `photos.${index}.src`,
+          field: 'src',
+          folder: 'photos',
+          hint: 'Cropped to fill the print.',
+        }),
+        descriptionField(context, photo, `photos.${index}.alt`),
+        fieldRow(
+          textField({
+            label: 'Caption',
+            key: `photos.${index}.caption`,
+            value: fieldText(photo, 'caption'),
+            onInput: (value) => {
+              setOptionalText(photo, 'caption', value);
+              edited();
+            },
+            hint: 'Handwritten under the photo. About 20 characters fit.',
+          }),
+          selectField({
+            label: 'Shape',
+            key: `photos.${index}.shape`,
+            value: fieldText(photo, 'shape'),
+            choices: SHAPE_CHOICES,
+            onInput: (value) => {
+              setOptionalText(photo, 'shape', value);
+              edited();
+            },
+          }),
+        ),
+      ),
+    ),
+  );
+  const add = button('Add a photo', 'photos.add', () => {
+    draft.photos.push(createImageEntry());
+    restructured(`photos.${draft.photos.length - 1}.src.choose`);
+  });
+  add.className = 'button--add';
+  return section('Photos', list, add);
+}
+
+function imageListControls(
+  { restructured }: FormContext,
+  list: Entry[],
+  index: number,
+  listKey: 'stickers' | 'photos',
+  name: string,
+): HTMLElement {
+  return itemControls({
+    name,
+    keyPrefix: `${listKey}.${index}`,
+    index,
+    count: list.length,
+    onMove: (to) => {
+      moveItem(list, index, to);
+      restructured(`${listKey}.${to}.${to < index ? 'up' : 'down'}`);
+    },
+    onRemove: () => {
+      list.splice(index, 1);
+      restructured(`${listKey}.add`);
+    },
+  });
+}
+
+function descriptionField({ edited }: FormContext, entry: Entry, key: string): HTMLElement {
+  return textField({
+    label: 'Description',
+    key,
+    value: fieldText(entry, 'alt'),
+    onInput: (value) => {
+      entry['alt'] = value;
+      edited();
+    },
+    hint: 'Read out by screen readers. Leave empty if it is only decoration.',
+  });
+}
+
+interface ImageFieldOptions {
+  label: string;
+  /** What the image is for, as a person would say it: "the cover of song 2". */
+  name: string;
+  key: string;
+  /** The entry's field holding the image's path. */
+  field: string;
+  folder: ImageFolder;
+  hint: string;
+}
+
+/**
+ * An image's path in the content folder, with a button to pick an image from the computer
+ * (which fills in the path) and a thumbnail of what's there.
+ */
+function imageField(context: FormContext, entry: Entry, options: ImageFieldOptions): HTMLElement {
+  const { draft, newImages, imageUrl, edited } = context;
+  // A cover can be left out; a sticker or photo needs its image.
+  const isOptional = options.field === 'cover';
+  const thumbnail = document.createElement('img');
+  thumbnail.className = 'image-field__thumbnail';
+  thumbnail.alt = '';
+  thumbnail.addEventListener('error', () => (thumbnail.hidden = true));
+  const showThumbnail = (path: string) => {
+    thumbnail.hidden = path.trim() === '';
+    if (!thumbnail.hidden) thumbnail.src = imageUrl(path.trim());
+  };
+
+  const wrapper = textField({
+    label: options.label,
+    key: options.key,
+    value: fieldText(entry, options.field),
+    onInput: (value) => {
+      if (isOptional) setOptionalText(entry, options.field, value);
+      else entry[options.field] = value;
+      showThumbnail(value);
+      edited();
+    },
+    placeholder: `${options.folder}/…`,
+    hint: `${options.hint} Pick one from your computer, or type the path of one already in the content folder.`,
+  });
+  wrapper.classList.add('image-field');
+  const pathInput = wrapper.querySelector('input')!;
+
+  const picker = document.createElement('input');
+  picker.type = 'file';
+  picker.accept = 'image/*';
+  picker.hidden = true;
+  picker.dataset['key'] = `${options.key}.file`;
+  picker.addEventListener('change', () => {
+    const file = picker.files?.[0];
+    if (file === undefined) return;
+    const path = newImages.add(options.folder, file, imagePaths(draft));
+    entry[options.field] = path;
+    pathInput.value = path;
+    showThumbnail(path);
+    picker.value = '';
+    edited();
+  });
+  const choose = button('Choose image…', `${options.key}.choose`, () => picker.click());
+  choose.setAttribute('aria-label', `Choose image for ${options.name}`);
+
+  const row = document.createElement('div');
+  row.className = 'image-field__row';
+  pathInput.replaceWith(row);
+  row.append(thumbnail, pathInput, choose, picker);
+  showThumbnail(pathInput.value);
+  return wrapper;
+}
+
+function fieldset(legend: string, className: string, ...children: HTMLElement[]): HTMLElement {
+  const element = document.createElement('fieldset');
+  element.className = className;
+  const legendElement = document.createElement('legend');
+  legendElement.textContent = legend;
+  element.append(legendElement, ...children);
+  return element;
+}
+
+function fieldRow(...fields: HTMLElement[]): HTMLElement {
+  const row = document.createElement('div');
+  row.className = 'field-row';
+  row.append(...fields);
+  return row;
+}
+
+function hintParagraph(text: string): HTMLElement {
+  const paragraph = document.createElement('p');
+  paragraph.className = 'field__hint';
+  paragraph.textContent = text;
+  return paragraph;
+}

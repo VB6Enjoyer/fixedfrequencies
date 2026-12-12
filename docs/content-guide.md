@@ -5,6 +5,10 @@ every field in it, how each lyric's look is chosen, and what the common error me
 To set up your own copy of the site first, see [Make your own](../README.md#make-your-own) in
 the README.
 
+You can also make every change below without touching the file: the
+[content editor](../README.md#the-content-editor) at your site's `editor/` page fills in the
+fields for you and checks them as you go.
+
 ## The file at a glance
 
 ```json
