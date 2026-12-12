@@ -55,7 +55,7 @@ is done once.
      with your username in lowercase.
 
    Then replace the sample songs with yours. [`docs/content-guide.md`](docs/content-guide.md)
-   explains every field.
+   explains every field. Or skip the typing and use the [content editor](#the-content-editor).
 
 5. **Publish:** click **Commit changes** and commit straight to `main`. The **Deploy** workflow
    checks the file, builds the site and publishes it, usually within two minutes. Your site is
@@ -76,6 +76,24 @@ test**. It lists each problem in plain language, naming the song and lyric. The
 
 To preview changes on your own computer before publishing, install Node.js 22.12 or newer and
 see [Getting started](#getting-started): the page shows any mistakes as you save.
+
+### The content editor
+
+Every copy of the site has a content editor at `editor/` (this one's is at
+<https://vb6enjoyer.github.io/fixedfrequencies/editor/>), so you can change your wall without
+writing JSON:
+
+1. Open `https://<your username>.github.io/<your fork's name>/editor/`. It starts with your
+   site's content, or open a `content.json` from your computer, or start a new one.
+2. Edit the site settings, songs, lyrics, stickers and photos. Pick covers, stickers and photos
+   from your computer. The preview beside the form shows the real wall as you type, and any
+   problem is listed in the same words the deploy would use.
+3. Click **Download**. You get `content.json`, or `content.zip` if you picked new pictures:
+   unzip it.
+4. In your fork, open `public/content/`, click **Add file → Upload files**, drag in everything
+   from the download, and commit. Your wall updates within a couple of minutes.
+
+Nothing you do in the editor leaves your computer until you upload it yourself.
 
 ## Deployment
 
