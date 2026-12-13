@@ -91,6 +91,31 @@ button:disabled {
 .editor__status {
   min-height: 1.5em;
 }
+.editor__note {
+  color: #d9c9ae;
+  font-size: 0.9rem;
+}
+.editor__note:empty {
+  display: none;
+}
+.restore-offer {
+  max-width: 75ch;
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 0.3rem solid var(--highlight);
+  border-radius: 0.3rem;
+  background: #fff4e8;
+  color: var(--ink);
+}
+.restore-offer h2 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.restore-offer p {
+  margin: 0.25rem 0 0.75rem;
+}
 .problems {
   max-width: 75ch;
   max-height: 12rem;

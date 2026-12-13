@@ -28,6 +28,11 @@ export class NewImages {
     return path;
   }
 
+  /** Puts back an image picked in an earlier visit, at the path it had then. */
+  restore(path: string, file: File): void {
+    this.files.set(path, file);
+  }
+
   /** Whether `path` names an image picked here. */
   has(path: string): boolean {
     return this.files.has(path);
