@@ -81,6 +81,15 @@ describe('normalizeContent', () => {
     expect(lyric).toMatchObject({ paper: 'receipt', ink: 'typewriter' });
   });
 
+  it('keeps the cover style chosen by the author', () => {
+    const raw = minimalRawContent();
+    raw.songs[0]!.coverStyle = 'instant-photo';
+
+    const [lyric] = normalizeContent(raw, CONTENT_URL).lyrics;
+
+    expect(lyric!.song.coverStyle).toBe('instant-photo');
+  });
+
   it('resolves cover and sticker paths against the content file URL', () => {
     const raw = minimalRawContent();
     raw.songs[0]!.cover = 'covers/my cover.jpg';

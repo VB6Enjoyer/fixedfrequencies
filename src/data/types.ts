@@ -1,4 +1,4 @@
-import type { InkType, PaperType, PhotoShape } from './style-overrides';
+import type { CoverStyle, InkType, PaperType, PhotoShape } from './style-overrides';
 
 /**
  * Shape of `content.json` exactly as written by hand. Mirrors `content.schema.json`;
@@ -25,6 +25,7 @@ export interface RawSong {
   album?: string;
   year?: number;
   cover?: string;
+  coverStyle?: CoverStyle;
   links?: SongLinks;
   lyrics: RawLyric[];
 }
@@ -83,6 +84,8 @@ export interface Song {
   year?: number;
   /** Absolute URL of the cover image. */
   coverUrl?: string;
+  /** Author-chosen look for the cover; themes pick one when absent. */
+  coverStyle?: CoverStyle;
   links: SongLinks;
 }
 

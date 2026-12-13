@@ -1,9 +1,7 @@
 import type { Content, Lyric, Photo, Song, Sticker } from '../../data/types';
+import { COVER_STYLES } from '../../data/style-overrides';
 import { createSeededRandom, type SeededRandom } from '../../lib/random';
 import type { WallDecoration } from './wall-layout';
-
-export const COVER_KINDS = ['instant', 'cutout'] as const;
-export type CoverKind = (typeof COVER_KINDS)[number];
 
 /** Class added to a decoration whose image failed to load. */
 export const MISSING_IMAGE_CLASS = 'is-missing';
@@ -29,7 +27,8 @@ const CUT_JITTER = 0.04;
 
 /**
  * Creates the clutter around the scraps:
- * - each song's album cover, as an instant photo or magazine cut-out by its first lyric;
+ * - each song's album cover, as an instant photo or magazine cut-out (the song's
+ *   `coverStyle`, or else picked at random) by its first lyric;
  * - the stickers and photos from `content.json`, each spread evenly along the wall;
  * - coffee rings on the desk beside some scraps.
  *
@@ -65,14 +64,16 @@ function createCovers(lyrics: readonly Lyric[]): WallDecoration[] {
 
 function createCover(lyric: Lyric, coverUrl: string): WallDecoration {
   const random = createSeededRandom(`${lyric.id}:cover`);
-  const kind = random.pick(COVER_KINDS);
+  // Always drawn, so choosing a style doesn't shift the tilt and cut.
+  const pickedStyle = random.pick(COVER_STYLES);
+  const style = lyric.song.coverStyle ?? pickedStyle;
   const tilt = random.between(-COVER_TILT, COVER_TILT);
 
   const element = createDecorationElement('cover', tilt);
-  element.dataset['kind'] = kind;
+  element.dataset['kind'] = style;
   element.setAttribute('aria-hidden', 'true');
 
-  if (kind === 'instant') {
+  if (style === 'instant-photo') {
     fillInstantPhoto(element, coverUrl, '', lyric.song.album ?? lyric.song.title);
   } else {
     element.append(createPrint(coverUrl, '', element));

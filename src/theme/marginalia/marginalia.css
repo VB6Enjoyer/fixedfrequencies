@@ -784,7 +784,7 @@
   filter: sepia(0.15) saturate(0.85) contrast(0.95);
 }
 
-.decoration--cover[data-kind='instant'],
+.decoration--cover[data-kind='instant-photo'],
 .decoration--photo {
   width: 8.5rem;
   padding: 0.5rem 0.5rem 0;
@@ -814,11 +814,11 @@
   transform: translateX(-50%) rotate(-4deg);
 }
 
-.decoration--cover[data-kind='cutout'] {
+.decoration--cover[data-kind='magazine-cutout'] {
   width: 7.5rem;
   filter: drop-shadow(0 3px 4px var(--shadow));
 }
-.decoration--cover[data-kind='cutout'] .decoration__photo {
+.decoration--cover[data-kind='magazine-cutout'] .decoration__photo {
   clip-path: var(--cut);
 }
 

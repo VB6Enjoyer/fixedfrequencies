@@ -1,4 +1,4 @@
-import { INK_TYPES, PAPER_TYPES, PHOTO_SHAPES } from '../data/style-overrides';
+import { COVER_STYLES, INK_TYPES, PAPER_TYPES, PHOTO_SHAPES } from '../data/style-overrides';
 import {
   createImageEntry,
   createLyric,
@@ -49,6 +49,10 @@ const PAPER_CHOICES: Choice[] = [
 const INK_CHOICES: Choice[] = [
   { value: '', label: 'Picked from the words' },
   ...INK_TYPES.map((ink) => ({ value: ink, label: readableChoice(ink) })),
+];
+const COVER_STYLE_CHOICES: Choice[] = [
+  { value: '', label: 'Picked from the song' },
+  ...COVER_STYLES.map((style) => ({ value: style, label: readableChoice(style) })),
 ];
 const SHAPE_CHOICES: Choice[] = [
   { value: '', label: 'Square (the default)' },
@@ -243,7 +247,15 @@ function songItem(context: FormContext, song: SongEntry, index: number): HTMLEle
       key: `${key}.cover`,
       field: 'cover',
       folder: 'covers',
-      hint: 'Shown as an instant photo or a cut-out beside the song.',
+      hint: 'Shown beside the song’s first lyric.',
+    }),
+    selectField({
+      label: 'Cover style',
+      key: `${key}.coverStyle`,
+      value: fieldText(song, 'coverStyle'),
+      choices: COVER_STYLE_CHOICES,
+      onInput: optional('coverStyle'),
+      hint: 'An instant photo has the album name, or else the song title, written under it.',
     }),
     fieldRow(
       textField({

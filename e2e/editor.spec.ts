@@ -117,6 +117,26 @@ test('downloading unchanged content gives back the same content.json', async ({ 
   );
 });
 
+test('choosing a cover style shows the cover that way on the preview, and saves it', async ({
+  page,
+}) => {
+  await openEditor(page);
+  await openSong(page, 0);
+
+  for (const style of ['magazine-cutout', 'instant-photo']) {
+    await control(page, 'songs.0.coverStyle').selectOption(style);
+    await expect(preview(page).locator('.decoration--cover').first()).toHaveAttribute(
+      'data-kind',
+      style,
+    );
+  }
+
+  const content = JSON.parse((await readDownload(await download(page))).toString()) as {
+    songs: { coverStyle?: string }[];
+  };
+  expect(content.songs[0]!.coverStyle).toBe('instant-photo');
+});
+
 test('a picked cover shows on the preview and downloads with the content, zipped', async ({
   page,
 }) => {
