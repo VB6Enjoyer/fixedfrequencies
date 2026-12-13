@@ -64,6 +64,7 @@ function normalizeSong(raw: RawSong, contentUrl: URL): Song {
     ...(raw.album !== undefined && { album: raw.album }),
     ...(raw.year !== undefined && { year: raw.year }),
     ...(raw.cover !== undefined && { coverUrl: new URL(raw.cover, contentUrl).href }),
+    ...(raw.coverStyle !== undefined && { coverStyle: raw.coverStyle }),
   };
 }
 

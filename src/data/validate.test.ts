@@ -155,6 +155,14 @@ describe('validateContent', () => {
     ]);
   });
 
+  it('lists the allowed values when a cover style is misspelled', () => {
+    const content = minimalRawContent() as unknown as { songs: Record<string, unknown>[] };
+    content.songs[0]!['coverStyle'] = 'polaroid';
+    expect(problemsFor(content)).toEqual([
+      'Song 1 ("Song One" by Artist One) › "coverStyle": must be one of: instant-photo, magazine-cutout',
+    ]);
+  });
+
   it('explains that the year must be a four-digit number', () => {
     const content = minimalRawContent() as unknown as { songs: Record<string, unknown>[] };
     content.songs[0]!['year'] = '1998';

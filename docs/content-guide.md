@@ -73,16 +73,17 @@ autocomplete field names and underline mistakes while you type.
 Each entry in `songs` is one song, holding one or more lyric excerpts. Excerpts from the same
 song share its details.
 
-| Field           | Required | What it does                                                                                                                                                                                                             |
-| --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `title`         | yes      | The song's title.                                                                                                                                                                                                        |
-| `artist`        | yes      | The artist or band.                                                                                                                                                                                                      |
-| `lyrics`        | yes      | A list of excerpts, at least one (see below).                                                                                                                                                                            |
-| `album`         | no       | The album the song is on. Also the caption under an instant-photo cover.                                                                                                                                                 |
-| `year`          | no       | Release year, as a number: `1998`, not `"1998"`.                                                                                                                                                                         |
-| `cover`         | no       | The album cover, as a path inside `public/content/`, such as `"covers/la-tarde.jpg"`, or an `https://` link ([Images](#images)). It appears once per song, as an instant photo or magazine cut-out by its first excerpt. |
-| `links.spotify` | no       | A Spotify link to the song. Must start with `https://`.                                                                                                                                                                  |
-| `links.youtube` | no       | A YouTube link to the song. Must start with `https://`.                                                                                                                                                                  |
+| Field           | Required | What it does                                                                                                                                                                                                        |
+| --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`         | yes      | The song's title.                                                                                                                                                                                                   |
+| `artist`        | yes      | The artist or band.                                                                                                                                                                                                 |
+| `lyrics`        | yes      | A list of excerpts, at least one (see below).                                                                                                                                                                       |
+| `album`         | no       | The album the song is on. Also the caption under an instant-photo cover.                                                                                                                                            |
+| `year`          | no       | Release year, as a number: `1998`, not `"1998"`.                                                                                                                                                                    |
+| `cover`         | no       | The album cover, as a path inside `public/content/`, such as `"covers/la-tarde.jpg"`, or an `https://` link ([Images](#images)). It appears once per song, by its first excerpt.                                    |
+| `coverStyle`    | no       | How the cover is shown: `"instant-photo"` (a print in a white frame, with the album name, or else the song title, written under it) or `"magazine-cutout"` (cut out with scissors). Picked at random when left out. |
+| `links.spotify` | no       | A Spotify link to the song. Must start with `https://`.                                                                                                                                                             |
+| `links.youtube` | no       | A YouTube link to the song. Must start with `https://`.                                                                                                                                                             |
 
 ### `lyrics`: one scrap of paper each
 

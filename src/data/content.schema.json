@@ -96,6 +96,11 @@
           "$ref": "#/definitions/imageSource",
           "description": "Album cover image: a path inside the content folder, e.g. \"covers/album.jpg\", or a full https:// link."
         },
+        "coverStyle": {
+          "enum": ["instant-photo", "magazine-cutout"],
+          "description": "How the cover is shown: an instant photo with the album name written under it, or a cut-out from a magazine. Optional: picked at random when left out.",
+          "errorHint": "must be one of: instant-photo, magazine-cutout"
+        },
         "links": {
           "type": "object",
           "description": "Where to listen to the song.",

@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { normalizeContent } from '../../data/normalize';
+import { COVER_STYLES, type CoverStyle } from '../../data/style-overrides';
 import type { Content, RawContent, RawSong } from '../../data/types';
 import { CONTENT_URL, minimalRawContent } from '../../test/fixtures';
-import { COVER_KINDS, createDecorations, MISSING_IMAGE_CLASS, STAIN_CHANCE } from './decorations';
+import { createDecorations, MISSING_IMAGE_CLASS, STAIN_CHANCE } from './decorations';
 
 function song(title: string, lyricCount: number, extra: Partial<RawSong> = {}): RawSong {
   return {
@@ -71,7 +72,33 @@ describe('createDecorations: album covers', () => {
       ),
     );
 
-    expect([...kinds].sort()).toEqual([...COVER_KINDS].sort());
+    expect([...kinds].sort()).toEqual([...COVER_STYLES].sort());
+  });
+
+  it.each(COVER_STYLES)('shows every cover as %s when the songs ask for it', (coverStyle) => {
+    const songs = Array.from({ length: 30 }, (_, index) =>
+      song(`Song ${index}`, 1, { cover: `covers/${index}.jpg`, coverStyle }),
+    );
+
+    const kinds = ofType(createDecorations(content(songs)), 'cover').map(
+      ({ element }) => element.dataset['kind'],
+    );
+
+    expect(new Set(kinds)).toEqual(new Set([coverStyle]));
+  });
+
+  it('keeps a cover’s tilt when its style is chosen', () => {
+    const tiltFor = (coverStyle?: CoverStyle) =>
+      ofType(
+        createDecorations(
+          content([song('Song', 1, { cover: 'covers/a.jpg', ...(coverStyle && { coverStyle }) })]),
+        ),
+        'cover',
+      )[0]!.tilt;
+
+    const picked = tiltFor();
+
+    for (const coverStyle of COVER_STYLES) expect(tiltFor(coverStyle)).toBe(picked);
   });
 
   it('writes the album name, or else the song title, under an instant photo', () => {
@@ -83,7 +110,7 @@ describe('createDecorations: album covers', () => {
     );
 
     const captions = ofType(createDecorations(content(songs)), 'cover')
-      .filter(({ element }) => element.dataset['kind'] === 'instant')
+      .filter(({ element }) => element.dataset['kind'] === 'instant-photo')
       .map(({ element }) => element.querySelector('.decoration__caption')!.textContent);
 
     expect(captions.length).toBeGreaterThan(0);
