@@ -143,6 +143,27 @@ test('a picked cover shows on the preview and downloads with the content, zipped
   expect(strFromU8(files['covers/my-cover.svg']!)).toBe(COVER_SVG);
 });
 
+test('a pasted cover link shows on the thumbnail and preview, without telling that site who is looking', async ({
+  page,
+}) => {
+  const coverUrl = 'https://covers.example.test/release/abc/front-500';
+  const referrers: (string | undefined)[] = [];
+  await page.route(coverUrl, async (route) => {
+    referrers.push((await route.request().headerValue('referer')) ?? undefined);
+    await route.fulfill({ contentType: 'image/svg+xml', body: COVER_SVG });
+  });
+  await openEditor(page);
+  await openSong(page, 0);
+
+  await control(page, 'songs.0.cover').fill(coverUrl);
+
+  await expect(page.locator('.image-field__thumbnail').first()).toHaveJSProperty('complete', true);
+  await expect(preview(page).locator(`.decoration--cover img[src="${coverUrl}"]`)).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'No problems' })).toBeVisible();
+  expect(referrers.length).toBeGreaterThan(0);
+  expect(referrers.every((referrer) => referrer === undefined)).toBe(true);
+});
+
 test('a content.json from the computer can be opened and edited', async ({ page }) => {
   await openEditor(page);
   const mine = {

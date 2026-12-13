@@ -73,16 +73,16 @@ autocomplete field names and underline mistakes while you type.
 Each entry in `songs` is one song, holding one or more lyric excerpts. Excerpts from the same
 song share its details.
 
-| Field           | Required | What it does                                                                                                                                                                  |
-| --------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`         | yes      | The song's title.                                                                                                                                                             |
-| `artist`        | yes      | The artist or band.                                                                                                                                                           |
-| `lyrics`        | yes      | A list of excerpts, at least one (see below).                                                                                                                                 |
-| `album`         | no       | The album the song is on. Also the caption under an instant-photo cover.                                                                                                      |
-| `year`          | no       | Release year, as a number: `1998`, not `"1998"`.                                                                                                                              |
-| `cover`         | no       | The album cover, as a path inside `public/content/`, such as `"covers/la-tarde.jpg"`. It appears once per song, as an instant photo or magazine cut-out by its first excerpt. |
-| `links.spotify` | no       | A Spotify link to the song. Must start with `https://`.                                                                                                                       |
-| `links.youtube` | no       | A YouTube link to the song. Must start with `https://`.                                                                                                                       |
+| Field           | Required | What it does                                                                                                                                                                                                             |
+| --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `title`         | yes      | The song's title.                                                                                                                                                                                                        |
+| `artist`        | yes      | The artist or band.                                                                                                                                                                                                      |
+| `lyrics`        | yes      | A list of excerpts, at least one (see below).                                                                                                                                                                            |
+| `album`         | no       | The album the song is on. Also the caption under an instant-photo cover.                                                                                                                                                 |
+| `year`          | no       | Release year, as a number: `1998`, not `"1998"`.                                                                                                                                                                         |
+| `cover`         | no       | The album cover, as a path inside `public/content/`, such as `"covers/la-tarde.jpg"`, or an `https://` link ([Images](#images)). It appears once per song, as an instant photo or magazine cut-out by its first excerpt. |
+| `links.spotify` | no       | A Spotify link to the song. Must start with `https://`.                                                                                                                                                                  |
+| `links.youtube` | no       | A YouTube link to the song. Must start with `https://`.                                                                                                                                                                  |
 
 ### `lyrics`: one scrap of paper each
 
@@ -102,10 +102,10 @@ names the song and artist on its back and links to where to listen.
 
 Stickers are scattered evenly along the wall with a white die-cut border.
 
-| Field | Required | What it does                                                                          |
-| ----- | -------- | ------------------------------------------------------------------------------------- |
-| `src` | yes      | The image, as a path inside `public/content/`, such as `"stickers/star.png"`.         |
-| `alt` | yes      | A short description read to screen readers. Use `""` for a purely decorative sticker. |
+| Field | Required | What it does                                                                                         |
+| ----- | -------- | ---------------------------------------------------------------------------------------------------- |
+| `src` | yes      | The image, as a path inside `public/content/`, such as `"stickers/star.png"`, or an `https://` link. |
+| `alt` | yes      | A short description read to screen readers. Use `""` for a purely decorative sticker.                |
 
 PNG or SVG with a transparent background works best, so the border follows the sticker's
 outline.
@@ -118,7 +118,7 @@ border, put it in `stickers`.
 
 | Field     | Required | What it does                                                                                                                                                       |
 | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src`     | yes      | The image, as a path inside `public/content/`, such as `"photos/rosario.jpg"`.                                                                                     |
+| `src`     | yes      | The image, as a path inside `public/content/`, such as `"photos/rosario.jpg"`, or an `https://` link.                                                              |
 | `alt`     | yes      | What the photo shows, read to screen readers. Use `""` for a purely decorative one.                                                                                |
 | `caption` | no       | Written on the frame under the photo, like `"Rosario, 2019"`. About 20 characters fit, more on a landscape print; longer captions are cut off with “…”.            |
 | `shape`   | no       | The print's shape: `"square"` (the default), `"portrait"` (taller, 3:4) or `"landscape"` (wider, 4:3). The photo is cropped to fill it, so pick the closest match. |
@@ -128,10 +128,26 @@ you choose the shape.
 
 ## Images
 
-Covers, stickers and photos live in `public/content/`, in any folders you like (`covers/`,
-`stickers/` and `photos/` by convention). In `content.json`, write their path from there: `"covers/a.jpg"`,
-not `"public/content/covers/a.jpg"` and not a web address. Images from other sites aren't
-allowed: the site only loads files it ships.
+Covers, stickers and photos can live in your repository, or be linked from another site.
+
+**In your repository:** put them in `public/content/`, in any folders you like (`covers/`,
+`stickers/` and `photos/` by convention). In `content.json`, write their path from there:
+`"covers/a.jpg"`, not `"public/content/covers/a.jpg"`.
+
+**Linked from another site:** write the full address, starting with `https://`. This saves
+space in your repository, and suits album covers especially: the
+[Cover Art Archive](https://coverartarchive.org/) has most releases', at
+`https://coverartarchive.org/release/<MusicBrainz release ID>/front-500` (or `front-250`,
+`front-1200` for other sizes). Find the release on [MusicBrainz](https://musicbrainz.org/) and
+copy the ID from its address. Keep in mind:
+
+- The picture is only there while that site keeps it there. If it moves or disappears, the
+  wall hides it and the browser console names the link.
+- Some sites refuse to show their images on other sites. If a link works in a browser tab but
+  not on the wall, that's why: download the image and put it in `public/content/` instead.
+- Visitors' browsers fetch the picture from that site. The wall doesn't tell it which page is
+  showing it, but the site does see each visitor's address, as for any link.
+- Only `https://` links work: browsers block `http://` images on a secure site.
 
 - Any format browsers show works: JPEG, PNG, WebP, SVG.
 - Keep them small. About 600 × 600 pixels is plenty for a cover, and about 800 pixels on the
@@ -195,7 +211,7 @@ Common messages and what to do:
 | `content.json isn't valid JSON: … (line 5 column 44)` on the page, or an error naming `content.json` with a line and column in the deploy log, such as `key must be a string at line 5 column 44` | The file isn't valid JSON. Usually a comma after the last item in a list or group, a missing comma between items, or a missing quote. Look just before that line and column. |
 | `Song 1 ("Song"): has an unknown field "artst" (check the spelling)`                                                                                                                              | A field name is misspelled. This one also comes with `is missing "artist"`.                                                                                                  |
 | `Song 1 ("Song"): is missing "artist"`                                                                                                                                                            | Add the required field.                                                                                                                                                      |
-| `Song 1 ("Song" by Artist) › "cover": must be a file path inside the content folder, …`                                                                                                           | Put the image in `public/content/` and write its path, like `"covers/album.jpg"`.                                                                                            |
+| `Song 1 ("Song" by Artist) › "cover": must be a file path inside the content folder, …`                                                                                                           | Write the image's path inside `public/content/`, like `"covers/album.jpg"`, or its full link starting with `https://` (not `http://`).                                       |
 | `… › "links" › "spotify": must be a full link starting with https://`                                                                                                                             | Copy the whole link from the app or browser, including `https://`.                                                                                                           |
 | `… › "year": must be a four-digit year, like 1998`                                                                                                                                                | Write the year as a number, without quotes.                                                                                                                                  |
 | `… › lyric 1 › "paper": must be one of: notebook, aged, kraft, index-card, sticky-note, receipt`                                                                                                  | Use one of the listed names exactly.                                                                                                                                         |

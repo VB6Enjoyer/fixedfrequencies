@@ -196,3 +196,28 @@ test('photos show as instant prints in the shape asked for, with their caption',
     expect(caption).toMatch(/^photo \d$/);
   }
 });
+
+test('a cover linked from another site shows, without telling that site who is looking', async ({
+  page,
+}) => {
+  const coverUrl = 'https://covers.example.test/release/abc/front-500';
+  const referrers: (string | undefined)[] = [];
+  await page.route(coverUrl, async (route) => {
+    referrers.push((await route.request().headerValue('referer')) ?? undefined);
+    await route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>',
+    });
+  });
+  const content = everyCombinationContent();
+  content.songs[0] = { ...content.songs[0]!, cover: coverUrl } as (typeof content.songs)[number];
+
+  await openSite(page, content);
+  const cover = page.locator('.decoration--cover img').first();
+  await cover.scrollIntoViewIfNeeded();
+
+  await expect
+    .poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  expect(referrers).toEqual([undefined]);
+});

@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Placeholder content in `public/content/content.json`: 10 original excerpts across 8 fictional songs, in English, Spanish, Portuguese, French and Japanese, plus 5 original album covers (`public/content/covers/`) and 5 stickers (`public/content/stickers/`). A test keeps the shipped file valid and checks that every image it names exists.
 - The page now loads `content/content.json` and shows its lyrics, or shows a readable error page listing what to fix (`src/error-view.ts`).
 - Content schema (`src/data/content.schema.json`) for `content.json`: songs with their lyric excerpts, optional album, year, cover, Spotify/YouTube links, translations and tags, plus stickers. Editors that support JSON Schema autocomplete and check the file while you type.
-- Content loader and validator (`src/data/`): every problem in `content.json` is reported in plain language, naming the song, lyric and field affected. Listening links must use `https://` and images must live in the content folder.
+- Content loader and validator (`src/data/`): every problem in `content.json` is reported in plain language, naming the song, lyric and field affected. Listening links must use `https://`.
 - Stable, URL-safe IDs for every lyric (e.g. `kitchen-static-0kshc64`), unaffected by reordering the file.
 - Commit, PR-title and changelog enforcement (commitlint, Husky, GitHub Actions).
 - PR template organized by Keep a Changelog categories.
@@ -50,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Covers, stickers and photos can now be linked from another site with a full `https://` address, such as an album cover from the Cover Art Archive, as well as stored in `public/content/` (`src/data/content.schema.json`, `docs/content-guide.md`). Linked images load without telling that site which page shows them. The content guide explains the trade-offs.
 - The project now requires Node.js 22.12 or newer (`package.json` `engines`).
 - The package is now an ES module (`"type": "module"`); the commitlint config moved to `commitlint.config.cjs`.
 - The site title now appears as soon as the page opens, before any script runs: the build writes it into `index.html` from `content.json` (`build/prerender-shell.ts`). `content.json` also starts downloading right away instead of after the scripts.

@@ -16,7 +16,7 @@ describe('public/content/content.json', () => {
     expect(normalized.lyrics.length).toBeGreaterThan(0);
   });
 
-  it('only names images that exist in the content folder', () => {
+  it('only names content-folder images that exist there', () => {
     const raw = validateContent(content());
     // Keys only: the lazy glob lists the files without loading them.
     const shippedFiles = new Set(
@@ -30,7 +30,9 @@ describe('public/content/content.json', () => {
       ...(raw.photos ?? []).map((photo) => photo.src),
     ];
 
-    const missing = images.filter((image) => !shippedFiles.has(image));
+    // Links to other sites can't be checked here; the console names any that fail to load.
+    const local = images.filter((image) => !image.startsWith('https://'));
+    const missing = local.filter((image) => !shippedFiles.has(image));
     expect(missing, 'These images are named in content.json but not in public/content/').toEqual(
       [],
     );
