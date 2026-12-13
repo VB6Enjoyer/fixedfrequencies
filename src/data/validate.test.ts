@@ -52,12 +52,12 @@ describe('validateContent', () => {
     ]);
   });
 
-  it('requires alt text on a photo and a path inside the content folder', () => {
+  it('requires alt text on a photo, and a content-folder path or https link', () => {
     const content = minimalRawContent();
-    content.photos = [{ src: 'https://example.com/a.jpg' } as { src: string; alt: string }];
+    content.photos = [{ src: 'http://example.com/a.jpg' } as { src: string; alt: string }];
     expect(problemsFor(content)).toEqual([
       'Photo 1: is missing "alt"',
-      'Photo 1 › "src": must be a file path inside the content folder, like "covers/album.jpg", not a web address',
+      'Photo 1 › "src": must be a file path inside the content folder, like "covers/album.jpg", or a full link starting with https://',
     ]);
   });
 
@@ -115,16 +115,28 @@ describe('validateContent', () => {
   );
 
   it.each([
-    'https://example.com/a.jpg',
+    'http://example.com/a.jpg',
     '/covers/a.jpg',
     '//cdn.test/a.jpg',
     'data:image/png;base64,xx',
-  ])('rejects %s as a cover path because covers must live in the content folder', (cover) => {
+    'https://no-dot/a.jpg',
+  ])('rejects %s as a cover: images are content-folder paths or https links', (cover) => {
     const content = minimalRawContent();
     content.songs[0]!.cover = cover;
     expect(problemsFor(content)[0]).toMatch(
-      /"cover": must be a file path inside the content folder/,
+      /"cover": must be a file path inside the content folder, like "covers\/album.jpg", or a full link starting with https:\/\//,
     );
+  });
+
+  it.each([
+    'covers/album.jpg',
+    'https://coverartarchive.org/release/76df3287-6cda-33eb-8e9a-044b5e15ffdd/front-500',
+  ])('accepts %s as a cover, sticker or photo', (cover) => {
+    const content = minimalRawContent();
+    content.songs[0]!.cover = cover;
+    content.stickers = [{ src: cover, alt: '' }];
+    content.photos = [{ src: cover, alt: '' }];
+    expect(validateContent(content)).toBe(content);
   });
 
   it('rejects malformed language codes', () => {

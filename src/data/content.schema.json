@@ -93,8 +93,8 @@
           "errorHint": "must be a four-digit year, like 1998"
         },
         "cover": {
-          "$ref": "#/definitions/localPath",
-          "description": "Album cover image, relative to the content folder, e.g. \"covers/album.jpg\"."
+          "$ref": "#/definitions/imageSource",
+          "description": "Album cover image: a path inside the content folder, e.g. \"covers/album.jpg\", or a full https:// link."
         },
         "links": {
           "type": "object",
@@ -169,8 +169,8 @@
       "additionalProperties": false,
       "properties": {
         "src": {
-          "$ref": "#/definitions/localPath",
-          "description": "Image file, relative to the content folder, e.g. \"stickers/star.png\"."
+          "$ref": "#/definitions/imageSource",
+          "description": "The image: a path inside the content folder, e.g. \"stickers/star.png\", or a full https:// link."
         },
         "alt": {
           "type": "string",
@@ -184,8 +184,8 @@
       "additionalProperties": false,
       "properties": {
         "src": {
-          "$ref": "#/definitions/localPath",
-          "description": "Image file, relative to the content folder, e.g. \"photos/gig.jpg\"."
+          "$ref": "#/definitions/imageSource",
+          "description": "The image: a path inside the content folder, e.g. \"photos/gig.jpg\", or a full https:// link."
         },
         "alt": {
           "type": "string",
@@ -208,10 +208,10 @@
       "pattern": "^https://[^\\s/]+\\.[^\\s]+$",
       "errorHint": "must be a full link starting with https://"
     },
-    "localPath": {
+    "imageSource": {
       "type": "string",
-      "pattern": "^(?![A-Za-z][A-Za-z0-9+.-]*:)(?![/\\\\]).*\\S",
-      "errorHint": "must be a file path inside the content folder, like \"covers/album.jpg\", not a web address"
+      "pattern": "^(?:https://[^\\s/]+\\.[^\\s]+$|(?![A-Za-z][A-Za-z0-9+.-]*:)(?![/\\\\]).*\\S)",
+      "errorHint": "must be a file path inside the content folder, like \"covers/album.jpg\", or a full link starting with https://"
     },
     "languageCode": {
       "type": "string",

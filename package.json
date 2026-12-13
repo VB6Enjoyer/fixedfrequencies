@@ -29,6 +29,7 @@
     "@commitlint/config-conventional": "^21.2.4",
     "@playwright/test": "1.63.0",
     "@types/node": "22.20.7",
+    "fake-indexeddb": "6.2.9",
     "happy-dom": "21.0.4",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",

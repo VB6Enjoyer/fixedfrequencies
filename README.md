@@ -93,7 +93,10 @@ writing JSON:
 4. In your fork, open `public/content/`, click **Add file → Upload files**, drag in everything
    from the download, and commit. Your wall updates within a couple of minutes.
 
-Nothing you do in the editor leaves your computer until you upload it yourself.
+Your changes are kept in your browser as you go: if you close the page, the editor offers them
+back next time, pictures included, until you download or discard them. They stay on that
+computer and in that browser only. Nothing you do in the editor leaves your computer until you
+upload it yourself.
 
 ## Deployment
 

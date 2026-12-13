@@ -2,6 +2,7 @@ import './editor.css';
 import { checkDraft, withPreviewImages } from './check';
 import { createDownload, saveFile, ZIP_FILE_NAME } from './download';
 import { createEmptyDraft, imagePaths, toDraft, type Draft, type SongEntry } from './draft';
+import { DraftStore, type SavedDraft } from './draft-store';
 import { button, uniqueId } from './fields';
 import { renderForm } from './form';
 import { NewImages } from './new-images';
@@ -9,6 +10,10 @@ import { connectPreview, PREVIEW_PAGE } from './preview';
 
 /** How long typing pauses before the checks and preview catch up. */
 export const REFRESH_DELAY_MS = 300;
+
+const SITE_SOURCE = "the site's content";
+const NEW_FILE_SOURCE = 'a new file';
+const KEPT_NOTE = 'Your changes are kept in this browser until you download them.';
 
 export interface EditorOptions {
   /** Where the site's `content.json` is; images are shown from the folder it's in. */
@@ -21,7 +26,9 @@ export interface EditorOptions {
 /**
  * The content editor: loads the site's `content.json` (or a file from the computer, or a
  * new one), lets every field be edited with a live preview of the wall, checks it the
- * way the site does, and downloads the result to upload to the repository.
+ * way the site does, and downloads the result to upload to the repository. Changes are
+ * kept in the browser as they're made, and offered back on the next visit until they're
+ * downloaded or discarded.
  */
 export function mountEditor(root: HTMLElement, options: EditorOptions): void {
   const { contentUrl } = options;
@@ -32,6 +39,14 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): void {
   let openSongs = new WeakSet<SongEntry>();
   let unsaved = false;
   let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+  /** What's being edited, for the message offering the changes back. */
+  let source = SITE_SOURCE;
+  /** Picked pictures already kept in the browser, so each is stored once. */
+  let keptImagePaths = new Set<string>();
+  let pendingKeeps = 0;
+  let keepFailed = false;
+  /** Goes up whenever kept changes are forgotten, so a keep still under way doesn't bring them back. */
+  let generation = 0;
 
   const view = createView({
     loadSite: async () => {
@@ -49,13 +64,14 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): void {
       if (problem !== undefined) view.setStatus(problem);
     },
     startNew: () => {
-      if (mayDiscard()) startFrom(createEmptyDraft(), 'Started a new file.');
+      if (mayDiscard()) startFrom(createEmptyDraft(), NEW_FILE_SOURCE, 'Started a new file.');
     },
     download: async () => {
       refresh();
       const download = await createDownload(draft, newImages);
       saveFile(download);
       unsaved = false;
+      await forget();
       view.setStatus(
         download.name === ZIP_FILE_NAME
           ? `Downloaded ${download.name}. Unzip it, then upload everything inside to public/content/ in your repository.`
@@ -65,6 +81,10 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): void {
   });
   root.replaceChildren(view.element);
   const showPreview = connectPreview(view.previewFrame);
+  const store = DraftStore.open(contentUrl.href).catch((error: unknown) => {
+    cannotKeep(error);
+    return undefined;
+  });
 
   const imageUrl = (path: string) => newImages.previewUrl(path) ?? new URL(path, contentUrl).href;
 
@@ -87,12 +107,14 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): void {
 
   function edited(): void {
     unsaved = true;
+    void keep();
     clearTimeout(refreshTimer);
     refreshTimer = setTimeout(refresh, REFRESH_DELAY_MS);
   }
 
   function restructured(focusKey: string): void {
     unsaved = true;
+    void keep();
     redrawForm(focusKey);
     refresh();
   }
@@ -113,14 +135,81 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): void {
     }
   }
 
-  function startFrom(next: Draft, message: string): void {
-    newImages.clear();
+  function show(next: Draft): void {
     draft = next;
     openSongs = new WeakSet();
-    unsaved = false;
     redrawForm();
     refresh();
+  }
+
+  /** Starts editing something else, forgetting any changes kept from before. */
+  function startFrom(next: Draft, nextSource: string, message: string): void {
+    newImages.clear();
+    source = nextSource;
+    unsaved = false;
+    void forget();
+    show(next);
     view.setStatus(message);
+  }
+
+  /** Picks up changes kept from an earlier visit, pictures and all. */
+  function restore(saved: SavedDraft): void {
+    newImages.clear();
+    for (const [path, file] of saved.images) newImages.restore(path, file);
+    keptImagePaths = new Set(saved.images.keys());
+    source = saved.source;
+    unsaved = true;
+    view.closeRestoreOffer();
+    show(saved.draft);
+    view.setStatus(`Restored your changes to ${saved.source}.`);
+    view.setStorageNote(KEPT_NOTE);
+  }
+
+  /** Keeps the draft, and any picked pictures not kept yet, in this browser. */
+  async function keep(): Promise<void> {
+    const kept = await store;
+    if (kept === undefined) return;
+    const startedIn = generation;
+    pendingKeeps += 1;
+    try {
+      const pictures = newImages.filesFor(imagePaths(draft));
+      for (const [path, file] of pictures) {
+        if (keptImagePaths.has(path)) continue;
+        await kept.saveImage(path, file);
+        keptImagePaths.add(path);
+      }
+      if (startedIn !== generation) return;
+      await kept.saveDraft(draft, source, [...pictures.keys()]);
+      keepFailed = false;
+      view.setStorageNote(KEPT_NOTE);
+    } catch (error) {
+      cannotKeep(error);
+    } finally {
+      pendingKeeps -= 1;
+    }
+  }
+
+  /** Forgets the changes kept in this browser, once they're downloaded or discarded. */
+  async function forget(): Promise<void> {
+    generation += 1;
+    keptImagePaths = new Set();
+    const kept = await store;
+    // Without storage, the note keeps saying so.
+    if (kept === undefined) return;
+    view.setStorageNote('');
+    try {
+      await kept.clear();
+    } catch (error) {
+      cannotKeep(error);
+    }
+  }
+
+  function cannotKeep(error: unknown): void {
+    keepFailed = true;
+    const reason = error instanceof Error ? error.message : String(error);
+    view.setStorageNote(
+      `Your changes can't be kept in this browser (${reason}), so download them before you close the page.`,
+    );
   }
 
   /**
@@ -131,7 +220,7 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): void {
   function startFromData(data: unknown, source: string): string | undefined {
     const result = toDraft(data);
     if ('problems' in result) return `${source} can't be edited here: ${result.problems.join(' ')}`;
-    startFrom(result.draft, `Editing ${source}.`);
+    startFrom(result.draft, source, `Editing ${source}.`);
     return undefined;
   }
 
@@ -145,19 +234,53 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): void {
     if (typeof text !== 'string') return text.problem;
     const data = parseJson(text);
     if (data instanceof Error) return `The site's content.json isn't valid JSON: ${data.message}`;
-    return startFromData(data, "the site's content");
+    return startFromData(data, SITE_SOURCE);
   }
 
+  async function loadSiteOrStartNew(): Promise<void> {
+    view.setStatus("Loading the site's content…");
+    const problem = await loadSiteContent();
+    if (problem !== undefined) {
+      startFrom(createEmptyDraft(), NEW_FILE_SOURCE, `${problem} Started a new file instead.`);
+    }
+  }
+
+  /** Offers back changes kept from an earlier visit, or loads the site's content. */
+  async function start(): Promise<void> {
+    const saved = await (await store)?.load().catch((error: unknown) => {
+      cannotKeep(error);
+      return undefined;
+    });
+    if (saved === undefined) {
+      await loadSiteOrStartNew();
+      return;
+    }
+    view.offerRestore(describeSaved(saved), {
+      restore: () => restore(saved),
+      discard: async () => {
+        view.closeRestoreOffer();
+        await forget();
+        await loadSiteOrStartNew();
+      },
+    });
+  }
+
+  // Changes are kept as they're made, so the browser only needs to warn while the last
+  // ones are still being kept, or when they can't be.
   window.addEventListener('beforeunload', (event) => {
-    if (unsaved) event.preventDefault();
+    if (unsaved && (keepFailed || pendingKeeps > 0)) event.preventDefault();
   });
 
-  view.setStatus("Loading the site's content…");
-  void loadSiteContent().then((problem) => {
-    if (problem !== undefined) {
-      startFrom(createEmptyDraft(), `${problem} Started a new file instead.`);
-    }
-  });
+  void start();
+}
+
+const SAVED_AT_FORMAT = new Intl.DateTimeFormat(undefined, {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
+
+function describeSaved({ savedAt, source }: SavedDraft): string {
+  return `Last changed ${SAVED_AT_FORMAT.format(savedAt)}, while editing ${source}.`;
 }
 
 async function fetchSiteContent(
@@ -183,6 +306,11 @@ function parseJson(text: string): unknown {
   }
 }
 
+interface RestoreChoices {
+  restore: () => void;
+  discard: () => Promise<void>;
+}
+
 interface ViewHandlers {
   loadSite: () => Promise<void>;
   openFile: (file: File) => Promise<void>;
@@ -204,7 +332,7 @@ function createView(handlers: ViewHandlers) {
   header.setAttribute('aria-labelledby', heading.id);
   const intro = document.createElement('p');
   intro.textContent =
-    'Edit the songs, lyrics and pictures on your wall, see them on the preview, then download the result and upload it to your repository. Nothing leaves your computer until you do.';
+    'Edit the songs, lyrics and pictures on your wall, see them on the preview, then download the result and upload it to your repository. Your changes are kept in this browser until you download them, and nothing leaves your computer until you upload it.';
 
   const actions = document.createElement('div');
   actions.className = 'editor__actions';
@@ -228,16 +356,44 @@ function createView(handlers: ViewHandlers) {
   const status = document.createElement('p');
   status.className = 'editor__status';
   status.setAttribute('role', 'status');
+  // Not announced: it would repeat after every change.
+  const storageNote = document.createElement('p');
+  storageNote.className = 'editor__note';
+
+  const restoreOffer = document.createElement('section');
+  restoreOffer.className = 'restore-offer';
+  restoreOffer.hidden = true;
+  const restoreHeading = document.createElement('h2');
+  restoreHeading.id = uniqueId('restore');
+  restoreHeading.textContent = 'You have changes you haven’t downloaded';
+  restoreOffer.setAttribute('aria-labelledby', restoreHeading.id);
+  const restoreDetails = document.createElement('p');
+  const restoreButton = button('Restore them', 'restore', () => restoreChoices?.restore());
+  restoreButton.className = 'button--primary';
+  const discardButton = button('Discard them', 'discard', () => void restoreChoices?.discard());
+  restoreOffer.append(restoreHeading, restoreDetails, restoreButton, ' ', discardButton);
+  let restoreChoices: RestoreChoices | undefined;
 
   const problems = document.createElement('section');
   problems.className = 'problems';
+  // Shown once there's content to check.
+  problems.hidden = true;
   const problemsHeading = document.createElement('h2');
   problemsHeading.id = uniqueId('problems');
   problems.setAttribute('aria-labelledby', problemsHeading.id);
   const problemsList = document.createElement('ul');
   problems.append(problemsHeading, problemsList);
 
-  header.append(heading, intro, actions, status, problems, createHowTo());
+  header.append(
+    heading,
+    intro,
+    actions,
+    restoreOffer,
+    status,
+    storageNote,
+    problems,
+    createHowTo(),
+  );
 
   const form = document.createElement('form');
   form.className = 'editor__form';
@@ -259,8 +415,10 @@ function createView(handlers: ViewHandlers) {
   // full size, so the wall inside is arranged for the width it will be seen at.
   preview.classList.add('editor__preview--empty');
 
-  const panes = document.createElement('div');
+  const panes = document.createElement('main');
   panes.className = 'editor__panes';
+  // Named, like the header, to tell it apart from the wall's own main area in the preview.
+  panes.setAttribute('aria-label', 'Editor');
   panes.append(form, preview);
   element.append(header, panes);
 
@@ -271,7 +429,25 @@ function createView(handlers: ViewHandlers) {
     setStatus(message: string): void {
       status.textContent = message;
     },
+    setStorageNote(message: string): void {
+      storageNote.textContent = message;
+    },
+    /** Asks whether to pick up kept changes; nothing else can be started until answered. */
+    offerRestore(details: string, choices: RestoreChoices): void {
+      restoreChoices = choices;
+      restoreDetails.textContent = details;
+      restoreOffer.hidden = false;
+      for (const action of actions.querySelectorAll('button')) action.disabled = true;
+      status.textContent = '';
+      restoreButton.focus();
+    },
+    closeRestoreOffer(): void {
+      restoreChoices = undefined;
+      restoreOffer.hidden = true;
+      for (const action of actions.querySelectorAll('button')) action.disabled = false;
+    },
     showProblems(list: readonly string[]): void {
+      problems.hidden = false;
       problems.classList.toggle('problems--none', list.length === 0);
       problemsHeading.textContent =
         list.length === 0

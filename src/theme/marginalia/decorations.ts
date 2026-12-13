@@ -162,18 +162,21 @@ function createDecorationElement(
 
 /**
  * A lazy-loaded image. If it fails to load, its decoration is marked so the stylesheet
- * can hide it, and the console says which file to fix.
+ * can hide it, and the console says which file or link to fix. Images linked from other
+ * sites aren't told which page shows them (no referrer).
  */
 function createImage(url: string, alt: string, decoration: HTMLElement): HTMLImageElement {
   const image = document.createElement('img');
-  image.src = url;
   image.alt = alt;
   image.loading = 'lazy';
   image.decoding = 'async';
   image.draggable = false;
+  image.referrerPolicy = 'no-referrer';
+  // Last, because the browser can start fetching as soon as src is set, with the settings it has then.
+  image.src = url;
   image.addEventListener('error', () => {
     decoration.classList.add(MISSING_IMAGE_CLASS);
-    console.warn(`Couldn't load the image ${url}. Check its path in content.json.`);
+    console.warn(`Couldn't load the image ${url}. Check its path or link in content.json.`);
   });
   return image;
 }

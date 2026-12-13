@@ -493,8 +493,8 @@ interface ImageFieldOptions {
 }
 
 /**
- * An image's path in the content folder, with a button to pick an image from the computer
- * (which fills in the path) and a thumbnail of what's there.
+ * An image's path in the content folder or its https link, with a button to pick an image
+ * from the computer (which fills in the path) and a thumbnail of what's there.
  */
 function imageField(context: FormContext, entry: Entry, options: ImageFieldOptions): HTMLElement {
   const { draft, newImages, imageUrl, edited } = context;
@@ -503,6 +503,8 @@ function imageField(context: FormContext, entry: Entry, options: ImageFieldOptio
   const thumbnail = document.createElement('img');
   thumbnail.className = 'image-field__thumbnail';
   thumbnail.alt = '';
+  // Linked images are fetched from their own site: don't tell it which page is asking.
+  thumbnail.referrerPolicy = 'no-referrer';
   thumbnail.addEventListener('error', () => (thumbnail.hidden = true));
   const showThumbnail = (path: string) => {
     thumbnail.hidden = path.trim() === '';
@@ -520,7 +522,7 @@ function imageField(context: FormContext, entry: Entry, options: ImageFieldOptio
       edited();
     },
     placeholder: `${options.folder}/…`,
-    hint: `${options.hint} Pick one from your computer, or type the path of one already in the content folder.`,
+    hint: `${options.hint} Pick one from your computer, type the path of one already in the content folder, or paste a link starting with https://.`,
   });
   wrapper.classList.add('image-field');
   const pathInput = wrapper.querySelector('input')!;

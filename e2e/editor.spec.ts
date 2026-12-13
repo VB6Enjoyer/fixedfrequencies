@@ -143,6 +143,27 @@ test('a picked cover shows on the preview and downloads with the content, zipped
   expect(strFromU8(files['covers/my-cover.svg']!)).toBe(COVER_SVG);
 });
 
+test('a pasted cover link shows on the thumbnail and preview, without telling that site who is looking', async ({
+  page,
+}) => {
+  const coverUrl = 'https://covers.example.test/release/abc/front-500';
+  const referrers: (string | undefined)[] = [];
+  await page.route(coverUrl, async (route) => {
+    referrers.push((await route.request().headerValue('referer')) ?? undefined);
+    await route.fulfill({ contentType: 'image/svg+xml', body: COVER_SVG });
+  });
+  await openEditor(page);
+  await openSong(page, 0);
+
+  await control(page, 'songs.0.cover').fill(coverUrl);
+
+  await expect(page.locator('.image-field__thumbnail').first()).toHaveJSProperty('complete', true);
+  await expect(preview(page).locator(`.decoration--cover img[src="${coverUrl}"]`)).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'No problems' })).toBeVisible();
+  expect(referrers.length).toBeGreaterThan(0);
+  expect(referrers.every((referrer) => referrer === undefined)).toBe(true);
+});
+
 test('a content.json from the computer can be opened and edited', async ({ page }) => {
   await openEditor(page);
   const mine = {
@@ -191,4 +212,105 @@ test('the editor has no accessibility problems', async ({ page }) => {
   const results = await new AxeBuilder({ page }).analyze();
 
   expect(results.violations).toEqual([]);
+});
+
+const KEPT_NOTE = 'Your changes are kept in this browser until you download them.';
+
+test('changes are kept when the page is closed, and offered back next time', async ({ page }) => {
+  await openEditor(page);
+  await control(page, 'site.title').fill('kept title');
+  await expect(page.getByText(KEPT_NOTE)).toBeVisible();
+
+  await page.reload();
+
+  await expect(
+    page.getByRole('heading', { name: 'You have changes you haven’t downloaded' }),
+  ).toBeVisible();
+  await expect(page.getByText("while editing the site's content")).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Restore them' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Download' })).toBeDisabled();
+
+  await page.getByRole('button', { name: 'Restore them' }).click();
+
+  await expect(control(page, 'site.title')).toHaveValue('kept title');
+  await expect(preview(page).locator('.site-title')).toHaveText('kept title');
+  await expect(page.getByRole('status')).toHaveText("Restored your changes to the site's content.");
+});
+
+test('a picked picture is kept with the changes', async ({ page }) => {
+  await openEditor(page);
+  await openSong(page, 0);
+  await control(page, 'songs.0.cover.file').setInputFiles({
+    name: 'My Cover.svg',
+    mimeType: 'image/svg+xml',
+    buffer: Buffer.from(COVER_SVG),
+  });
+  await expect(page.getByText(KEPT_NOTE)).toBeVisible();
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Restore them' }).click();
+  await openSong(page, 0);
+
+  await expect(control(page, 'songs.0.cover')).toHaveValue('covers/my-cover.svg');
+  await expect(preview(page).locator('.decoration--cover img[src^="blob:"]')).toHaveCount(1);
+  const files = unzipSync(new Uint8Array(await readDownload(await download(page))));
+  expect(strFromU8(files['covers/my-cover.svg']!)).toBe(COVER_SVG);
+});
+
+test('discarded changes are gone, and not offered again', async ({ page }) => {
+  await openEditor(page);
+  await control(page, 'site.title').fill('throw this away');
+  await expect(page.getByText(KEPT_NOTE)).toBeVisible();
+  await page.reload();
+
+  await page.getByRole('button', { name: 'Discard them' }).click();
+
+  await expect(page.getByRole('status')).toHaveText("Editing the site's content.");
+  await expect(control(page, 'site.title')).toHaveValue(FIXTURE_SITE.title);
+  await page.reload();
+  await expect(page.getByRole('status')).toHaveText("Editing the site's content.");
+});
+
+test('downloaded changes are no longer offered back', async ({ page }) => {
+  await openEditor(page);
+  await control(page, 'site.title').fill('downloaded title');
+  await expect(page.getByText(KEPT_NOTE)).toBeVisible();
+
+  await download(page);
+  await expect(page.getByRole('status')).toContainText('Downloaded content.json');
+  await page.reload();
+
+  await expect(page.getByRole('status')).toHaveText("Editing the site's content.");
+  await expect(control(page, 'site.title')).toHaveValue(FIXTURE_SITE.title);
+});
+
+test('the offer to restore changes has no accessibility problems', async ({ page }) => {
+  await openEditor(page);
+  await control(page, 'site.title').fill('kept title');
+  await expect(page.getByText(KEPT_NOTE)).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Restore them' })).toBeVisible();
+
+  const results = await new AxeBuilder({ page }).analyze();
+
+  expect(results.violations).toEqual([]);
+});
+
+test('when the browser won’t keep changes, the editor says so and still works', async ({
+  page,
+}) => {
+  // As in a private window that refuses the page any storage.
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'indexedDB', {
+      get() {
+        throw new Error('storage is turned off');
+      },
+    });
+  });
+
+  await openEditor(page);
+
+  await expect(page.getByText("Your changes can't be kept in this browser")).toBeVisible();
+  await control(page, 'site.title').fill('still editable');
+  await expect(preview(page).locator('.site-title')).toHaveText('still editable');
 });
