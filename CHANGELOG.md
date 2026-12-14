@@ -49,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A content editor at `editor/` on every copy of the site (`editor/index.html`, `src/editor/`): open the site's `content.json`, a file from your computer or a new one, edit the site settings, songs, lyrics, stickers and photos in a form, pick pictures from your computer, and watch the real wall update in a preview beside it. Problems are listed in the wall's own words. **Download** gives `content.json`, or `content.zip` with any new pictures, ready to upload to `public/content/`. Changes are kept in the browser as you make them, pictures included, and offered back when you return until you download or discard them (`src/editor/draft-store.ts`). The README explains how.
 - Optional `coverStyle` field on each song in `content.json` to choose how its album cover is shown: `"instant-photo"`, with the album name written under it, or `"magazine-cutout"` (`src/data/content.schema.json`). The content editor has a "Cover style" menu for it.
 - Optional `hidden` field on each lyric in `content.json`: `true` keeps the lyric in the file but leaves it off the site (`src/data/normalize.ts`). The content editor has a "Hide on the site" box for it.
+- Optional `shuffle` setting in `content.json`'s `site`: `true` puts the songs, stickers and photos in a new order on every visit, keeping each song's lyrics together (`src/data/shuffle.ts`). The content editor has a "Shuffle on every visit" box for it.
 
 ### Changed
 

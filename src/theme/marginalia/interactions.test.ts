@@ -25,6 +25,7 @@ const SITE: Site = {
   translationLanguage: 'en',
   description: 'A test wall.',
   repositoryUrl: 'https://example.test/repo',
+  shuffle: false,
 };
 
 let wall: HTMLElement;

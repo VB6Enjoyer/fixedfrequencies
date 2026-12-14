@@ -38,6 +38,10 @@
         "url": {
           "$ref": "#/definitions/httpsUrl",
           "description": "The address the site is published at, e.g. \"https://you.github.io/fixedfrequencies/\". Needed for the preview image when the link is shared."
+        },
+        "shuffle": {
+          "type": "boolean",
+          "description": "Optional: true puts the songs, stickers and photos in a new order on every visit. A song's lyrics stay together."
         }
       }
     },

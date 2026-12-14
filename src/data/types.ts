@@ -17,6 +17,7 @@ export interface RawSite {
   description?: string;
   repository?: string;
   url?: string;
+  shuffle?: boolean;
 }
 
 export interface RawSong {
@@ -76,6 +77,8 @@ export interface Site {
   repositoryUrl: string;
   /** Where the site is published, if the author said. Always an `https:` URL. */
   url?: string;
+  /** Whether songs, stickers and photos come in a new order on every visit. */
+  shuffle: boolean;
 }
 
 export interface Song {

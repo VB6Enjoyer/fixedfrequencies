@@ -81,6 +81,14 @@ describe('normalizeContent', () => {
     expect(lyric).toMatchObject({ paper: 'receipt', ink: 'typewriter' });
   });
 
+  it('keeps the file’s order unless the site asks to be shuffled', () => {
+    const raw = minimalRawContent();
+    expect(normalizeContent(raw, CONTENT_URL).site.shuffle).toBe(false);
+
+    raw.site.shuffle = true;
+    expect(normalizeContent(raw, CONTENT_URL).site.shuffle).toBe(true);
+  });
+
   it('leaves hidden lyrics off the site, keeping the rest of their song', () => {
     const raw = minimalRawContent();
     raw.songs[0]!.lyrics = [

@@ -135,6 +135,16 @@ function siteSection({ draft, edited }: FormContext): HTMLElement {
       placeholder: 'en',
       hint: 'A language code, like en or es. English when left empty.',
     }),
+    checkboxField({
+      label: 'Shuffle on every visit',
+      key: 'site.shuffle',
+      checked: site['shuffle'] === true,
+      onChange: (checked) => {
+        setFlag(site, 'shuffle', checked);
+        edited();
+      },
+      hint: 'Songs, stickers and photos come in a new order each time the wall opens. A song’s lyrics stay together. The preview keeps the file’s order.',
+    }),
   );
 }
 

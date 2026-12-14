@@ -42,6 +42,7 @@ export function normalizeContent(raw: RawContent, contentUrl: URL): Content {
       translationLanguage: raw.site.translationLanguage ?? SITE_DEFAULTS.translationLanguage,
       description: raw.site.description?.trim() ?? SITE_DEFAULTS.description,
       repositoryUrl: raw.site.repository ?? SITE_DEFAULTS.repositoryUrl,
+      shuffle: raw.site.shuffle ?? false,
       ...(raw.site.url !== undefined && { url: raw.site.url }),
     },
     lyrics,
