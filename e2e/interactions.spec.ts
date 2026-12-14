@@ -94,7 +94,13 @@ test('links on the back of an unflipped scrap are skipped by Tab', async ({ page
   await buttons.nth(0).focus();
   await page.keyboard.press('Tab');
 
-  await expect(buttons.nth(1)).toBeFocused();
+  // Next comes the scrap's cover, if it has one, then the next scrap: never its own links.
+  const focused = page.locator(':focus');
+  await expect(focused).toHaveCount(1);
+  expect(await focused.evaluate((element) => element.closest('.scrap__face--back'))).toBeNull();
+  expect(await focused.evaluate((element) => element.matches('.scrap__flip, [data-closeup]'))).toBe(
+    true,
+  );
 });
 
 test('opening a shared address scrolls to that scrap and turns it over', async ({ page }) => {

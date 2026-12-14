@@ -52,12 +52,14 @@ describe('createDecorations: album covers', () => {
     expect(image.loading).toBe('lazy');
   });
 
-  it('hides covers from screen readers, since the scrap already names the song', () => {
-    const site = content([song('Song', 1, { cover: 'covers/a.jpg' })]);
+  it('makes a cover a button for a closer look, named by its album', () => {
+    const site = content([song('Song', 1, { cover: 'covers/a.jpg', album: 'The Album' })]);
 
     const cover = ofType(createDecorations(site), 'cover')[0]!.element;
 
-    expect(cover.getAttribute('aria-hidden')).toBe('true');
+    expect(cover.getAttribute('role')).toBe('button');
+    expect(cover.tabIndex).toBe(0);
+    expect(cover.getAttribute('aria-label')).toBe('Look closer at the cover of “The Album”');
     expect(cover.querySelector('img')!.alt).toBe('');
   });
 
@@ -149,12 +151,17 @@ describe('createDecorations: stickers', () => {
     expect(sticker.hasAttribute('aria-hidden')).toBe(false);
   });
 
-  it('hides a sticker with empty alt text from screen readers', () => {
+  it('makes a sticker a button for a closer look, named by its alt text if it has any', () => {
     const site = content([song('Song', 2)], stickers);
 
-    const sticker = ofType(createDecorations(site), 'sticker')[0]!.element;
+    const labels = ofType(createDecorations(site), 'sticker').map(({ element }) =>
+      element.getAttribute('aria-label'),
+    );
 
-    expect(sticker.getAttribute('aria-hidden')).toBe('true');
+    expect(labels).toEqual([
+      'Look closer at a sticker',
+      'Look closer at the sticker: A cassette tape',
+    ]);
   });
 
   it('loads sticker images lazily from the content folder', () => {
@@ -209,7 +216,7 @@ describe('createDecorations: photos', () => {
     expect(shapes).toEqual(['square', 'landscape']);
   });
 
-  it('describes a photo to screen readers, or hides it when its alt text is empty', () => {
+  it('makes a photo a button for a closer look, named by its alt text or else its caption', () => {
     const site = content([song('Song', 2)], [], photos);
 
     const [described, decorative] = ofType(createDecorations(site), 'photo').map(
@@ -217,8 +224,8 @@ describe('createDecorations: photos', () => {
     );
 
     expect(described!.querySelector('img')!.alt).toBe('A crowd at dusk');
-    expect(described!.hasAttribute('aria-hidden')).toBe(false);
-    expect(decorative!.getAttribute('aria-hidden')).toBe('true');
+    expect(described!.getAttribute('aria-label')).toBe('Look closer at the photo: A crowd at dusk');
+    expect(decorative!.getAttribute('role')).toBe('button');
   });
 
   it('loads photos lazily from the content folder', () => {

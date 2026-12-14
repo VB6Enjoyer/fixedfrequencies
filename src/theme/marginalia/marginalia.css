@@ -881,6 +881,69 @@
   clip-path: var(--cut);
 }
 
+/* Covers, photos and stickers can be picked up for a closer look (closeup.ts). */
+.decoration[data-closeup] {
+  pointer-events: auto;
+  cursor: zoom-in;
+}
+.decoration[data-closeup]:focus-visible {
+  outline: 3px dashed var(--chalk);
+  outline-offset: 4px;
+}
+.decoration.is-picked-up {
+  visibility: hidden;
+}
+
+/* The close-up: the copy held up in the middle of a dimmed window, without its tape. */
+.closeup {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(0 0 0 / 0.72);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: zoom-out;
+}
+.closeup:not([open]) {
+  display: none;
+}
+.closeup::backdrop {
+  background: transparent;
+}
+.closeup__copy.decoration {
+  position: relative;
+  transform: none;
+  pointer-events: none;
+}
+.closeup__copy .decoration__tape {
+  display: none;
+}
+.closeup__close {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--chalk);
+  border-radius: 0.3rem;
+  background: rgb(0 0 0 / 0.4);
+  color: var(--chalk);
+  font:
+    1rem 'Special Elite',
+    'Courier New',
+    monospace;
+  cursor: pointer;
+}
+.closeup__close:focus-visible {
+  outline: 3px dashed var(--chalk);
+  outline-offset: 3px;
+}
+
 /* The author's own photos: instant prints a little bigger than covers, in three shapes.
    The size is fixed before the image loads, so the wall can be laid out straight away; the
    photo is cropped to fill the print. */

@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Optional `shuffle` setting in `content.json`'s `site`: `true` puts the songs, stickers and photos in a new order on every visit, keeping each song's lyrics together (`src/data/shuffle.ts`). The content editor has a "Shuffle on every visit" box for it.
 - Optional `tagFilter` setting in `content.json`'s `site`: `true` adds a "Filter by tag" card under the title, listing every tag with its number of lyrics, so visitors can untick tags to hide their lyrics (`src/theme/marginalia/tag-filter.ts`). The content editor has a "Let visitors filter by tag" box for it.
 - In the content editor, songs, lyrics, stickers and photos are reordered by dragging their ⠿ handle (or with the arrow keys on it), or by typing a new position; songs are numbered even when folded. Songs, stickers and photos have a **Duplicate** button that adds a copy after them (`src/editor/reorder.ts`, `src/editor/form.ts`). These replace the Up and Down buttons.
+- Covers, photos and stickers can be picked up for a closer look: clicking one (or pressing Enter on it) lifts it off the wall and holds it up in the middle of the window, as large as fits but no larger than its picture. Clicking anywhere or Escape puts it back (`src/theme/marginalia/closeup.ts`).
 
 ### Changed
 

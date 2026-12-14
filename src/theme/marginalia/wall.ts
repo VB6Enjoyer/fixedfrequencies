@@ -2,6 +2,7 @@ import './marginalia.css';
 import { filterByTags } from '../../data/tag-filter';
 import type { Content, Site } from '../../data/types';
 import { renderAboutScrap } from './about';
+import { enableCloseUps } from './closeup';
 import { createDecorations } from './decorations';
 import { createFilterDefinitions, WOOD_FILTER_ID } from './filters';
 import { enableInteractions } from './interactions';
@@ -74,6 +75,7 @@ function fillWall(wall: HTMLElement, content: Content): () => void {
 
   const layout = keepWallLaidOut(wall, [about, ...scraps], decorations);
   const disableInteractions = enableInteractions(wall, layout.ready);
+  const disableCloseUps = enableCloseUps(wall);
   const stopPlacing = placeOnScroll(
     [
       about.element,
@@ -85,6 +87,7 @@ function fillWall(wall: HTMLElement, content: Content): () => void {
   return () => {
     layout.stop();
     disableInteractions();
+    disableCloseUps();
     stopPlacing();
   };
 }

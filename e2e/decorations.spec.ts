@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from './test';
 import { everyCombinationContent, openSite } from './helpers';
@@ -138,11 +139,11 @@ test('the sample covers and stickers load from the site itself', async ({ page }
   expect([...imageHosts]).toEqual([new URL(page.url()).host]);
 });
 
-test('decorations let clicks through to the paper underneath', async ({ page }) => {
+test('coffee rings let clicks through to the paper underneath', async ({ page }) => {
   await openSite(page);
 
   const hits = await page.evaluate(() =>
-    [...document.querySelectorAll('.decoration')].map((decoration) => {
+    [...document.querySelectorAll('.decoration:not([data-closeup])')].map((decoration) => {
       decoration.scrollIntoView({ block: 'center' });
       const box = decoration.getBoundingClientRect();
       const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
@@ -220,4 +221,107 @@ test('a cover linked from another site shows, without telling that site who is l
     .poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
   expect(referrers).toEqual([undefined]);
+});
+
+test.describe('a closer look', () => {
+  test('clicking a cover holds it up in the middle of the window, and Escape puts it back', async ({
+    page,
+  }) => {
+    await openSite(page);
+    const cover = page.locator('.decoration--cover').first();
+    await cover.scrollIntoViewIfNeeded();
+    const onWall = (await cover.boundingBox())!;
+
+    await cover.click();
+
+    const dialog = page.getByRole('dialog', { name: /^A closer look at the cover of / });
+    await expect(dialog).toBeVisible();
+    const held = dialog.locator('.closeup__copy');
+    await expect
+      .poll(async () => (await held.boundingBox())!.width)
+      .toBeGreaterThan(onWall.width * 2);
+    await expect(cover).toHaveClass(/is-picked-up/);
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.locator('dialog')).toHaveCount(0);
+    await expect(cover).not.toHaveClass(/is-picked-up/);
+    await expect(cover).toBeFocused();
+  });
+
+  test('the keyboard can pick up a photo, and clicking anywhere puts it back', async ({ page }) => {
+    await openSite(page, {
+      ...everyCombinationContent(),
+      photos: [{ src: 'covers/rooms-we-left-on.svg', alt: 'A television', caption: 'home' }],
+    });
+    const photo = page.locator('.decoration--photo');
+    await photo.scrollIntoViewIfNeeded();
+
+    await photo.focus();
+    await page.keyboard.press('Enter');
+
+    const dialog = page.getByRole('dialog', { name: 'A closer look at the photo: A television' });
+    await expect(dialog).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Put it back' })).toBeFocused();
+
+    await page.mouse.click(10, 10);
+    await expect(dialog).toHaveCount(0);
+  });
+
+  test('a photo isn’t blown up past its own size', async ({ page }) => {
+    // A plain 200 × 200 PNG.
+    const tinyPng = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAMgAAADICAIAAAAiOjnJAAABeElEQVR42u3SMQ0AAAgEsZeCFKQhHRMMDE2q4HKZLjgXCTAWxsJYYCyMhbHAWBgLY4GxMBbGAmNhLIwFxsJYGAuMhbEwFhgLY2EsMBbGwlhgLIyFscBYGAtjgbEwFsYCY2EsjAXGwlgYC4yFsTAWGAtjYSwwFsbCWGAsjIWxwFgYC2OBsTAWxgJjYSyMBcbCWBgLjIWxMBYYC2NhLDAWxsJYYCyMhbHAWBgLY4GxMBbGAmNhLIyFsVTAWBgLY4GxMBbGAmNhLIwFxsJYGAuMhbEwFhgLY2EsMBbGwlhgLIyFscBYGAtjgbEwFsYCY2EsjAXGwlgYC4yFsTAWGAtjYSwwFsbCWGAsjIWxwFgYC2OBsTAWxgJjYSyMBcbCWBgLjIWxMBYYC2NhLDAWxsJYYCyMhbHAWBgLY4GxMBbGAmNhLIwFxsJYGAtjqYCxMBbGAmNhLIwFxsJYGAuMhbEwFhgLY2EsMBbGwlhgLIyFscBYGAtjgbH4ZgFsNr/5ANrFDAAAAABJRU5ErkJggg==',
+      'base64',
+    );
+    await page.route('**/content/photos/tiny.png', (route) =>
+      route.fulfill({ contentType: 'image/png', body: tinyPng }),
+    );
+    await openSite(page, {
+      ...everyCombinationContent(),
+      photos: [{ src: 'photos/tiny.png', alt: 'Tiny' }],
+    });
+    const photo = page.locator('.decoration--photo');
+    await photo.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => photo.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBe(200);
+
+    await photo.click();
+
+    const picture = page.locator('.closeup__copy img');
+    await expect(picture).toBeVisible();
+    await page.waitForTimeout(600);
+    const width = (await picture.boundingBox())!.width;
+    expect(width).toBeLessThanOrEqual(201);
+  });
+
+  test('with reduced motion, the close-up fades in and out instead', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openSite(page);
+    const cover = page.locator('.decoration--cover').first();
+    await cover.scrollIntoViewIfNeeded();
+
+    await cover.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    const lifted = await page
+      .locator('.closeup__copy')
+      .evaluate((copy) => copy.getAnimations().length);
+    await page.keyboard.press('Escape');
+
+    expect(lifted).toBe(0);
+    await expect(page.locator('dialog')).toHaveCount(0);
+  });
+
+  test('the close-up has no accessibility problems', async ({ page }) => {
+    await openSite(page);
+    const cover = page.locator('.decoration--cover').first();
+    await cover.scrollIntoViewIfNeeded();
+    await cover.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+
+    const results = await new AxeBuilder({ page }).include('dialog').analyze();
+
+    expect(results.violations).toEqual([]);
+  });
 });

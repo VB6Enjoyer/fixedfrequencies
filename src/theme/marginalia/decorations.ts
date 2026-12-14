@@ -3,6 +3,9 @@ import { COVER_STYLES } from '../../data/style-overrides';
 import { createSeededRandom, type SeededRandom } from '../../lib/random';
 import type { WallDecoration } from './wall-layout';
 
+/** Marks a cover, photo or sticker that can be picked up for a closer look (closeup.ts). */
+export const CLOSEUP_ATTRIBUTE = 'data-closeup';
+
 /** Class added to a decoration whose image failed to load. */
 export const MISSING_IMAGE_CLASS = 'is-missing';
 
@@ -33,8 +36,8 @@ const CUT_JITTER = 0.04;
  * - coffee rings on the desk beside some scraps.
  *
  * Looks and placement are seeded from lyric IDs and sticker and photo positions, so they're
- * the same on every visit. Covers and stains are hidden from assistive technology (the scrap
- * already names its song); a sticker or photo is too when its `alt` is empty.
+ * the same on every visit. Covers, stickers and photos are buttons that bring them up close
+ * (closeup.ts), named by what they show; stains are hidden from assistive technology.
  */
 export function createDecorations(content: Content): WallDecoration[] {
   const { lyrics, stickers, photos } = content;
@@ -71,7 +74,7 @@ function createCover(lyric: Lyric, coverUrl: string): WallDecoration {
 
   const element = createDecorationElement('cover', tilt);
   element.dataset['kind'] = style;
-  element.setAttribute('aria-hidden', 'true');
+  canBePickedUp(element, `Look closer at the cover of “${lyric.song.album ?? lyric.song.title}”`);
 
   if (style === 'instant-photo') {
     fillInstantPhoto(element, coverUrl, '', lyric.song.album ?? lyric.song.title);
@@ -89,7 +92,7 @@ function createPhoto(photo: Photo, index: number, anchor: Lyric): WallDecoration
 
   const element = createDecorationElement('photo', tilt);
   element.dataset['shape'] = photo.shape;
-  if (photo.alt === '') element.setAttribute('aria-hidden', 'true');
+  canBePickedUp(element, `Look closer at ${describeImage('photo', photo.alt, photo.caption)}`);
   fillInstantPhoto(element, photo.url, photo.alt, photo.caption ?? '');
 
   return { element, id: `photo-${index}`, tilt, anchorId: anchor.id, layer: 'above' };
@@ -132,7 +135,7 @@ function createSticker(sticker: Sticker, index: number, anchor: Lyric): WallDeco
 
   const element = createDecorationElement('sticker', tilt);
   element.style.setProperty('--size', `${size.toFixed(2)}rem`);
-  if (sticker.alt === '') element.setAttribute('aria-hidden', 'true');
+  canBePickedUp(element, `Look closer at ${describeImage('sticker', sticker.alt)}`);
   element.append(createImage(sticker.url, sticker.alt, element));
 
   return { element, id: `sticker-${index}`, tilt, anchorId: anchor.id, layer: 'above' };
@@ -149,6 +152,20 @@ function createStain(lyric: Lyric): WallDecoration | undefined {
   element.setAttribute('aria-hidden', 'true');
 
   return { element, id: `stain-${lyric.id}`, tilt, anchorId: lyric.id, layer: 'below' };
+}
+
+/** Makes a decoration a button that brings it up close (closeup.ts). */
+function canBePickedUp(element: HTMLElement, label: string): void {
+  element.setAttribute(CLOSEUP_ATTRIBUTE, '');
+  element.setAttribute('role', 'button');
+  element.tabIndex = 0;
+  element.setAttribute('aria-label', label);
+}
+
+/** "the photo: A crowd", or "a photo" when it has no description or caption. */
+function describeImage(kind: 'photo' | 'sticker', alt: string, caption?: string): string {
+  const description = alt.trim() || caption?.trim();
+  return description ? `the ${kind}: ${description}` : `a ${kind}`;
 }
 
 function createDecorationElement(
