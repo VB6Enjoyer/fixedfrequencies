@@ -25,6 +25,25 @@ test('clicking a scrap turns it over to show the song, and the address follows',
   expect(new URL(page.url()).hash).toBe(SPANISH_LYRIC);
 });
 
+// Firefox draws a scrap flat, with its back mirrored over the front, when anything on the
+// paper is blended with what's under it: the 3D turn needs every face drawn on its own.
+// These tests run in Chromium, which turns it either way, so check for blending directly.
+test('nothing on a scrap is blended with the paper, so Firefox can turn it over', async ({
+  page,
+}) => {
+  await openSite(page);
+
+  const blended = await page
+    .locator('.scrap__inner *')
+    .evaluateAll((elements) =>
+      elements
+        .filter((element) => getComputedStyle(element).mixBlendMode !== 'normal')
+        .map((element) => element.className),
+    );
+
+  expect(blended).toEqual([]);
+});
+
 test('the keyboard can flip a scrap, reach its links and turn it back', async ({ page }) => {
   await openSite(page);
   const button = flipButton(page, SPANISH_LYRIC);

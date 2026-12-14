@@ -309,8 +309,6 @@
   padding: var(--scrap-padding);
   color: var(--ink-color);
   overflow-wrap: anywhere;
-  /* Ink soaks into the paper rather than sitting on top of it. */
-  mix-blend-mode: multiply;
   filter: var(--ink-filter);
 }
 
@@ -340,7 +338,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--note-color);
-  mix-blend-mode: multiply;
   opacity: 0;
   transition: opacity 0.25s ease;
 }
@@ -364,7 +361,6 @@
   line-height: 1.5;
   text-align: left;
   overflow-wrap: anywhere;
-  mix-blend-mode: multiply;
 }
 .scrap__details p {
   margin: 0;

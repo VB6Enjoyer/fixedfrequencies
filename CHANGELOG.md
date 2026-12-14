@@ -66,6 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- In Firefox, a turned-over scrap showed its front or its details mirrored instead of the song details. The ink is no longer blended into the paper, which Firefox can't combine with turning a scrap over in 3D (`marginalia.css`).
 - A copy of the site with no covers or stickers, or without a `stickers` list, no longer fails to deploy (`src/data/sample-content.test.ts`). The deploy log now names images that `content.json` mentions but that aren't in `public/content/`.
 - The CI workflow now passes in a copy of the site with its own content: the browser tests use a fixed test copy of the sample content (`e2e/fixtures/content/`) instead of `public/content/`. The README no longer says to turn CI off in a fork.
 - Coffee rings no longer slide over the wood when you scroll: the desk now scrolls with the page instead of staying fixed behind it (`src/theme/marginalia/marginalia.css`).
