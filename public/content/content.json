@@ -3,143 +3,511 @@
   "site": {
     "title": "fixedfrequencies",
     "translationLanguage": "en",
-    "description": "Lines from songs I keep coming back to, torn out and taped to the desk.",
+    "description": "These lyrics follow me like my shadow.",
     "repository": "https://github.com/VB6Enjoyer/fixedfrequencies",
     "url": "https://vb6enjoyer.github.io/fixedfrequencies/"
   },
   "songs": [
     {
-      "title": "Kitchen Static",
-      "artist": "Placeholder Artist",
-      "cover": "covers/rooms-we-left-on.svg",
-      "album": "Rooms We Left On",
-      "year": 2004,
+      "title": "All Is Numb",
+      "artist": "32 Leaves",
+      "album": "Welcome to the Fall",
+      "year": 2005,
+      "cover": "https://coverartarchive.org/release-group/22a3818f-c9f4-3599-979c-8dfb4d0a9071/front",
+      "coverStyle": "magazine-cutout",
       "links": {
-        "spotify": "https://open.spotify.com/search/kitchen%20static",
-        "youtube": "https://www.youtube.com/results?search_query=kitchen+static"
+        "spotify": "https://open.spotify.com/intl-es/track/6gcTOMaiGWXEKWHsneDDbt?si=737b0b3ce1c540fe",
+        "youtube": "https://www.youtube.com/watch?v=4UaZy2Cu_ac"
       },
       "lyrics": [
         {
-          "text": "and the radio kept singing\nto an empty kitchen,\nlike it knew we'd be back",
-          "tags": ["home", "waiting"]
+          "text": "All is numb,\nI've been lost too long,\nMy fate's been mistakenly chosen.",
+          "tags": ["depression", "dysphoria"],
+          "paper": "notebook",
+          "ink": "ballpoint"
         },
         {
-          "text": "I tuned it to a station\nthat only plays the static\nbetween the songs we liked",
-          "tags": ["radio"]
+          "text": "I guess my thinking too much is what's been fuckin' me up",
+          "tags": ["anxiety"],
+          "paper": "receipt",
+          "ink": "marker"
         }
       ]
     },
     {
-      "title": "La tarde",
-      "artist": "Artista de Ejemplo",
-      "cover": "covers/la-tarde.svg",
-      "year": 1998,
+      "title": "No Light",
+      "artist": "3rd Strike",
+      "album": "Lost Angel",
+      "year": 2002,
+      "cover": "https://coverartarchive.org/release-group/1a58011e-d0a6-30d2-85d6-1cac952be8b5/front",
+      "coverStyle": "magazine-cutout",
       "links": {
-        "spotify": "https://open.spotify.com/search/la%20tarde",
-        "youtube": "https://www.youtube.com/results?search_query=la+tarde"
+        "spotify": "https://open.spotify.com/intl-es/track/7besrAUl8Im2IRtzLBTZn5?si=c42d523ab0774cde",
+        "youtube": "https://www.youtube.com/watch?v=VCDitWCRVz4"
       },
       "lyrics": [
         {
-          "text": "Quedate un rato más,\nque la tarde todavía\nno aprendió a irse.",
+          "text": "If I'd only see the light,\nMaybe then I'd be alright.",
           "lang": "es",
           "translation": "Stay a little longer,\nthe afternoon still hasn't\nlearned how to leave.",
+          "tags": ["depression", "anxiety"]
+        },
+        {
+          "text": "Let's go fly away tomorrow,\nWhere everything's alright.",
+          "tags": ["hope", "longing"]
+        }
+      ]
+    },
+    {
+      "title": "collapse",
+      "artist": "5PM Promise",
+      "album": "collapse",
+      "year": 2024,
+      "cover": "https://static.qobuz.com/images/covers/ob/cj/ljzy2xbw5cjob_org.jpg",
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/5wDa3pTS2bMh9Zbu0hvBln?si=9ff894d724b540f4",
+        "youtube": "https://www.youtube.com/watch?v=O3kZu25ECHM"
+      },
+      "lyrics": [
+        {
+          "text": "I can't think of any words,\nto describe this feeling anymore.",
+          "tags": ["anxiety", "depression"],
+          "paper": "sticky-note",
+          "ink": "marker"
+        }
+      ]
+    },
+    {
+      "title": "MGDYRKRNI",
+      "artist": "7th Jet Balloon",
+      "album": "pleasant, sadness, and...",
+      "year": 2023,
+      "cover": "https://coverartarchive.org/release-group/b5f804bd-b956-4369-b00c-391fbfb80b64/front",
+      "coverStyle": "instant-photo",
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/2e9F2yunp9kME9oPDWz1DC?si=72c425068db648bc",
+        "youtube": "https://www.youtube.com/watch?v=hDo4onR7fhw"
+      },
+      "lyrics": [
+        {
+          "text": "I cannot stand it,\nThe windows are always fogged up,\nWhen I woke up,\nI was just sleeping a little,\nBut I grew up,\nI'll live with this frustration.",
+          "tags": ["depression"]
+        },
+        {
+          "text": "the map was right,\nwe just read it\nwith our eyes closed"
+        }
+      ]
+    },
+    {
+      "title": "44 Caliber Love Letter",
+      "artist": "Alexisonfire",
+      "album": "Alexisonfire",
+      "year": 2002,
+      "cover": "https://coverartarchive.org/release-group/9b436264-ebcc-3287-86e9-1d9a119a8306/front",
+      "coverStyle": "magazine-cutout",
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/4greOtF9f1iplv7yvkda69?si=e4453b0cb3854b5b",
+        "youtube": "https://www.youtube.com/watch?v=eTnr9qlCqck"
+      },
+      "lyrics": [
+        {
+          "text": "Sifting through weathered photo albums,\n(Does it make a difference? This is the way it is),\nLooking for gloriously aged polaroids.",
+          "tags": ["nostalgia", "depression"]
+        },
+        {
+          "text": "Just remember the first step in forgetting,\nIs destroying all the evidence.",
+          "tags": ["forgetting"],
+          "paper": "kraft"
+        }
+      ]
+    },
+    {
+      "title": "Counterparts and Number Them",
+      "artist": "Alexisonfire",
+      "album": "Alexisonfire",
+      "year": 2002,
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/1Hez08ojkopWzM5dTroCJT?si=8dcd119a91f44db1",
+        "youtube": "https://www.youtube.com/watch?v=1DMm-2STRw0"
+      },
+      "lyrics": [
+        {
+          "text": "I was cast away once\nBut I will be found again\nThis I promise you",
+          "tags": ["hope"],
+          "paper": "receipt",
+          "ink": "fountain-pen"
+        }
+      ]
+    },
+    {
+      "title": "Adelleda",
+      "artist": "Alexisonfire",
+      "album": "Alexisonfire",
+      "year": 2002,
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/2USjkYb3JFNr9HDZcMUQ8H?si=3f6bbf6a10374fbc",
+        "youtube": "https://www.youtube.com/watch?v=dX9FYIkxNxQ"
+      },
+      "lyrics": [
+        {
+          "text": "Is this all we have?\nOr is this all just,\nTwilight beyond the skyline blinding me?",
           "tags": ["longing"]
         }
       ]
     },
     {
-      "title": "Porch Light",
-      "artist": "Example Band",
-      "cover": "covers/demo-tapes.svg",
-      "album": "Demo Tapes",
+      "title": "Polaroids of Polar Bears",
+      "artist": "Alexisonfire",
+      "album": "Alexisonfire",
+      "year": 2002,
       "links": {
-        "spotify": "https://open.spotify.com/search/porch%20light"
+        "spotify": "https://open.spotify.com/intl-es/track/2SrC8zFKi6LMg6O6m4D5TM?si=fde14d66ab634f8e",
+        "youtube": "https://www.youtube.com/watch?v=VcCEg6AijHo"
       },
       "lyrics": [
         {
-          "text": "I left the porch light on\nfor a version of you\nthat doesn't come home anymore",
-          "tags": ["home", "loss"]
-        }
-      ]
-    },
-    {
-      "title": "Early",
-      "artist": "The Placeholders",
-      "year": 2011,
-      "links": {
-        "youtube": "https://www.youtube.com/results?search_query=early+placeholders"
-      },
-      "lyrics": [
-        { "text": "we were never lost,\njust early" },
-        { "text": "the map was right,\nwe just read it\nwith our eyes closed" }
-      ]
-    },
-    {
-      "title": "Maré baixa",
-      "artist": "Cantora Fictícia",
-      "cover": "covers/areia.svg",
-      "album": "Areia",
-      "year": 2017,
-      "links": {
-        "spotify": "https://open.spotify.com/search/mare%20baixa",
-        "youtube": "https://www.youtube.com/results?search_query=mare+baixa"
-      },
-      "lyrics": [
-        {
-          "text": "O mar levou meu nome\ne devolveu só a areia",
-          "lang": "pt-BR",
-          "translation": "The sea took my name\nand gave back only the sand",
-          "tags": ["sea"]
-        }
-      ]
-    },
-    {
-      "title": "Lettres",
-      "artist": "Chanteur Imaginaire",
-      "year": 1972,
-      "links": {
-        "youtube": "https://www.youtube.com/results?search_query=lettres+chanson"
-      },
-      "lyrics": [
-        {
-          "text": "Chaque chanson est une lettre\npour quelqu'un qui ne la lira jamais",
-          "lang": "fr",
-          "translation": "Every song is a letter\nfor someone who will never read it"
-        }
-      ]
-    },
-    {
-      "title": "Receipt",
-      "artist": "Nobody In Particular",
-      "links": {
-        "spotify": "https://open.spotify.com/search/receipt"
-      },
-      "lyrics": [{ "text": "keep the change,\nI kept the song" }]
-    },
-    {
-      "title": "夜のラジオ",
-      "artist": "Kasō no Band",
-      "cover": "covers/yoru-no-radio.svg",
-      "year": 2009,
-      "links": {
-        "youtube": "https://www.youtube.com/results?search_query=yoru+no+radio"
-      },
-      "lyrics": [
-        {
-          "text": "眠れない夜は\nラジオの声が星になる",
-          "lang": "ja",
+          "text": "Raped by my childhood\nWhat the hell do I know about rape anyway?\nWell, I guess it's fun to pretend, sorry\nJust a thought that occurred when I wasn't quite awake enough",
           "translation": "On sleepless nights\nthe voice on the radio becomes a star",
-          "tags": ["night", "radio"]
+          "tags": ["trauma"],
+          "paper": "notebook",
+          "ink": "ballpoint"
+        },
+        {
+          "text": "Boring, clichéd self-destruction,\nI think I should start doing aerobics and the rest.",
+          "tags": ["depression"],
+          "paper": "index-card",
+          "ink": "ballpoint"
+        }
+      ]
+    },
+    {
+      "title": "The Keneddy Curse",
+      "artist": "Alexisonfire",
+      "album": "Alexisonfire",
+      "year": 2002,
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/0mgfThmlbi4Hul8GOrJdxy?si=b5d8383b6da9495e",
+        "youtube": "https://www.youtube.com/watch?v=LBm9BUgs4YI"
+      },
+      "lyrics": [
+        {
+          "text": "Take this blood from my veins,\nAnd paint me a masterpiece of,\nA parade, a parade of the dead sun.",
+          "tags": ["depression"],
+          "paper": "sticky-note",
+          "ink": "print"
+        },
+        {
+          "text": "Writing this letter to you,\nI slice my wrists by way,\nOf paper scars and picture frames,\nOf all you left behind.",
+          "tags": ["heartbreak", "suicide"],
+          "paper": "notebook"
+        }
+      ]
+    },
+    {
+      "title": "Pulmonary Archery",
+      "artist": "Alexisonfire",
+      "album": "Alexisonfire",
+      "year": 2002,
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/0Ai5VeqCkV9Y84JH4KAk6J?si=e9c15fe6655548ff",
+        "youtube": "https://www.youtube.com/watch?v=dwXSwbX_NqI"
+      },
+      "lyrics": [
+        {
+          "text": "It's never too late to be early,\nOr try and maintain,\nSome scrap of integrity and certainty,\nI guess.",
+          "paper": "aged"
+        }
+      ]
+    },
+    {
+      "title": "It Was Fear of Myself That Made Me Odd",
+      "artist": "Alexisonfire",
+      "album": "\"Watch out!\"",
+      "year": 2004,
+      "cover": "https://coverartarchive.org/release-group/beb28199-6b26-356b-80ba-060e455a8f80/front",
+      "coverStyle": "magazine-cutout",
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/2UXB3a87WOVeQWmRsVwTQ0?si=23b7f3aa73b347d7",
+        "youtube": "https://www.youtube.com/watch?v=zu93iyPgeSM"
+      },
+      "lyrics": [
+        {
+          "text": "As this rain forest falls beneath my knees,\nI want to breathe life into the dead sea.",
+          "tags": ["hope"]
+        }
+      ]
+    },
+    {
+      "title": "No Transitory",
+      "artist": "Alexisonfire",
+      "album": "\"Watch Out!\"",
+      "year": 2004,
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/3DVxs4Zojt5UzySQ5icF2U?si=f29ff178c200492f",
+        "youtube": "https://www.youtube.com/watch?v=1-kodJrC8TY"
+      },
+      "lyrics": [
+        {
+          "text": "I'm in a constant state of getting cut,\nSo why don't I feel anything?\nThis is a violation,\nMaybe I forgot what it was like,\nBefore it entered me.",
+          "tags": ["depression", "dysphoria"],
+          "paper": "notebook",
+          "ink": "marker"
+        },
+        {
+          "text": "So this is what they call another endless night,\nSo tired of believing if this is wrong or right,\nI think this cause is lost, I wish that I could sleep,\nI feel like some kind of shadow, another slave to the week.",
+          "tags": ["depression"],
+          "paper": "index-card",
+          "ink": "marker"
+        }
+      ]
+    },
+    {
+      "title": "Sharks and Danger",
+      "artist": "Alexisonfire",
+      "album": "\"Watch Out!\"",
+      "year": 2004,
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/1y7ksXRGSZqeqnNSUxzQCr?si=671dd5e3115041b7",
+        "youtube": "https://www.youtube.com/watch?v=GouOlkTL1Rg"
+      },
+      "lyrics": [
+        {
+          "text": "Uh, for the last little while I've been keeping correspondence with my sanity,\nAnd uh, I really get the feeling that I'm starting to lose interest in the letter-writing process,\nThe pieces of the letters just get progressively shorter and shorter until it's not even a reply,\nI uh, the whole thing makes me really nervous,\nI just wish I could show you what a huge problem this is.",
+          "tags": ["depression"],
+          "paper": "aged",
+          "ink": "pencil"
+        },
+        {
+          "text": "I kind of have this really terrible habit of asking myself all these stupid questions, right?\nLike what if, uh, what if there's a spot on my body that I can touch to keep my heart from beating?\nOr like, what if, what if there's this uh\nStray bullet out there that's gonna come through my window and take me out?",
+          "tags": ["anxiety"],
+          "paper": "kraft",
+          "ink": "pencil"
+        },
+        {
+          "text": "Who will keep me from lashing out?\nAnxiety chokes me like razorwire.\nNow it's all in your hands.\nIn your hands.",
+          "tags": ["anxiety"],
+          "ink": "fountain-pen"
+        }
+      ]
+    },
+    {
+      "title": "That Girl Possessed",
+      "artist": "Alexisonfire",
+      "album": "\"Watch Out!\"",
+      "year": 2004,
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/1IV57Eww6bnjusUA4Nd0Qj?si=ff7aa9eb08a94032",
+        "youtube": "https://www.youtube.com/watch?v=wCCRkNIjqmQ"
+      },
+      "lyrics": [
+        {
+          "text": "You had such promise before your rape.\nBorn innocent but something had to give.",
+          "tags": ["loss", "dysphoria"],
+          "paper": "receipt",
+          "ink": "print"
+        }
+      ]
+    },
+    {
+      "title": "Get Fighted",
+      "artist": "Alexisonfire",
+      "album": "\"Watch Out!\"",
+      "year": 2004,
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/0PzEqBOcfOMU9FZRjeNiz0?si=57f9cc0213da4ba8",
+        "youtube": "https://www.youtube.com/watch?v=t1UrPNubiY0"
+      },
+      "lyrics": [
+        {
+          "text": "Maybe music isn't dead,\nmaybe music isn't dead,\nMaybe we all just forgot what it fucking sounded like.",
+          "tags": ["music"],
+          "paper": "sticky-note"
+        }
+      ]
+    },
+    {
+      "title": "Happiness by the Kilowatt",
+      "artist": "Alexisonfire",
+      "album": "\"Watch Out!\"",
+      "year": 2004,
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/1WkBlSjsAy200erfndrRU5?si=ab82cb2decbe49bb",
+        "youtube": "https://www.youtube.com/watch?v=5UbVG9xT_aY"
+      },
+      "lyrics": [
+        {
+          "text": "So this is continuous happiness,\nYou know, I always imagined it something more,\nWith the right drapes, the right paints, the right frames,\nThis could really work,\nWhat a great day to spend indoors.",
+          "tags": ["depression"]
+        },
+        {
+          "text": "So where has all the day gone?\nAnd why are my lungs aching when I breathe?\nIs there something wrong with the heat?\nWhy am I so cold?\nAnd my heart feels sick and it hurts when I speak,\nAnd this is not what I hoped for.",
+          "tags": ["depression"],
+          "paper": "index-card",
+          "ink": "pencil"
+        }
+      ]
+    },
+    {
+      "title": "Drunks, Lovers, Sinners and Saints",
+      "artist": "Alexisonfire",
+      "album": "Crisis",
+      "year": 2006,
+      "cover": "https://coverartarchive.org/release-group/ba3405b4-b0a1-3fea-a0e6-522f72bbb33d/front",
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/4dxByfgJYleKjkkVWLSEoN?si=d57fcb6bf1374617",
+        "youtube": "https://www.youtube.com/watch?v=c2K13AZsyU8"
+      },
+      "lyrics": [
+        {
+          "text": "There's no need to waste my time,\nSpending your life jumping from sinking ship to sinking ship.\nWell, I think I'd rather drown,\nI know I'd rather drown.",
+          "tags": ["defiance"],
+          "ink": "ballpoint"
+        }
+      ]
+    },
+    {
+      "title": "This Could Be Anywhere in the World",
+      "artist": "Alexisonfire",
+      "album": "Crisis",
+      "year": 2006,
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/4TnPmXU7KVmHZ51hXXn5Hv?si=bc9438a648404eaf",
+        "youtube": "https://www.youtube.com/watch?v=IwOPi8uyI2M&pp=ygUjdGhpcyBjb3VsZCBiZSBhbnl3aGVyZSBpbiB0aGUgd29ybGQ%3D"
+      },
+      "lyrics": [
+        {
+          "text": "The grass is growing on top of my feet,\nI'm sinking, won't be long before I'm too deep to run.",
+          "tags": ["depression", "hopelessness"],
+          "ink": "print"
+        },
+        {
+          "text": "Every step I take, I leave a small piece,\nOf myself behind - soon there will be nothing left.",
+          "tags": ["depression", "hopelessness"],
+          "paper": "sticky-note"
+        },
+        {
+          "text": "Every breath I take, I feel my lungs seal,\nThis breeze feels more like shards of glass,\nI'm more scars than skin.",
+          "tags": ["depression"]
+        }
+      ]
+    },
+    {
+      "title": "Boiled Frogs",
+      "artist": "Alexisonfire",
+      "album": "Crisis",
+      "year": 2006,
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/344tr5lxfDxXdcvz67kvlO?si=36b41a9194994275",
+        "youtube": "https://www.youtube.com/watch?v=pVEM2vU3ohs&pp=ygUZYWxleGlzb25maXJlIGJvaWxlZCBmcm9ncw%3D%3D"
+      },
+      "lyrics": [
+        {
+          "text": "I'm always wishing,\nI'm always wishing too late,\nFor things to go my way,\nIt always ends up the same.",
+          "tags": ["depression", "hopelessness"],
+          "ink": "marker"
+        },
+        {
+          "text": "My youth is slipping,\nMy youth is slipping away,\nSafe in monotony day after day.",
+          "tags": ["depression", "hopelessness"],
+          "paper": "aged",
+          "ink": "ballpoint"
+        }
+      ]
+    },
+    {
+      "title": "To a Friend",
+      "artist": "Alexisonfire",
+      "album": "Crisis",
+      "year": 2006,
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/2m56Yr1W7LKKHGVTqGT9SY?si=6b5125dd371b4bc6",
+        "youtube": "https://www.youtube.com/watch?v=30wl186a8MU&pp=ygUYYWxleGlzb25maXJlIHRvIGEgZnJpZW5k0gcJCeoIAYcqIYzv"
+      },
+      "lyrics": [
+        {
+          "text": "Panic holds me like a gun,\nfirm and steadfast, bleak and cold,\nI think it's time to kill the drama,\nthis lifestyle's getting old.",
+          "tags": ["anxiety", "defiance"],
+          "paper": "notebook",
+          "ink": "fountain-pen"
+        }
+      ]
+    },
+    {
+      "title": "Bleed the Freak",
+      "artist": "Alice in Chains",
+      "album": "Facelift",
+      "year": 1990,
+      "cover": "https://t2.genius.com/unsafe/344x344/https%3A%2F%2Fimages.genius.com%2Fad8b8f8debd1477b78ef584821e0abef.1000x1000x1.png",
+      "coverStyle": "magazine-cutout",
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/60l2m3BD5VY0HSc3xmSpPI?si=c0be3678929042df",
+        "youtube": "https://www.youtube.com/watch?v=Rr-tPTpGDr8&pp=ygUPQkxFRUQgVEhFIEZSRUFL"
+      },
+      "lyrics": [
+        {
+          "text": "These stand for me,\nName your god and bleed the freak,\nI'd like to see,\nHow you all would bleed for me.",
+          "tags": ["religion"],
+          "paper": "notebook",
+          "ink": "print"
+        }
+      ]
+    },
+    {
+      "title": "Sunshine",
+      "artist": "Alice in Chains",
+      "album": "Facelift",
+      "year": 1990,
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/6gnvB7ejTWObv3d2xdCaL4?si=8bb43bace8294760",
+        "youtube": "https://www.youtube.com/watch?v=nH5FIAfhr5k&pp=ygUYYWxpY2UgaW4gY2hhaW5zIHN1bnNoaW5l"
+      },
+      "lyrics": [
+        {
+          "text": "Am I your reflection?\nMelting mirror smile.\nAm I worth the value?\nDo my love defile?",
+          "tags": ["self-doubt"],
+          "paper": "receipt",
+          "ink": "typewriter"
+        }
+      ]
+    },
+    {
+      "title": "Confusion",
+      "artist": "Alice in Chains",
+      "album": "Facelift",
+      "year": 1990,
+      "links": {
+        "spotify": "https://open.spotify.com/intl-es/track/5fuilHPCSViseXRrKMEFns?si=b184d5975e114687",
+        "youtube": "https://www.youtube.com/watch?v=WmSP5GCFaOg&pp=ygUZYWxpY2UgaW4gY2hhaW5zIGNvbmZ1c2lvbg%3D%3D"
+      },
+      "lyrics": [
+        {
+          "text": "So, you sit and think of love,\nI wait, hate all the more, I fall,\nOn skinned knees, I crawl.",
+          "tags": ["depression"]
         }
       ]
     }
   ],
   "stickers": [
-    { "src": "stickers/star.svg", "alt": "" },
-    { "src": "stickers/cassette.svg", "alt": "A red cassette tape" },
-    { "src": "stickers/moon.svg", "alt": "" },
-    { "src": "stickers/heart.svg", "alt": "" },
-    { "src": "stickers/record.svg", "alt": "A vinyl record" }
+    {
+      "src": "stickers/star.svg",
+      "alt": ""
+    },
+    {
+      "src": "stickers/cassette.svg",
+      "alt": "A red cassette tape"
+    },
+    {
+      "src": "stickers/moon.svg",
+      "alt": ""
+    },
+    {
+      "src": "stickers/heart.svg",
+      "alt": ""
+    },
+    {
+      "src": "stickers/record.svg",
+      "alt": "A vinyl record"
+    }
   ],
   "photos": [
     {
