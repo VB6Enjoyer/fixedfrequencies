@@ -154,6 +154,69 @@
   filter: blur(5px);
 }
 
+/* The visitor's tag filter (tag-filter.ts): a typed index card under the title that folds
+   out to show a box per tag. */
+.tag-filter {
+  width: fit-content;
+  max-width: min(40rem, calc(100% - 3rem));
+  margin: 0 auto 1rem;
+  padding: 0.5rem 1rem;
+  rotate: -0.6deg;
+  background: #f7f3ea; /* PAPER_COLORS['index-card'] */
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 6px 14px var(--shadow);
+  color: var(--marker-ink);
+  font-family: 'Special Elite', 'Courier New', monospace;
+}
+.tag-filter summary {
+  cursor: pointer;
+  text-align: center;
+}
+.tag-filter summary:focus-visible,
+.tag-filter :is(input, button):focus-visible {
+  outline: 2px dashed #1f2c75; /* INK_COLORS.ballpoint */
+  outline-offset: 3px;
+}
+.tag-filter__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 0;
+}
+.tag-filter__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+.tag-filter__choice input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: #1f2c75; /* INK_COLORS.ballpoint */
+}
+.tag-filter__actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+.tag-filter__actions button {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--marker-ink);
+  border-radius: 0.2rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.tag-filter__status {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+}
+
 /* The desk: wood grain from an SVG filter, a warm lamp glow and darker edges. It covers
    the whole page and scrolls with it, so coffee rings and paper stay put on the wood. */
 .desk {

@@ -42,6 +42,10 @@
         "shuffle": {
           "type": "boolean",
           "description": "Optional: true puts the songs, stickers and photos in a new order on every visit. A song's lyrics stay together."
+        },
+        "tagFilter": {
+          "type": "boolean",
+          "description": "Optional: true lets visitors choose which tags' lyrics to show, from a list of every tag with its number of lyrics."
         }
       }
     },
@@ -154,7 +158,7 @@
         "tags": {
           "type": "array",
           "uniqueItems": true,
-          "description": "Free-form labels like moods or themes. Reserved for future filters.",
+          "description": "Free-form labels like moods or themes. Visitors can filter by them when the site's tagFilter is on.",
           "items": {
             "type": "string",
             "minLength": 1

@@ -18,6 +18,7 @@ export interface RawSite {
   repository?: string;
   url?: string;
   shuffle?: boolean;
+  tagFilter?: boolean;
 }
 
 export interface RawSong {
@@ -79,6 +80,8 @@ export interface Site {
   url?: string;
   /** Whether songs, stickers and photos come in a new order on every visit. */
   shuffle: boolean;
+  /** Whether visitors can choose which tags' lyrics to show. */
+  tagFilter: boolean;
 }
 
 export interface Song {

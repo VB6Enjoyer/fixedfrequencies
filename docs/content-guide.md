@@ -60,14 +60,15 @@ autocomplete field names and underline mistakes while you type.
 
 ## `site`: settings for the whole page
 
-| Field                 | Required | What it does                                                                                                                                                                                                           |
-| --------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`               | yes      | The site's name, on the tape at the top of the page and in the browser tab.                                                                                                                                            |
-| `description`         | no       | A sentence or two about the site. Shown on the "About this wall" card, in search results and in link previews. Has a generic default.                                                                                  |
-| `translationLanguage` | no       | The language your translations are written in, as a language code (see [Languages](#languages)). Defaults to `"en"`.                                                                                                   |
-| `repository`          | no       | Where people can copy the site, linked as "Make your own" in the footer. Defaults to the original fixedfrequencies repository. Must start with `https://`.                                                             |
-| `url`                 | no       | The address the site is published at, such as `"https://you.github.io/my-wall/"`. When it's set, shared links show `public/social-preview.jpg` as their picture, so replace that file too. Must start with `https://`. |
-| `shuffle`             | no       | `true` puts the songs, stickers and photos in a new order every time the wall opens. A song's excerpts stay together, and each scrap keeps its look. Shared links to a scrap still work.                               |
+| Field                 | Required | What it does                                                                                                                                                                                                                       |
+| --------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`               | yes      | The site's name, on the tape at the top of the page and in the browser tab.                                                                                                                                                        |
+| `description`         | no       | A sentence or two about the site. Shown on the "About this wall" card, in search results and in link previews. Has a generic default.                                                                                              |
+| `translationLanguage` | no       | The language your translations are written in, as a language code (see [Languages](#languages)). Defaults to `"en"`.                                                                                                               |
+| `repository`          | no       | Where people can copy the site, linked as "Make your own" in the footer. Defaults to the original fixedfrequencies repository. Must start with `https://`.                                                                         |
+| `url`                 | no       | The address the site is published at, such as `"https://you.github.io/my-wall/"`. When it's set, shared links show `public/social-preview.jpg` as their picture, so replace that file too. Must start with `https://`.             |
+| `shuffle`             | no       | `true` puts the songs, stickers and photos in a new order every time the wall opens. A song's excerpts stay together, and each scrap keeps its look. Shared links to a scrap still work.                                           |
+| `tagFilter`           | no       | `true` adds a "Filter by tag" card under the title, listing every tag with its number of excerpts (and "No tag" for untagged ones). Visitors untick tags to hide their excerpts; an excerpt stays while any of its tags is ticked. |
 
 ## `songs`: each song and its excerpts
 
@@ -95,7 +96,7 @@ song share its details.
 | `translation` | no       | The excerpt translated into your `translationLanguage`, also with `\n` between lines. Shown on the back of the scrap.                                  |
 | `paper`       | no       | Choose the paper instead of leaving it to chance (see [Paper and ink](#paper-and-ink)).                                                                |
 | `ink`         | no       | Choose the pen or type instead of leaving it to chance.                                                                                                |
-| `tags`        | no       | Labels such as moods or themes, like `["night", "radio"]`. Not shown yet; kept for future filters.                                                     |
+| `tags`        | no       | Labels such as moods or themes, like `["night", "radio"]`. Visitors can filter by them when `tagFilter` is on.                                         |
 | `hidden`      | no       | `true` keeps the excerpt in the file but leaves it off the site, so you can bring it back later. A song whose excerpts are all hidden is left off too. |
 
 Keep excerpts short: a few lines, not whole verses. They're other people's words; every scrap

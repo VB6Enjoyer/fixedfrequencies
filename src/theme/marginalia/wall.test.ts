@@ -22,6 +22,61 @@ describe('renderMarginalia', () => {
     );
   });
 
+  it('has no tag filter unless the site asks for one', () => {
+    const root = document.createElement('div');
+
+    renderMarginalia(root, contentWithLyrics('one'));
+
+    expect(root.querySelector('.tag-filter')).toBeNull();
+  });
+
+  it('redraws the wall without the lyrics whose tags are all unticked', () => {
+    const root = document.body.appendChild(document.createElement('div'));
+    const raw = minimalRawContent();
+    raw.site.tagFilter = true;
+    raw.songs[0]!.lyrics = [
+      { text: 'at night', tags: ['night'] },
+      { text: 'by day', tags: ['day'] },
+      { text: 'whenever' },
+    ];
+    renderMarginalia(root, normalizeContent(raw, CONTENT_URL));
+    const scrapTexts = () =>
+      [...root.querySelectorAll('figure.scrap:not(.scrap--about) blockquote')].map(
+        (quote) => quote.textContent,
+      );
+    const box = (name: string) =>
+      [...root.querySelectorAll<HTMLLabelElement>('.tag-filter label')]
+        .find((label) => label.textContent?.trim().startsWith(name))!
+        .querySelector('input')!;
+
+    box('night').click();
+    expect(scrapTexts()).toEqual(['by day', 'whenever']);
+    expect(root.querySelector('.tag-filter [role="status"]')?.textContent).toBe(
+      'Showing 2 of 3 lyrics.',
+    );
+
+    box('No tag').click();
+    expect(scrapTexts()).toEqual(['by day']);
+    root.remove();
+  });
+
+  it('lists every tag with its number of lyrics, and a box for lyrics with none', () => {
+    const root = document.createElement('div');
+    const raw = minimalRawContent();
+    raw.site.tagFilter = true;
+    raw.songs[0]!.lyrics = [
+      { text: 'one', tags: ['night', 'radio'] },
+      { text: 'two', tags: ['night'] },
+      { text: 'three' },
+    ];
+
+    renderMarginalia(root, normalizeContent(raw, CONTENT_URL));
+
+    expect(
+      [...root.querySelectorAll('.tag-filter label')].map((label) => label.textContent?.trim()),
+    ).toEqual(['night (2)', 'radio (1)', 'No tag (1)']);
+  });
+
   it('still shows the about note when every lyric is hidden', () => {
     const root = document.createElement('div');
     const raw = minimalRawContent();

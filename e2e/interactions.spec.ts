@@ -191,3 +191,59 @@ test('the page has no automatically detectable accessibility problems', async ({
   const flipped = await new AxeBuilder({ page }).analyze();
   expect(flipped.violations.map((violation) => violation.id)).toEqual([]);
 });
+
+test.describe('the tag filter', () => {
+  const content = {
+    site: { title: 'Tagged', tagFilter: true },
+    songs: [
+      {
+        title: 'Song',
+        artist: 'Test',
+        lyrics: [
+          { text: 'a night line', tags: ['night'] },
+          { text: 'a day line', tags: ['day'] },
+          { text: 'an untagged line' },
+        ],
+      },
+    ],
+  };
+
+  test('unticking a tag takes its lyrics off the wall, and Show all brings them back', async ({
+    page,
+  }) => {
+    await openSite(page, content);
+    await page.getByText('Filter by tag').click();
+
+    await page.getByRole('checkbox', { name: 'night (1)' }).uncheck();
+
+    await expect(page.getByText('a night line')).toHaveCount(0);
+    await expect(page.getByText('a day line')).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText('Showing 2 of 3 lyrics.');
+
+    await page.getByRole('button', { name: 'Show all' }).click();
+    await expect(page.getByText('a night line')).toBeVisible();
+  });
+
+  test('Hide all, then one tag, shows only that tag’s lyrics', async ({ page }) => {
+    await openSite(page, content);
+    await page.getByText('Filter by tag').click();
+
+    await page.getByRole('button', { name: 'Hide all' }).click();
+    await expect(page.getByRole('status')).toHaveText(
+      'No lyrics showing. Tick a tag to show its lyrics.',
+    );
+    await page.getByRole('checkbox', { name: 'day (1)' }).check();
+
+    await expect(page.locator('figure.scrap:not(.scrap--about)')).toHaveCount(1);
+    await expect(page.getByText('a day line')).toBeVisible();
+  });
+
+  test('the open filter has no accessibility problems', async ({ page }) => {
+    await openSite(page, content);
+    await page.getByText('Filter by tag').click();
+
+    const results = await new AxeBuilder({ page }).include('.tag-filter').analyze();
+
+    expect(results.violations).toEqual([]);
+  });
+});

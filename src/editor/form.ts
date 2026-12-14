@@ -145,6 +145,16 @@ function siteSection({ draft, edited }: FormContext): HTMLElement {
       },
       hint: 'Songs, stickers and photos come in a new order each time the wall opens. A song’s lyrics stay together. The preview keeps the file’s order.',
     }),
+    checkboxField({
+      label: 'Let visitors filter by tag',
+      key: 'site.tagFilter',
+      checked: site['tagFilter'] === true,
+      onChange: (checked) => {
+        setFlag(site, 'tagFilter', checked);
+        edited();
+      },
+      hint: 'Adds a list of every tag under the title, with its number of lyrics, to tick or untick.',
+    }),
   );
 }
 
