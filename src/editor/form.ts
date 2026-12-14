@@ -7,6 +7,7 @@ import {
   imagePaths,
   linkText,
   moveItem,
+  setFlag,
   setLink,
   setOptionalText,
   setTags,
@@ -18,6 +19,7 @@ import {
 } from './draft';
 import {
   button,
+  checkboxField,
   itemControls,
   readableChoice,
   selectField,
@@ -372,6 +374,16 @@ function lyricItem(
     hintParagraph(
       'Paper and pen are picked from the words unless you choose them, so they can change as you type.',
     ),
+    checkboxField({
+      label: 'Hide on the site',
+      key: `${key}.hidden`,
+      checked: lyric['hidden'] === true,
+      onChange: (checked) => {
+        setFlag(lyric, 'hidden', checked);
+        edited();
+      },
+      hint: 'Stays in the file, so you can bring it back later.',
+    }),
   );
 }
 

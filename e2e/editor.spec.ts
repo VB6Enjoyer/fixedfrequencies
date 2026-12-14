@@ -81,6 +81,21 @@ test('problems are listed in the wall’s own words, and the preview waits until
   await expect(preview(page).locator('.site-title')).toHaveText('my wall');
 });
 
+test('a hidden lyric leaves the preview but stays in the downloaded file', async ({ page }) => {
+  await openEditor(page);
+  await openSong(page, 0);
+  const words = (await control(page, 'songs.0.lyrics.0.text').inputValue()).split('\n')[0]!;
+  await expect(preview(page).getByText(words)).toBeVisible();
+
+  await control(page, 'songs.0.lyrics.0.hidden').check();
+
+  await expect(preview(page).getByText(words)).toHaveCount(0);
+  const content = JSON.parse((await readDownload(await download(page))).toString()) as {
+    songs: { lyrics: { hidden?: boolean }[] }[];
+  };
+  expect(content.songs[0]!.lyrics[0]!.hidden).toBe(true);
+});
+
 test('a new song with a lyric goes up on the preview', async ({ page }) => {
   await openEditor(page);
 

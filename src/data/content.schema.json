@@ -165,6 +165,10 @@
           "enum": ["ballpoint", "fountain-pen", "pencil", "marker", "typewriter", "print"],
           "description": "Optional: force the pen or type this lyric is written with instead of a random one.",
           "errorHint": "must be one of: ballpoint, fountain-pen, pencil, marker, typewriter, print"
+        },
+        "hidden": {
+          "type": "boolean",
+          "description": "Optional: true keeps the lyric in this file but leaves it off the site."
         }
       }
     },

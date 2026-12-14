@@ -87,14 +87,15 @@ song share its details.
 
 ### `lyrics`: one scrap of paper each
 
-| Field         | Required | What it does                                                                                                          |
-| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
-| `text`        | yes      | The excerpt. Use `\n` for a line break: `"first line\nsecond line"`.                                                  |
-| `lang`        | no       | The excerpt's language, such as `"es"` or `"pt-BR"`. Leave it out for English.                                        |
-| `translation` | no       | The excerpt translated into your `translationLanguage`, also with `\n` between lines. Shown on the back of the scrap. |
-| `paper`       | no       | Choose the paper instead of leaving it to chance (see [Paper and ink](#paper-and-ink)).                               |
-| `ink`         | no       | Choose the pen or type instead of leaving it to chance.                                                               |
-| `tags`        | no       | Labels such as moods or themes, like `["night", "radio"]`. Not shown yet; kept for future filters.                    |
+| Field         | Required | What it does                                                                                                                                           |
+| ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `text`        | yes      | The excerpt. Use `\n` for a line break: `"first line\nsecond line"`.                                                                                   |
+| `lang`        | no       | The excerpt's language, such as `"es"` or `"pt-BR"`. Leave it out for English.                                                                         |
+| `translation` | no       | The excerpt translated into your `translationLanguage`, also with `\n` between lines. Shown on the back of the scrap.                                  |
+| `paper`       | no       | Choose the paper instead of leaving it to chance (see [Paper and ink](#paper-and-ink)).                                                                |
+| `ink`         | no       | Choose the pen or type instead of leaving it to chance.                                                                                                |
+| `tags`        | no       | Labels such as moods or themes, like `["night", "radio"]`. Not shown yet; kept for future filters.                                                     |
+| `hidden`      | no       | `true` keeps the excerpt in the file but leaves it off the site, so you can bring it back later. A song whose excerpts are all hidden is left off too. |
 
 Keep excerpts short: a few lines, not whole verses. They're other people's words; every scrap
 names the song and artist on its back and links to where to listen.

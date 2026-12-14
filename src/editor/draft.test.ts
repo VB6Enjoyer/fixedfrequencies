@@ -5,6 +5,7 @@ import {
   imagePaths,
   moveItem,
   setLink,
+  setFlag,
   setOptionalText,
   setTags,
   setYear,
@@ -121,6 +122,16 @@ describe('field setters', () => {
 
     setTags(lyric, ' , ');
 
+    expect(lyric).toEqual({});
+  });
+
+  it('writes a flag as true when it is on, and leaves it out when it is off', () => {
+    const lyric: Entry = {};
+
+    setFlag(lyric, 'hidden', true);
+    expect(lyric).toEqual({ hidden: true });
+
+    setFlag(lyric, 'hidden', false);
     expect(lyric).toEqual({});
   });
 

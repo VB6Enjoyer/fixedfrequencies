@@ -125,6 +125,12 @@ export function setYear(song: Entry, value: string): void {
   else song['year'] = /^\d+$/.test(trimmed) ? Number(trimmed) : value;
 }
 
+/** Sets a yes-or-no field, leaving it out of the file when it's no, its usual value. */
+export function setFlag(entry: Entry, key: string, on: boolean): void {
+  if (on) entry[key] = true;
+  else delete entry[key];
+}
+
 /** Tags are typed as a comma-separated list. */
 export function tagsText(lyric: Entry): string {
   const tags = lyric['tags'];

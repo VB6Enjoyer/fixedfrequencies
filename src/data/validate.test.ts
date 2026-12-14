@@ -36,7 +36,7 @@ describe('validateContent', () => {
       year: 1999,
       cover: 'covers/my cover.jpg',
       links: { spotify: 'https://open.spotify.com/track/abc', youtube: 'https://youtu.be/xyz' },
-      lyrics: [{ text: 'hola', lang: 'es', translation: 'hello', tags: ['a', 'b'] }],
+      lyrics: [{ text: 'hola', lang: 'es', translation: 'hello', tags: ['a', 'b'], hidden: false }],
     };
     expect(() => validateContent(content)).not.toThrow();
   });
@@ -152,6 +152,16 @@ describe('validateContent', () => {
     content.songs[0]!.lyrics[0]!['paper'] = 'napkin';
     expect(problemsFor(content)).toEqual([
       'Song 1 ("Song One" by Artist One) › lyric 1 › "paper": must be one of: notebook, aged, kraft, index-card, sticky-note, receipt',
+    ]);
+  });
+
+  it('explains that a lyric is hidden with true or false', () => {
+    const content = minimalRawContent() as unknown as {
+      songs: { lyrics: Record<string, unknown>[] }[];
+    };
+    content.songs[0]!.lyrics[0]!['hidden'] = 'yes';
+    expect(problemsFor(content)).toEqual([
+      'Song 1 ("Song One" by Artist One) › lyric 1 › "hidden": must be true or false',
     ]);
   });
 

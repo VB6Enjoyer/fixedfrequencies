@@ -37,6 +37,7 @@ export interface RawLyric {
   tags?: string[];
   paper?: PaperType;
   ink?: InkType;
+  hidden?: boolean;
 }
 
 export interface RawSticker {

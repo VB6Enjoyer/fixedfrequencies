@@ -22,6 +22,18 @@ describe('renderMarginalia', () => {
     );
   });
 
+  it('still shows the about note when every lyric is hidden', () => {
+    const root = document.createElement('div');
+    const raw = minimalRawContent();
+    raw.songs[0]!.lyrics = [{ text: 'hidden', hidden: true }];
+    raw.stickers = [{ src: 'stickers/star.png', alt: '' }];
+
+    renderMarginalia(root, normalizeContent(raw, CONTENT_URL));
+
+    expect(root.querySelectorAll('figure.scrap')).toHaveLength(0);
+    expect(root.querySelector(`#${ABOUT_ID}`)).not.toBeNull();
+  });
+
   it('shows the site title as the page heading and browser tab title', () => {
     const root = document.createElement('div');
 

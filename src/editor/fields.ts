@@ -13,6 +13,14 @@ export interface FieldOptions {
   placeholder?: string;
 }
 
+export interface CheckboxOptions {
+  label: string;
+  key: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  hint?: string;
+}
+
 export interface Choice {
   value: string;
   label: string;
@@ -100,6 +108,39 @@ export function field(
     hintElement.id = `${control.id}-hint`;
     hintElement.textContent = hint;
     control.setAttribute('aria-describedby', hintElement.id);
+    wrapper.append(hintElement);
+  }
+  return wrapper;
+}
+
+/** A checkbox with its label beside it, for a yes-or-no field. */
+export function checkboxField({
+  label,
+  key,
+  checked,
+  onChange,
+  hint,
+}: CheckboxOptions): HTMLElement {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'field field--checkbox';
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.id = uniqueId('field');
+  input.dataset['key'] = key;
+  input.checked = checked;
+  input.addEventListener('change', () => onChange(input.checked));
+
+  const labelElement = document.createElement('label');
+  labelElement.htmlFor = input.id;
+  labelElement.textContent = label;
+  wrapper.append(input, labelElement);
+
+  if (hint !== undefined) {
+    const hintElement = document.createElement('p');
+    hintElement.className = 'field__hint';
+    hintElement.id = `${input.id}-hint`;
+    hintElement.textContent = hint;
+    input.setAttribute('aria-describedby', hintElement.id);
     wrapper.append(hintElement);
   }
   return wrapper;
