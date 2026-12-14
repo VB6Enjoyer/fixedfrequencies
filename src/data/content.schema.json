@@ -43,6 +43,10 @@
           "type": "boolean",
           "description": "Optional: true puts the songs, stickers and photos in a new order on every visit. A song's lyrics stay together."
         },
+        "dropIn": {
+          "type": "boolean",
+          "description": "Optional: true drops each scrap and picture onto the wall as it scrolls into view. Off by default, which is lighter on slower computers."
+        },
         "tagFilter": {
           "type": "boolean",
           "description": "Optional: true lets visitors choose which tags' lyrics to show, from a list of every tag with its number of lyrics."

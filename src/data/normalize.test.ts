@@ -89,6 +89,14 @@ describe('normalizeContent', () => {
     expect(normalizeContent(raw, CONTENT_URL).site.shuffle).toBe(true);
   });
 
+  it('puts everything on the wall at once unless the site asks for the drop-in', () => {
+    const raw = minimalRawContent();
+    expect(normalizeContent(raw, CONTENT_URL).site.dropIn).toBe(false);
+
+    raw.site.dropIn = true;
+    expect(normalizeContent(raw, CONTENT_URL).site.dropIn).toBe(true);
+  });
+
   it('leaves hidden lyrics off the site, keeping the rest of their song', () => {
     const raw = minimalRawContent();
     raw.songs[0]!.lyrics = [

@@ -43,6 +43,7 @@ export function normalizeContent(raw: RawContent, contentUrl: URL): Content {
       description: raw.site.description?.trim() ?? SITE_DEFAULTS.description,
       repositoryUrl: raw.site.repository ?? SITE_DEFAULTS.repositoryUrl,
       shuffle: raw.site.shuffle ?? false,
+      dropIn: raw.site.dropIn ?? false,
       tagFilter: raw.site.tagFilter ?? false,
       ...(raw.site.url !== undefined && { url: raw.site.url }),
     },

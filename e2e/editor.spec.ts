@@ -96,6 +96,19 @@ test('a hidden lyric leaves the preview but stays in the downloaded file', async
   expect(content.songs[0]!.lyrics[0]!.hidden).toBe(true);
 });
 
+test('the drop-in is off unless ticked, and ticking it saves it to the file', async ({ page }) => {
+  await openEditor(page);
+  const dropIn = control(page, 'site.dropIn');
+  await expect(dropIn).not.toBeChecked();
+
+  await dropIn.check();
+
+  const content = JSON.parse((await readDownload(await download(page))).toString()) as {
+    site: { dropIn?: boolean };
+  };
+  expect(content.site.dropIn).toBe(true);
+});
+
 test('a new song with a lyric goes up on the preview', async ({ page }) => {
   await openEditor(page);
 

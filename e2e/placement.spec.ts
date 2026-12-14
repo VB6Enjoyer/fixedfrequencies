@@ -4,6 +4,11 @@ import { expect, test } from './test';
 // A wall far taller than the window, so most of it starts out of view.
 const LAST_SCRAP = 'figure.scrap >> nth=-1';
 
+function dropInContent() {
+  const content = everyCombinationContent();
+  return { ...content, site: { ...content.site, dropIn: true } };
+}
+
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
 });
@@ -11,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 test('paper below the window waits out of sight and is put up as you scroll to it', async ({
   page,
 }) => {
-  await openSite(page, everyCombinationContent());
+  await openSite(page, dropInContent());
   const last = page.locator(LAST_SCRAP);
   await expect(last).toHaveCSS('opacity', '0');
 
@@ -21,7 +26,7 @@ test('paper below the window waits out of sight and is put up as you scroll to i
 });
 
 test('the tape goes on once the paper has landed', async ({ page }) => {
-  await openSite(page, everyCombinationContent());
+  await openSite(page, dropInContent());
   const taped = page.locator('figure.scrap:has(.scrap__tape) >> nth=-1');
 
   await taped.scrollIntoViewIfNeeded();
@@ -47,16 +52,25 @@ test('the tape goes on once the paper has landed', async ({ page }) => {
 
 test('with reduced motion, everything is on the wall straight away', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await openSite(page, everyCombinationContent());
+  await openSite(page, dropInContent());
 
   await expect(page.locator(LAST_SCRAP)).toHaveCSS('opacity', '1');
   await expect(page.locator('.is-unplaced')).toHaveCount(0);
 });
 
 test('a printed page shows everything, scrolled to or not', async ({ page }) => {
-  await openSite(page, everyCombinationContent());
+  await openSite(page, dropInContent());
 
   await page.emulateMedia({ media: 'print' });
 
   await expect(page.locator(LAST_SCRAP)).toHaveCSS('opacity', '1');
+});
+
+test('without the drop-in, the default, everything is on the wall straight away', async ({
+  page,
+}) => {
+  await openSite(page, everyCombinationContent());
+
+  await expect(page.locator(LAST_SCRAP)).toHaveCSS('opacity', '1');
+  await expect(page.locator('.is-unplaced, .is-placed')).toHaveCount(0);
 });

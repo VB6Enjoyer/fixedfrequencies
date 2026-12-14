@@ -68,6 +68,7 @@ autocomplete field names and underline mistakes while you type.
 | `repository`          | no       | Where people can copy the site, linked as "Make your own" in the footer. Defaults to the original fixedfrequencies repository. Must start with `https://`.                                                                         |
 | `url`                 | no       | The address the site is published at, such as `"https://you.github.io/my-wall/"`. When it's set, shared links show `public/social-preview.jpg` as their picture, so replace that file too. Must start with `https://`.             |
 | `shuffle`             | no       | `true` puts the songs, stickers and photos in a new order every time the wall opens. A song's excerpts stay together, and each scrap keeps its look. Shared links to a scrap still work.                                           |
+| `dropIn`              | no       | `true` drops each scrap and picture onto the wall as it scrolls into view. Off by default: everything is already on the wall, which scrolls more smoothly on slower computers.                                                     |
 | `tagFilter`           | no       | `true` adds a "Filter by tag" card under the title, listing every tag with its number of excerpts (and "No tag" for untagged ones). Visitors untick tags to hide their excerpts; an excerpt stays while any of its tags is ticked. |
 
 ## `songs`: each song and its excerpts

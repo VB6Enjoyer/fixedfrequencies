@@ -150,6 +150,16 @@ function siteSection({ draft, edited }: FormContext): HTMLElement {
       hint: 'Songs, stickers and photos come in a new order each time the wall opens. A song’s lyrics stay together. The preview keeps the file’s order.',
     }),
     checkboxField({
+      label: 'Drop notes onto the wall while scrolling',
+      key: 'site.dropIn',
+      checked: site['dropIn'] === true,
+      onChange: (checked) => {
+        setFlag(site, 'dropIn', checked);
+        edited();
+      },
+      hint: 'Each scrap and picture drops onto the wall as it scrolls into view. Off, everything is already there, which scrolls more smoothly on slower computers.',
+    }),
+    checkboxField({
       label: 'Let visitors filter by tag',
       key: 'site.tagFilter',
       checked: site['tagFilter'] === true,

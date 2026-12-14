@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { normalizeContent } from '../../data/normalize';
 import { CONTENT_URL, minimalRawContent } from '../../test/fixtures';
 import { ABOUT_ID, LYRICS_CREDIT } from './about';
@@ -20,6 +20,32 @@ describe('renderMarginalia', () => {
     expect([...root.querySelectorAll('figure.scrap')].map((scrap) => scrap.id)).toEqual(
       content.lyrics.map((lyric) => lyric.id),
     );
+  });
+
+  it('shows every scrap and picture straight away unless the site asks for the drop-in', () => {
+    const root = document.createElement('div');
+
+    renderMarginalia(root, contentWithLyrics('one', 'two'));
+
+    expect(root.querySelectorAll('.is-unplaced')).toHaveLength(0);
+  });
+
+  it('holds scraps back to drop them in as they scroll into view when the site asks', () => {
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe(): void {}
+        disconnect(): void {}
+      },
+    );
+    const root = document.createElement('div');
+    const raw = minimalRawContent();
+    raw.site.dropIn = true;
+
+    renderMarginalia(root, normalizeContent(raw, CONTENT_URL));
+
+    expect(root.querySelectorAll('figure.scrap.is-unplaced').length).toBeGreaterThan(0);
+    vi.unstubAllGlobals();
   });
 
   it('has no tag filter unless the site asks for one', () => {
