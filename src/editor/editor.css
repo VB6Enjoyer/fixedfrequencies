@@ -233,14 +233,88 @@ legend {
   padding: 0 0.25rem;
   font-weight: 600;
 }
+.item-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
 .item-controls {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: 0.35rem;
 }
 .item-controls button {
   padding: 0.15rem 0.6rem;
   font-size: 0.875rem;
+}
+.item-position__label {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.item-position {
+  box-sizing: border-box;
+  width: 3.75rem;
+  padding: 0.15rem 0.35rem;
+  border: 1px solid var(--field-border);
+  border-radius: 0.3rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+/* A song's handle sits beside it, so a folded song can be dragged too. */
+.item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+}
+.item-row > .item {
+  margin: 0;
+}
+.item-row > details {
+  flex: 1;
+  min-width: 0;
+}
+.item-row > .item-handle {
+  margin-top: 0.55rem;
+}
+
+/* Dragged by the handle (reorder.ts): the item follows the pointer, the others slide. */
+.item-handle {
+  flex: none;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 0.3rem;
+  background: none;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+}
+.item-handle:hover {
+  border-color: var(--line);
+  color: var(--ink);
+}
+[data-reorderable] > * {
+  transition: translate 0.15s ease;
+}
+[data-reorderable] > .is-dragging {
+  position: relative;
+  z-index: 1;
+  transition: none;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.25);
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reorderable] > * {
+    transition: none;
+  }
 }
 
 .field {

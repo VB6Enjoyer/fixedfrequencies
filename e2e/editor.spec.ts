@@ -108,6 +108,101 @@ test('a new song with a lyric goes up on the preview', async ({ page }) => {
   await expect(preview(page).getByText('words nobody has heard')).toBeVisible();
 });
 
+function songTitles(page: Page) {
+  return page.locator('details.item--song > summary').allTextContents();
+}
+
+async function dragBy(page: Page, handle: ReturnType<Page['locator']>, distance: number) {
+  await handle.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+  const box = (await handle.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let step = 1; step <= 10; step += 1) await page.mouse.move(x, y + (distance * step) / 10);
+  await page.mouse.up();
+}
+
+test('songs are numbered, and dragging one by its handle moves it', async ({ page }) => {
+  await openEditor(page);
+  const [first, second, third] = await songTitles(page);
+  expect(first).toMatch(/^1\. /);
+  const rowHeight =
+    (await page.locator('.item-row').nth(1).boundingBox())!.y -
+    (await page.locator('.item-row').nth(0).boundingBox())!.y;
+
+  // A little past the third song's middle, so it lands after it.
+  await dragBy(page, control(page, 'songs.0.handle'), rowHeight * 2 + 10);
+
+  const titles = await songTitles(page);
+  expect(titles.slice(0, 3).map((title) => title.replace(/^\d+\. /, ''))).toEqual(
+    [second, third, first].map((title) => title!.replace(/^\d+\. /, '')),
+  );
+  await expect(control(page, 'songs.2.handle')).toBeFocused();
+});
+
+test('the arrow keys move a song by its handle, and its position can be typed', async ({
+  page,
+}) => {
+  await openEditor(page);
+  const [first] = await songTitles(page);
+  const title = first!.replace(/^\d+\. /, '');
+
+  await control(page, 'songs.0.handle').focus();
+  await page.keyboard.press('ArrowDown');
+
+  await expect(page.locator('details.item--song > summary').nth(1)).toHaveText(`2. ${title}`);
+  await expect(control(page, 'songs.1.handle')).toBeFocused();
+
+  await openSong(page, 1);
+  await control(page, 'songs.1.position').fill('5');
+  await control(page, 'songs.1.position').press('Enter');
+  await expect(page.locator('details.item--song > summary').nth(4)).toHaveText(`5. ${title}`);
+});
+
+test('dragging a lyric moves it within its song, leaving the songs as they were', async ({
+  page,
+}) => {
+  await openEditor(page);
+  await openSong(page, 0);
+  await page.getByRole('button', { name: 'Add a lyric' }).first().click();
+  await control(page, 'songs.0.lyrics.1.text').fill('the second lyric');
+  const songsBefore = await songTitles(page);
+  const lyricHeight = (await page.locator('.item--lyric').nth(0).boundingBox())!.height;
+
+  await dragBy(page, control(page, 'songs.0.lyrics.1.handle'), -lyricHeight - 10);
+
+  await expect(control(page, 'songs.0.lyrics.0.text')).toHaveValue('the second lyric');
+  expect(await songTitles(page)).toEqual(songsBefore);
+});
+
+test('duplicating a song adds a copy after it, titled as a copy, with no problems', async ({
+  page,
+}) => {
+  await openEditor(page);
+  const count = await page.locator('details.item--song').count();
+  await openSong(page, 0);
+  const title = await control(page, 'songs.0.title').inputValue();
+
+  await page.getByRole('button', { name: 'Duplicate song 1' }).click();
+
+  await expect(page.locator('details.item--song')).toHaveCount(count + 1);
+  await expect(control(page, 'songs.1.title')).toHaveValue(`${title} (copy)`);
+  await expect(control(page, 'songs.1.title')).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'No problems' })).toBeVisible();
+});
+
+test('duplicating a sticker adds a copy of it after it', async ({ page }) => {
+  await openEditor(page);
+  const count = await page.locator('[data-key$=".src"][data-key^="stickers."]').count();
+  const src = await control(page, 'stickers.0.src').inputValue();
+
+  await page.getByRole('button', { name: 'Duplicate sticker 1' }).click();
+
+  await expect(page.locator('[data-key$=".src"][data-key^="stickers."]')).toHaveCount(count + 1);
+  await expect(control(page, 'stickers.1.src')).toHaveValue(src);
+});
+
 test('removing a song asks first, and keeps it when the answer is no', async ({ page }) => {
   await openEditor(page);
   await openSong(page, 0);
