@@ -66,6 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The wall now spans wide screens, up to 2400px, with a slimmer margin (48px instead of about 190px on a 1920px screen), so scraps get wider columns and overlap less (`src/theme/marginalia/layout.ts`, `marginalia.css`).
 - Turning a scrap over now lifts its tape or paper clip off and sticks it back on once the scrap lands, instead of leaving it floating in place. Not with reduced motion (`src/theme/marginalia/marginalia.css`, `interactions.ts`).
 - The site title is now written in marker on a strip of masking tape across the top of the desk.
+- Scrolling a wall with many lyrics stutters less: each paper's crumples and fibres are drawn once per page as a small image and reused by every scrap, instead of being worked out again for each scrap as it scrolls into view. Only the torn or cut outline is still drawn per scrap (`src/theme/marginalia/paper-texture.ts`, `filters.ts`, `marginalia.css`).
 
 ### Fixed
 

@@ -84,3 +84,20 @@ test('a shuffled site shows every lyric, with each song’s lyrics side by side'
     expect(first.endsWith('first') && second === first.replace('first', 'second')).toBe(true);
   }
 });
+
+test('every scrap’s paper gets a crumpled texture drawn once in the browser', async ({ page }) => {
+  await openSite(page);
+  const papers = page.locator('.scrap__paper');
+
+  await expect
+    .poll(() =>
+      papers.evaluateAll((elements) =>
+        elements.every((paper) => getComputedStyle(paper).backgroundImage.startsWith('url("blob:')),
+      ),
+    )
+    .toBe(true);
+  const textures = await papers.evaluateAll(
+    (elements) => new Set(elements.map((paper) => getComputedStyle(paper).backgroundImage)).size,
+  );
+  expect(textures).toBeGreaterThan(1);
+});

@@ -6,6 +6,7 @@ import { enableCloseUps } from './closeup';
 import { createDecorations } from './decorations';
 import { createFilterDefinitions, WOOD_FILTER_ID } from './filters';
 import { enableInteractions } from './interactions';
+import { applyPaperTextures } from './paper-texture';
 import { placeOnScroll } from './placement';
 import { renderScrap } from './scrap';
 import { pickScrapStyle } from './scrap-style';
@@ -42,6 +43,7 @@ export function renderMarginalia(root: HTMLElement, content: Content): () => voi
     wall,
     createFooter(content.site),
   );
+  applyPaperTextures(root);
   let stopWall = fillWall(wall, content);
 
   if (content.site.tagFilter) {

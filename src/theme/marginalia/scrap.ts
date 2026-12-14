@@ -1,5 +1,6 @@
 import type { Lyric, Song } from '../../data/types';
 import { INK_FILTER_ID, paperFilterId } from './filters';
+import { paperTextureProperty } from './paper-texture';
 import { INK_COLORS, PAPER_COLORS, PAPER_EDGES, TAPE_STRIP_COUNTS } from './materials';
 import type { ScrapStyle } from './scrap-style';
 
@@ -62,6 +63,7 @@ export function applyScrapStyle(scrap: HTMLElement, style: ScrapStyle): void {
     '--link-color': INK_COLORS.ballpoint,
     '--note-color': INK_COLORS.pencil,
     '--paper-filter': `url(#${paperFilterId(PAPER_EDGES[style.paper], style.textureVariant)})`,
+    '--paper-texture': `var(${paperTextureProperty(PAPER_EDGES[style.paper], style.textureVariant)})`,
     '--ink-filter': `url(#${INK_FILTER_ID})`,
   };
   for (const [name, value] of Object.entries(properties)) {

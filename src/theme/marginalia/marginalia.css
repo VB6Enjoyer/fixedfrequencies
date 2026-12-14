@@ -358,11 +358,16 @@
   outline-offset: 6px;
 }
 
-/* The sheet itself: a flat colour turned into paper by an SVG filter. */
+/* The sheet itself: a flat colour with a baked crumple-and-fibre texture multiplied in
+   (paper-texture.ts), and its outline roughened by an SVG filter. Papers with their own
+   background below keep the texture as their top layer. */
 .scrap__paper {
   position: absolute;
   inset: 0;
-  background: var(--paper-color);
+  background-color: var(--paper-color);
+  background-image: var(--paper-texture, none);
+  background-size: 512px; /* PAPER_TEXTURE_SIZE in filters.ts */
+  background-blend-mode: multiply;
   filter: var(--paper-filter) drop-shadow(2px 6px 6px var(--shadow));
 }
 
@@ -527,11 +532,15 @@
 
 /* Old paper: browned towards the edges. */
 .scrap[data-paper='aged'] .scrap__paper {
-  background: radial-gradient(
-    ellipse at 50% 45%,
-    var(--paper-color) 55%,
-    color-mix(in srgb, var(--paper-color), #8a6a3a 22%) 100%
-  );
+  background-image:
+    var(--paper-texture, none),
+    radial-gradient(
+      ellipse at 50% 45%,
+      var(--paper-color) 55%,
+      color-mix(in srgb, var(--paper-color), #8a6a3a 22%) 100%
+    );
+  background-size: 512px, auto; /* PAPER_TEXTURE_SIZE in filters.ts */
+  background-blend-mode: multiply, normal;
 }
 
 /* Index card: red header rule, blue rules below. */
@@ -556,10 +565,14 @@
   max-width: min(21rem, var(--scrap-room));
 }
 .scrap[data-paper='sticky-note'] .scrap__paper {
-  background: linear-gradient(
-    color-mix(in srgb, var(--paper-color), #b08a10 12%) 0 1.4rem,
-    var(--paper-color) 1.4rem
-  );
+  background-image:
+    var(--paper-texture, none),
+    linear-gradient(
+      color-mix(in srgb, var(--paper-color), #b08a10 12%) 0 1.4rem,
+      var(--paper-color) 1.4rem
+    );
+  background-size: 512px, auto; /* PAPER_TEXTURE_SIZE in filters.ts */
+  background-blend-mode: multiply, normal;
 }
 
 /* Receipt: narrow strip, centred text, dotted rows at top and bottom. */
