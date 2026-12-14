@@ -1,5 +1,6 @@
 import type { Content, Lyric, Photo, Song, Sticker } from '../../data/types';
 import { COVER_STYLES } from '../../data/style-overrides';
+import { imageSizes } from '../../lib/image-sizes';
 import { createSeededRandom, type SeededRandom } from '../../lib/random';
 import type { WallDecoration } from './wall-layout';
 
@@ -179,20 +180,29 @@ function createDecorationElement(
 }
 
 /**
- * A lazy-loaded image. If it fails to load, its decoration is marked so the stylesheet
- * can hide it, and the console says which file or link to fix. Images linked from other
- * sites aren't told which page shows them (no referrer).
+ * A lazy-loaded image, in the smaller size its host offers when there is one (the larger
+ * is kept in `data-close-up-src` for closeup.ts), falling back to the link as given. If
+ * that fails to load too, its decoration is marked so the stylesheet can hide it, and the console says which file or link to fix.
+ * Images linked from other sites aren't told which page shows them (no referrer).
  */
 function createImage(url: string, alt: string, decoration: HTMLElement): HTMLImageElement {
+  const sizes = imageSizes(url);
   const image = document.createElement('img');
+  if (sizes.closeUp !== sizes.wall) image.dataset['closeUpSrc'] = sizes.closeUp;
   image.alt = alt;
   image.loading = 'lazy';
   image.decoding = 'async';
   image.draggable = false;
   image.referrerPolicy = 'no-referrer';
   // Last, because the browser can start fetching as soon as src is set, with the settings it has then.
-  image.src = url;
+  image.src = sizes.wall;
   image.addEventListener('error', () => {
+    // A host may lack the smaller size for some pictures: fall back to the link as given.
+    if (image.getAttribute('src') !== url) {
+      delete image.dataset['closeUpSrc'];
+      image.src = url;
+      return;
+    }
     decoration.classList.add(MISSING_IMAGE_CLASS);
     console.warn(`Couldn't load the image ${url}. Check its path or link in content.json.`);
   });

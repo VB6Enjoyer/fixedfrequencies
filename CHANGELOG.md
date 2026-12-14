@@ -67,6 +67,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Turning a scrap over now lifts its tape or paper clip off and sticks it back on once the scrap lands, instead of leaving it floating in place. Not with reduced motion (`src/theme/marginalia/marginalia.css`, `interactions.ts`).
 - The site title is now written in marker on a strip of masking tape across the top of the desk.
 - Scrolling a wall with many lyrics stutters less: each paper's crumples and fibres are drawn once per page as a small image and reused by every scrap, instead of being worked out again for each scrap as it scrolls into view. Only the torn or cut outline is still drawn per scrap (`src/theme/marginalia/paper-texture.ts`, `filters.ts`, `marginalia.css`).
+- Full-size covers linked from the Cover Art Archive (`…/front`) or Qobuz (`…_org.jpg`, `…_max.jpg`) now load as their 500 or 600-pixel versions on the wall, so the page downloads and draws far less; the larger file is fetched only for a closer look. If a smaller version is missing, the link as written is used (`src/lib/image-sizes.ts`, `src/theme/marginalia/decorations.ts`, `closeup.ts`, `docs/content-guide.md`).
 
 ### Fixed
 

@@ -289,6 +289,30 @@ describe('createDecorations', () => {
     expect(snapshotOf(createDecorations(site()))).toEqual(snapshotOf(createDecorations(site())));
   });
 
+  it('shows a smaller size of a cover its host offers one for, keeping the larger for close-ups', () => {
+    const front =
+      'https://coverartarchive.org/release-group/22a3818f-c9f4-3599-979c-8dfb4d0a9071/front';
+    const site = content([song('Song', 1, { cover: front })]);
+    const image = ofType(createDecorations(site), 'cover')[0]!.element.querySelector('img')!;
+
+    expect(image.getAttribute('src')).toBe(`${front}-500`);
+    expect(image.dataset['closeUpSrc']).toBe(`${front}-1200`);
+  });
+
+  it('falls back to the cover link as given when the smaller size fails to load', () => {
+    const front =
+      'https://coverartarchive.org/release-group/22a3818f-c9f4-3599-979c-8dfb4d0a9071/front';
+    const site = content([song('Song', 1, { cover: front })]);
+    const cover = ofType(createDecorations(site), 'cover')[0]!.element;
+    const image = cover.querySelector('img')!;
+
+    image.dispatchEvent(new Event('error'));
+
+    expect(image.getAttribute('src')).toBe(front);
+    expect(image.dataset['closeUpSrc']).toBeUndefined();
+    expect(cover.classList.contains(MISSING_IMAGE_CLASS)).toBe(false);
+  });
+
   it('marks a decoration whose image fails to load and says which file to fix', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const site = content([song('Song', 1)], [{ src: 'stickers/missing.png', alt: '' }]);

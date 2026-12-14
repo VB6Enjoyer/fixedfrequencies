@@ -143,7 +143,10 @@ space in your repository, and suits album covers especially: the
 [Cover Art Archive](https://coverartarchive.org/) has most releases', at
 `https://coverartarchive.org/release/<MusicBrainz release ID>/front-500` (or `front-250`,
 `front-1200` for other sizes). Find the release on [MusicBrainz](https://musicbrainz.org/) and
-copy the ID from its address. Keep in mind:
+copy the ID from its address. A plain `…/front` link (full size, often several megabytes)
+works too: the wall loads the 500-pixel version and fetches the 1200-pixel one only when a
+visitor clicks the cover for a closer look. Qobuz covers ending in `_org.jpg` or `_max.jpg` are
+likewise shown at 600 pixels on the wall. Keep in mind:
 
 - The picture is only there while that site keeps it there. If it moves or disappears, the
   wall hides it and the browser console names the link.

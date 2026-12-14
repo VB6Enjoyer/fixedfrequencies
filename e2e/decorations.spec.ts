@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from './test';
@@ -294,6 +295,30 @@ test.describe('a closer look', () => {
     await page.waitForTimeout(600);
     const width = (await picture.boundingBox())!.width;
     expect(width).toBeLessThanOrEqual(201);
+  });
+
+  test('a cover from Cover Art Archive loads small on the wall and large when held up', async ({
+    page,
+  }) => {
+    const front =
+      'https://coverartarchive.org/release-group/22a3818f-c9f4-3599-979c-8dfb4d0a9071/front';
+    const requested: string[] = [];
+    await page.route('https://coverartarchive.org/**', async (route) => {
+      requested.push(route.request().url());
+      const cover = readFileSync('e2e/fixtures/content/covers/areia.svg');
+      await route.fulfill({ contentType: 'image/svg+xml', body: cover });
+    });
+    const content = everyCombinationContent();
+    content.songs[0] = { ...content.songs[0]!, cover: front } as (typeof content.songs)[number];
+    await openSite(page, content);
+    const cover = page.locator('.decoration--cover');
+    await cover.scrollIntoViewIfNeeded();
+    await expect.poll(() => requested).toEqual([`${front}-500`]);
+
+    await cover.click();
+
+    await expect(page.locator('.closeup__copy img')).toHaveAttribute('src', `${front}-1200`);
+    await expect.poll(() => requested).toEqual([`${front}-500`, `${front}-1200`]);
   });
 
   test('with reduced motion, the close-up fades in and out instead', async ({ page }) => {

@@ -151,7 +151,18 @@ function copyForCloseUp(decoration: HTMLElement): HTMLElement {
   copy.style.removeProperty('translate');
   copy.style.removeProperty('top');
   copy.style.removeProperty('left');
+  showCloseUpSize(copy);
   return copy;
+}
+
+// The wall loads a smaller file where there is one: fetch the larger one now. The copy
+// keeps showing the smaller picture until the larger one has arrived.
+function showCloseUpSize(copy: HTMLElement): void {
+  const image = copy.querySelector('img');
+  const closeUpSrc = image?.dataset['closeUpSrc'];
+  if (!image || !closeUpSrc) return;
+  image.loading = 'eager';
+  image.src = closeUpSrc;
 }
 
 /**
@@ -169,9 +180,13 @@ export function closeUpZoom(decoration: HTMLElement): number {
 }
 
 // Drawings (SVG) stay sharp at any size; a photo shouldn't be blown up past its pixels.
+// A picture with a larger file for close-ups isn't held back by the smaller one on the wall.
 function pictureLimit(image: HTMLImageElement): number {
   const isDrawing = /\.svg(?:[?#]|$)/i.test(image.currentSrc || image.src);
-  if (isDrawing || image.naturalWidth === 0 || image.offsetWidth === 0) return Infinity;
+  const hasCloseUpSize = image.dataset['closeUpSrc'] !== undefined;
+  if (isDrawing || hasCloseUpSize || image.naturalWidth === 0 || image.offsetWidth === 0) {
+    return Infinity;
+  }
   return image.naturalWidth / image.offsetWidth;
 }
 
