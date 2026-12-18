@@ -8,7 +8,7 @@ const TITLE_ID = 'about-title';
 
 export const ABOUT_TITLE = 'About this wall';
 export const ABOUT_HINT =
-  'Click a scrap, or tab to it and press Enter, to see the song it’s from, a translation and where to listen.';
+  'Click a scrap, or tab to it and press Enter, to see the song it’s from, a translation and where to listen. Click a picture to look closer.';
 export const LYRICS_CREDIT = 'All lyrics belong to their artists and songwriters.';
 
 // Always the same typed index card, so it reads as a note from the owner, not a lyric.

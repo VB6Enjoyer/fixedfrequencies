@@ -79,6 +79,11 @@ describe('renderScrap', () => {
     expect(scrap.style.getPropertyValue('--paper-filter')).toBe('url(#mg-paper-torn-2)');
   });
 
+  it('takes its baked paper texture from the edge and variant it was given', () => {
+    const scrap = renderScrap(lyric, { ...style, paper: 'sticky-note' }, OPTIONS);
+    expect(scrap.style.getPropertyValue('--paper-texture')).toBe('var(--paper-texture-cut-2)');
+  });
+
   it('uses the cut-paper texture for cards and sticky notes', () => {
     const scrap = renderScrap(lyric, { ...style, paper: 'sticky-note' }, OPTIONS);
     expect(scrap.style.getPropertyValue('--paper-filter')).toBe('url(#mg-paper-cut-2)');

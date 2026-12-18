@@ -17,6 +17,9 @@ export interface RawSite {
   description?: string;
   repository?: string;
   url?: string;
+  shuffle?: boolean;
+  dropIn?: boolean;
+  tagFilter?: boolean;
 }
 
 export interface RawSong {
@@ -37,6 +40,7 @@ export interface RawLyric {
   tags?: string[];
   paper?: PaperType;
   ink?: InkType;
+  hidden?: boolean;
 }
 
 export interface RawSticker {
@@ -75,6 +79,12 @@ export interface Site {
   repositoryUrl: string;
   /** Where the site is published, if the author said. Always an `https:` URL. */
   url?: string;
+  /** Whether songs, stickers and photos come in a new order on every visit. */
+  shuffle: boolean;
+  /** Whether scraps and pictures drop onto the wall as they scroll into view. */
+  dropIn: boolean;
+  /** Whether visitors can choose which tags' lyrics to show. */
+  tagFilter: boolean;
 }
 
 export interface Song {

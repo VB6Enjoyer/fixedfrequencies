@@ -87,7 +87,9 @@ writing JSON:
    site's content, or open a `content.json` from your computer, or start a new one.
 2. Edit the site settings, songs, lyrics, stickers and photos. Pick covers, stickers and photos
    from your computer. The preview beside the form shows the real wall as you type, and any
-   problem is listed in the same words the deploy would use.
+   problem is listed in the same words the deploy would use. Drag songs, lyrics, stickers and
+   photos by their ⠿ handle to reorder them (or type a new position), and duplicate a song,
+   sticker or photo to start the next one from a copy.
 3. Click **Download**. You get `content.json`, or `content.zip` if you picked new pictures:
    unzip it.
 4. In your fork, open `public/content/`, click **Add file → Upload files**, drag in everything

@@ -60,13 +60,16 @@ autocomplete field names and underline mistakes while you type.
 
 ## `site`: settings for the whole page
 
-| Field                 | Required | What it does                                                                                                                                                                                                           |
-| --------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`               | yes      | The site's name, on the tape at the top of the page and in the browser tab.                                                                                                                                            |
-| `description`         | no       | A sentence or two about the site. Shown on the "About this wall" card, in search results and in link previews. Has a generic default.                                                                                  |
-| `translationLanguage` | no       | The language your translations are written in, as a language code (see [Languages](#languages)). Defaults to `"en"`.                                                                                                   |
-| `repository`          | no       | Where people can copy the site, linked as "Make your own" in the footer. Defaults to the original fixedfrequencies repository. Must start with `https://`.                                                             |
-| `url`                 | no       | The address the site is published at, such as `"https://you.github.io/my-wall/"`. When it's set, shared links show `public/social-preview.jpg` as their picture, so replace that file too. Must start with `https://`. |
+| Field                 | Required | What it does                                                                                                                                                                                                                       |
+| --------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`               | yes      | The site's name, on the tape at the top of the page and in the browser tab.                                                                                                                                                        |
+| `description`         | no       | A sentence or two about the site. Shown on the "About this wall" card, in search results and in link previews. Has a generic default.                                                                                              |
+| `translationLanguage` | no       | The language your translations are written in, as a language code (see [Languages](#languages)). Defaults to `"en"`.                                                                                                               |
+| `repository`          | no       | Where people can copy the site, linked as "Make your own" in the footer. Defaults to the original fixedfrequencies repository. Must start with `https://`.                                                                         |
+| `url`                 | no       | The address the site is published at, such as `"https://you.github.io/my-wall/"`. When it's set, shared links show `public/social-preview.jpg` as their picture, so replace that file too. Must start with `https://`.             |
+| `shuffle`             | no       | `true` puts the songs, stickers and photos in a new order every time the wall opens. A song's excerpts stay together, and each scrap keeps its look. Shared links to a scrap still work.                                           |
+| `dropIn`              | no       | `true` drops each scrap and picture onto the wall as it scrolls into view. Off by default: everything is already on the wall, which scrolls more smoothly on slower computers.                                                     |
+| `tagFilter`           | no       | `true` adds a "Filter by tag" card under the title, listing every tag with its number of excerpts (and "No tag" for untagged ones). Visitors untick tags to hide their excerpts; an excerpt stays while any of its tags is ticked. |
 
 ## `songs`: each song and its excerpts
 
@@ -87,14 +90,15 @@ song share its details.
 
 ### `lyrics`: one scrap of paper each
 
-| Field         | Required | What it does                                                                                                          |
-| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
-| `text`        | yes      | The excerpt. Use `\n` for a line break: `"first line\nsecond line"`.                                                  |
-| `lang`        | no       | The excerpt's language, such as `"es"` or `"pt-BR"`. Leave it out for English.                                        |
-| `translation` | no       | The excerpt translated into your `translationLanguage`, also with `\n` between lines. Shown on the back of the scrap. |
-| `paper`       | no       | Choose the paper instead of leaving it to chance (see [Paper and ink](#paper-and-ink)).                               |
-| `ink`         | no       | Choose the pen or type instead of leaving it to chance.                                                               |
-| `tags`        | no       | Labels such as moods or themes, like `["night", "radio"]`. Not shown yet; kept for future filters.                    |
+| Field         | Required | What it does                                                                                                                                           |
+| ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `text`        | yes      | The excerpt. Use `\n` for a line break: `"first line\nsecond line"`.                                                                                   |
+| `lang`        | no       | The excerpt's language, such as `"es"` or `"pt-BR"`. Leave it out for English.                                                                         |
+| `translation` | no       | The excerpt translated into your `translationLanguage`, also with `\n` between lines. Shown on the back of the scrap.                                  |
+| `paper`       | no       | Choose the paper instead of leaving it to chance (see [Paper and ink](#paper-and-ink)).                                                                |
+| `ink`         | no       | Choose the pen or type instead of leaving it to chance.                                                                                                |
+| `tags`        | no       | Labels such as moods or themes, like `["night", "radio"]`. Visitors can filter by them when `tagFilter` is on.                                         |
+| `hidden`      | no       | `true` keeps the excerpt in the file but leaves it off the site, so you can bring it back later. A song whose excerpts are all hidden is left off too. |
 
 Keep excerpts short: a few lines, not whole verses. They're other people's words; every scrap
 names the song and artist on its back and links to where to listen.
@@ -140,7 +144,10 @@ space in your repository, and suits album covers especially: the
 [Cover Art Archive](https://coverartarchive.org/) has most releases', at
 `https://coverartarchive.org/release/<MusicBrainz release ID>/front-500` (or `front-250`,
 `front-1200` for other sizes). Find the release on [MusicBrainz](https://musicbrainz.org/) and
-copy the ID from its address. Keep in mind:
+copy the ID from its address. A plain `…/front` link (full size, often several megabytes)
+works too: the wall loads the 500-pixel version and fetches the 1200-pixel one only when a
+visitor clicks the cover for a closer look. Qobuz covers ending in `_org.jpg` or `_max.jpg` are
+likewise shown at 600 pixels on the wall. Keep in mind:
 
 - The picture is only there while that site keeps it there. If it moves or disappears, the
   wall hides it and the browser console names the link.

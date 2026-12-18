@@ -32,35 +32,56 @@ const EDGE_SETTINGS: Readonly<Record<PaperEdge, PaperTextureSettings>> = {
 /** Noise seeds, one per variant (needs at least TEXTURE_VARIANT_COUNT); any distinct integers work. */
 const VARIANT_SEEDS = [7, 19, 23, 31, 43];
 
+/** Width and height, in CSS pixels, of one tile of baked paper texture (see paper-texture.ts). */
+export const PAPER_TEXTURE_SIZE = 512;
+
 /**
- * Builds a paper texture filter: a roughened outline, crumples lit from the top left,
- * and fine fibre grain, all clipped to the roughened shape. Applied to a flat-coloured
- * element, it makes it look like a real sheet of paper without any image files.
+ * Builds a paper edge filter: the outline roughened so it looks torn or cut by hand. It is
+ * the only part of the paper worked out live, per scrap; the crumples and fibres are baked
+ * into an image once (see `paperTextureSvg`), since redrawing them for every scrap while
+ * scrolling made the wall stutter.
  */
 function paperFilterMarkup(edge: PaperEdge, variant: number): string {
   const settings = EDGE_SETTINGS[edge];
-  const seed = VARIANT_SEEDS[variant % VARIANT_SEEDS.length] ?? 1;
   return `
     <filter id="${paperFilterId(edge, variant)}" x="-6%" y="-6%" width="112%" height="112%"
             color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency="${settings.edgeFrequency}" numOctaves="4"
-                    seed="${seed}" result="edgeNoise"/>
+                    seed="${variantSeed(variant)}" result="edgeNoise"/>
       <feDisplacementMap in="SourceGraphic" in2="edgeNoise" scale="${settings.edgeScale}"
-                         xChannelSelector="R" yChannelSelector="G" result="shape"/>
+                         xChannelSelector="R" yChannelSelector="G"/>
+    </filter>`;
+}
+
+/**
+ * Builds a standalone SVG image of one seamless tile of paper surface: crumples lit from
+ * the top left, with fine fibres over them. Multiplied onto a scrap's paper colour, it
+ * makes a flat colour look like a real sheet without shipping any image files.
+ */
+export function paperTextureSvg(edge: PaperEdge, variant: number): string {
+  const settings = EDGE_SETTINGS[edge];
+  const seed = variantSeed(variant);
+  const size = PAPER_TEXTURE_SIZE;
+  return `<svg xmlns="${SVG_NAMESPACE}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <filter id="texture" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency="${settings.crumpleFrequency}" numOctaves="5"
-                    seed="${seed + 1}" result="crumples"/>
+                    seed="${seed + 1}" stitchTiles="stitch" result="crumples"/>
       <feDiffuseLighting in="crumples" surfaceScale="${settings.crumpleDepth}" lighting-color="#fff"
                          diffuseConstant="1.15" result="light">
         <feDistantLight azimuth="235" elevation="58"/>
       </feDiffuseLighting>
       <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="${seed + 2}"
-                    result="fibreNoise"/>
+                    stitchTiles="stitch" result="fibreNoise"/>
       <feColorMatrix in="fibreNoise" type="matrix"
                      values="0 0 0 0 .45  0 0 0 0 .4  0 0 0 0 .32  0 0 0 -1.6 1" result="fibres"/>
-      <feBlend in="light" in2="shape" mode="multiply" result="lit"/>
-      <feComposite in="fibres" in2="lit" operator="atop" result="textured"/>
-      <feComposite in="textured" in2="shape" operator="in"/>
-    </filter>`;
+      <feComposite in="fibres" in2="light" operator="atop"/>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#texture)"/>
+  </svg>`;
+}
+
+function variantSeed(variant: number): number {
+  return VARIANT_SEEDS[variant % VARIANT_SEEDS.length] ?? 1;
 }
 
 // Ink: a tiny wobble plus a hint of bleed, so type doesn't look digitally perfect.

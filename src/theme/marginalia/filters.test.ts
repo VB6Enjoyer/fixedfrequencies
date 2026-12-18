@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   createFilterDefinitions,
   GRAIN_FILTER_ID,
+  PAPER_TEXTURE_SIZE,
+  paperTextureSvg,
   INK_FILTER_ID,
   paperFilterId,
   WOOD_FILTER_ID,
@@ -46,5 +48,26 @@ describe('createFilterDefinitions', () => {
 describe('paperFilterId', () => {
   it('names filters by edge and variant', () => {
     expect(paperFilterId('torn', 2)).toBe('mg-paper-torn-2');
+  });
+});
+
+describe('paperTextureSvg', () => {
+  const parse = (markup: string) =>
+    new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement;
+
+  it('draws one tile of texture at the size the stylesheet repeats it', () => {
+    const svg = parse(paperTextureSvg('torn', 0));
+    expect(svg.getAttribute('width')).toBe(String(PAPER_TEXTURE_SIZE));
+    expect(svg.getAttribute('height')).toBe(String(PAPER_TEXTURE_SIZE));
+  });
+
+  it('makes its noise seamless, so repeated tiles join without a line', () => {
+    const noise = [...parse(paperTextureSvg('cut', 1)).querySelectorAll('feTurbulence')];
+    expect(noise.length).toBeGreaterThan(0);
+    for (const layer of noise) expect(layer.getAttribute('stitchTiles')).toBe('stitch');
+  });
+
+  it('differs between variants, so neighbouring scraps do not match', () => {
+    expect(paperTextureSvg('torn', 0)).not.toBe(paperTextureSvg('torn', 1));
   });
 });

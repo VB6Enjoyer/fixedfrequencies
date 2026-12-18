@@ -25,6 +25,25 @@ test('clicking a scrap turns it over to show the song, and the address follows',
   expect(new URL(page.url()).hash).toBe(SPANISH_LYRIC);
 });
 
+// Firefox draws a scrap flat, with its back mirrored over the front, when anything on the
+// paper is blended with what's under it: the 3D turn needs every face drawn on its own.
+// These tests run in Chromium, which turns it either way, so check for blending directly.
+test('nothing on a scrap is blended with the paper, so Firefox can turn it over', async ({
+  page,
+}) => {
+  await openSite(page);
+
+  const blended = await page
+    .locator('.scrap__inner *')
+    .evaluateAll((elements) =>
+      elements
+        .filter((element) => getComputedStyle(element).mixBlendMode !== 'normal')
+        .map((element) => element.className),
+    );
+
+  expect(blended).toEqual([]);
+});
+
 test('the keyboard can flip a scrap, reach its links and turn it back', async ({ page }) => {
   await openSite(page);
   const button = flipButton(page, SPANISH_LYRIC);
@@ -75,7 +94,13 @@ test('links on the back of an unflipped scrap are skipped by Tab', async ({ page
   await buttons.nth(0).focus();
   await page.keyboard.press('Tab');
 
-  await expect(buttons.nth(1)).toBeFocused();
+  // Next comes the scrap's cover, if it has one, then the next scrap: never its own links.
+  const focused = page.locator(':focus');
+  await expect(focused).toHaveCount(1);
+  expect(await focused.evaluate((element) => element.closest('.scrap__face--back'))).toBeNull();
+  expect(await focused.evaluate((element) => element.matches('.scrap__flip, [data-closeup]'))).toBe(
+    true,
+  );
 });
 
 test('opening a shared address scrolls to that scrap and turns it over', async ({ page }) => {
@@ -171,4 +196,60 @@ test('the page has no automatically detectable accessibility problems', async ({
   await page.locator(SPANISH_LYRIC).click();
   const flipped = await new AxeBuilder({ page }).analyze();
   expect(flipped.violations.map((violation) => violation.id)).toEqual([]);
+});
+
+test.describe('the tag filter', () => {
+  const content = {
+    site: { title: 'Tagged', tagFilter: true },
+    songs: [
+      {
+        title: 'Song',
+        artist: 'Test',
+        lyrics: [
+          { text: 'a night line', tags: ['night'] },
+          { text: 'a day line', tags: ['day'] },
+          { text: 'an untagged line' },
+        ],
+      },
+    ],
+  };
+
+  test('unticking a tag takes its lyrics off the wall, and Show all brings them back', async ({
+    page,
+  }) => {
+    await openSite(page, content);
+    await page.getByText('Filter by tag').click();
+
+    await page.getByRole('checkbox', { name: 'night (1)' }).uncheck();
+
+    await expect(page.getByText('a night line')).toHaveCount(0);
+    await expect(page.getByText('a day line')).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText('Showing 2 of 3 lyrics.');
+
+    await page.getByRole('button', { name: 'Show all' }).click();
+    await expect(page.getByText('a night line')).toBeVisible();
+  });
+
+  test('Hide all, then one tag, shows only that tag’s lyrics', async ({ page }) => {
+    await openSite(page, content);
+    await page.getByText('Filter by tag').click();
+
+    await page.getByRole('button', { name: 'Hide all' }).click();
+    await expect(page.getByRole('status')).toHaveText(
+      'No lyrics showing. Tick a tag to show its lyrics.',
+    );
+    await page.getByRole('checkbox', { name: 'day (1)' }).check();
+
+    await expect(page.locator('figure.scrap:not(.scrap--about)')).toHaveCount(1);
+    await expect(page.getByText('a day line')).toBeVisible();
+  });
+
+  test('the open filter has no accessibility problems', async ({ page }) => {
+    await openSite(page, content);
+    await page.getByText('Filter by tag').click();
+
+    const results = await new AxeBuilder({ page }).include('.tag-filter').analyze();
+
+    expect(results.violations).toEqual([]);
+  });
 });

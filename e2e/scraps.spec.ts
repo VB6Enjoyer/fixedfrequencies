@@ -65,3 +65,39 @@ for (const viewport of [
     expect(offScreen).toEqual([]);
   });
 }
+
+test('a shuffled site shows every lyric, with each song’s lyrics side by side', async ({
+  page,
+}) => {
+  const songs = ['A', 'B', 'C', 'D'].map((title) => ({
+    title,
+    artist: 'Test',
+    lyrics: [{ text: `${title} first` }, { text: `${title} second` }],
+  }));
+  await openSite(page, { site: { title: 'Shuffled', shuffle: true }, songs });
+
+  const texts = await page.locator('figure.scrap blockquote').allTextContents();
+
+  expect([...texts].sort()).toEqual(songs.flatMap(({ lyrics }) => lyrics.map(({ text }) => text)));
+  for (let index = 0; index < texts.length; index += 2) {
+    const [first, second] = [texts[index]!, texts[index + 1]!];
+    expect(first.endsWith('first') && second === first.replace('first', 'second')).toBe(true);
+  }
+});
+
+test('every scrap’s paper gets a crumpled texture drawn once in the browser', async ({ page }) => {
+  await openSite(page);
+  const papers = page.locator('.scrap__paper');
+
+  await expect
+    .poll(() =>
+      papers.evaluateAll((elements) =>
+        elements.every((paper) => getComputedStyle(paper).backgroundImage.startsWith('url("blob:')),
+      ),
+    )
+    .toBe(true);
+  const textures = await papers.evaluateAll(
+    (elements) => new Set(elements.map((paper) => getComputedStyle(paper).backgroundImage)).size,
+  );
+  expect(textures).toBeGreaterThan(1);
+});

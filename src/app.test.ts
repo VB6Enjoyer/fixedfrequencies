@@ -24,6 +24,42 @@ describe('mountApp', () => {
     expect(root.querySelector(`#${content.lyrics[0]!.id}`)).not.toBeNull();
   });
 
+  it('shows the songs in a new order when the site asks to be shuffled', async () => {
+    const raw = minimalRawContent();
+    raw.site.shuffle = true;
+    raw.songs.push({ title: 'Song Two', artist: 'Artist Two', lyrics: [{ text: 'second song' }] });
+    const shuffledSite = normalizeContent(raw, CONTENT_URL);
+    const root = document.createElement('div');
+
+    await mountApp(
+      root,
+      () => Promise.resolve(shuffledSite),
+      () => 0,
+    );
+
+    expect([...root.querySelectorAll('figure.scrap')].map((scrap) => scrap.id)).toEqual([
+      shuffledSite.lyrics[1]!.id,
+      shuffledSite.lyrics[0]!.id,
+    ]);
+  });
+
+  it('keeps the file’s order when the site doesn’t ask to be shuffled', async () => {
+    const raw = minimalRawContent();
+    raw.songs.push({ title: 'Song Two', artist: 'Artist Two', lyrics: [{ text: 'second song' }] });
+    const site = normalizeContent(raw, CONTENT_URL);
+    const root = document.createElement('div');
+
+    await mountApp(
+      root,
+      () => Promise.resolve(site),
+      () => 0,
+    );
+
+    expect([...root.querySelectorAll('figure.scrap')].map((scrap) => scrap.id)).toEqual(
+      site.lyrics.map((lyric) => lyric.id),
+    );
+  });
+
   it('replaces whatever the root already contained', async () => {
     const root = document.createElement('div');
     root.innerHTML = '<p id="stale">stale</p>';

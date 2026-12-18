@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { minimalRawContent } from '../test/fixtures';
 import {
   createEmptyDraft,
+  duplicateSong,
   imagePaths,
   moveItem,
   setLink,
+  setFlag,
   setOptionalText,
   setTags,
   setYear,
@@ -124,6 +126,16 @@ describe('field setters', () => {
     expect(lyric).toEqual({});
   });
 
+  it('writes a flag as true when it is on, and leaves it out when it is off', () => {
+    const lyric: Entry = {};
+
+    setFlag(lyric, 'hidden', true);
+    expect(lyric).toEqual({ hidden: true });
+
+    setFlag(lyric, 'hidden', false);
+    expect(lyric).toEqual({});
+  });
+
   it('leaves the links out once both are emptied', () => {
     const song: Entry = {};
 
@@ -148,6 +160,19 @@ describe('imagePaths', () => {
     });
 
     expect([...imagePaths(draft)]).toEqual(['covers/a.jpg', 'stickers/star.png', 'photos/me.jpg']);
+  });
+});
+
+describe('duplicateSong', () => {
+  it('copies the song and its lyrics, titled as a copy, leaving the original alone', () => {
+    const song = { title: 'Rain', artist: 'Someone', lyrics: [{ text: 'drip', tags: ['wet'] }] };
+
+    const copy = duplicateSong(song);
+    copy.lyrics[0]!['text'] = 'changed';
+
+    expect(copy['title']).toBe('Rain (copy)');
+    expect(copy['artist']).toBe('Someone');
+    expect(song.lyrics[0]!.text).toBe('drip');
   });
 });
 

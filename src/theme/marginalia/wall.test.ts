@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { normalizeContent } from '../../data/normalize';
 import { CONTENT_URL, minimalRawContent } from '../../test/fixtures';
 import { ABOUT_ID, LYRICS_CREDIT } from './about';
@@ -20,6 +20,99 @@ describe('renderMarginalia', () => {
     expect([...root.querySelectorAll('figure.scrap')].map((scrap) => scrap.id)).toEqual(
       content.lyrics.map((lyric) => lyric.id),
     );
+  });
+
+  it('shows every scrap and picture straight away unless the site asks for the drop-in', () => {
+    const root = document.createElement('div');
+
+    renderMarginalia(root, contentWithLyrics('one', 'two'));
+
+    expect(root.querySelectorAll('.is-unplaced')).toHaveLength(0);
+  });
+
+  it('holds scraps back to drop them in as they scroll into view when the site asks', () => {
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe(): void {}
+        disconnect(): void {}
+      },
+    );
+    const root = document.createElement('div');
+    const raw = minimalRawContent();
+    raw.site.dropIn = true;
+
+    renderMarginalia(root, normalizeContent(raw, CONTENT_URL));
+
+    expect(root.querySelectorAll('figure.scrap.is-unplaced').length).toBeGreaterThan(0);
+    vi.unstubAllGlobals();
+  });
+
+  it('has no tag filter unless the site asks for one', () => {
+    const root = document.createElement('div');
+
+    renderMarginalia(root, contentWithLyrics('one'));
+
+    expect(root.querySelector('.tag-filter')).toBeNull();
+  });
+
+  it('redraws the wall without the lyrics whose tags are all unticked', () => {
+    const root = document.body.appendChild(document.createElement('div'));
+    const raw = minimalRawContent();
+    raw.site.tagFilter = true;
+    raw.songs[0]!.lyrics = [
+      { text: 'at night', tags: ['night'] },
+      { text: 'by day', tags: ['day'] },
+      { text: 'whenever' },
+    ];
+    renderMarginalia(root, normalizeContent(raw, CONTENT_URL));
+    const scrapTexts = () =>
+      [...root.querySelectorAll('figure.scrap:not(.scrap--about) blockquote')].map(
+        (quote) => quote.textContent,
+      );
+    const box = (name: string) =>
+      [...root.querySelectorAll<HTMLLabelElement>('.tag-filter label')]
+        .find((label) => label.textContent?.trim().startsWith(name))!
+        .querySelector('input')!;
+
+    box('night').click();
+    expect(scrapTexts()).toEqual(['by day', 'whenever']);
+    expect(root.querySelector('.tag-filter [role="status"]')?.textContent).toBe(
+      'Showing 2 of 3 lyrics.',
+    );
+
+    box('No tag').click();
+    expect(scrapTexts()).toEqual(['by day']);
+    root.remove();
+  });
+
+  it('lists every tag with its number of lyrics, and a box for lyrics with none', () => {
+    const root = document.createElement('div');
+    const raw = minimalRawContent();
+    raw.site.tagFilter = true;
+    raw.songs[0]!.lyrics = [
+      { text: 'one', tags: ['night', 'radio'] },
+      { text: 'two', tags: ['night'] },
+      { text: 'three' },
+    ];
+
+    renderMarginalia(root, normalizeContent(raw, CONTENT_URL));
+
+    expect(
+      [...root.querySelectorAll('.tag-filter label')].map((label) => label.textContent?.trim()),
+    ).toEqual(['night (2)', 'radio (1)', 'No tag (1)']);
+  });
+
+  it('still shows the about note when every lyric is hidden', () => {
+    const root = document.createElement('div');
+    const raw = minimalRawContent();
+    raw.songs[0]!.lyrics = [{ text: 'hidden', hidden: true }];
+    raw.stickers = [{ src: 'stickers/star.png', alt: '' }];
+
+    renderMarginalia(root, normalizeContent(raw, CONTENT_URL));
+
+    expect(root.querySelectorAll('figure.scrap')).toHaveLength(0);
+    expect(root.querySelector(`#${ABOUT_ID}`)).not.toBeNull();
   });
 
   it('shows the site title as the page heading and browser tab title', () => {

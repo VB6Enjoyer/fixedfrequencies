@@ -9,7 +9,8 @@ const DEFAULT_PHOTO_SHAPE: PhotoShape = 'square';
 /**
  * Converts validated raw content into the model the site renders: lyrics flattened into
  * one list (each pointing at its song), stable IDs assigned, defaults filled in and
- * image paths resolved against the content file's URL.
+ * image paths resolved against the content file's URL. Hidden lyrics are left out, and so
+ * is a song whose lyrics are all hidden.
  *
  * @param contentUrl URL `content.json` was loaded from; image paths are relative to it.
  * @throws {ContentError} if the same lyric appears more than once.
@@ -17,7 +18,8 @@ const DEFAULT_PHOTO_SHAPE: PhotoShape = 'square';
 export function normalizeContent(raw: RawContent, contentUrl: URL): Content {
   const lyrics = raw.songs.flatMap((rawSong) => {
     const song = normalizeSong(rawSong, contentUrl);
-    return rawSong.lyrics.map((rawLyric): Lyric => {
+    const shownLyrics = rawSong.lyrics.filter((rawLyric) => rawLyric.hidden !== true);
+    return shownLyrics.map((rawLyric): Lyric => {
       const text = rawLyric.text.trim();
       return {
         id: createLyricId(song.artist, song.title, text),
@@ -40,6 +42,9 @@ export function normalizeContent(raw: RawContent, contentUrl: URL): Content {
       translationLanguage: raw.site.translationLanguage ?? SITE_DEFAULTS.translationLanguage,
       description: raw.site.description?.trim() ?? SITE_DEFAULTS.description,
       repositoryUrl: raw.site.repository ?? SITE_DEFAULTS.repositoryUrl,
+      shuffle: raw.site.shuffle ?? false,
+      dropIn: raw.site.dropIn ?? false,
+      tagFilter: raw.site.tagFilter ?? false,
       ...(raw.site.url !== undefined && { url: raw.site.url }),
     },
     lyrics,

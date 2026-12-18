@@ -38,6 +38,16 @@ export function createLyric(): Entry {
   return { text: '' };
 }
 
+/**
+ * A copy of a song with its lyrics, titled "(copy)" so its lyrics don't clash with the
+ * original's: a lyric is known by its song's title, artist and words.
+ */
+export function duplicateSong(song: SongEntry): SongEntry {
+  const copy = structuredClone(song);
+  copy['title'] = `${fieldText(song, 'title')} (copy)`;
+  return copy;
+}
+
 /** A sticker or photo: both need an image and its description. */
 export function createImageEntry(): Entry {
   return { src: '', alt: '' };
@@ -123,6 +133,12 @@ export function setYear(song: Entry, value: string): void {
   const trimmed = value.trim();
   if (trimmed === '') delete song['year'];
   else song['year'] = /^\d+$/.test(trimmed) ? Number(trimmed) : value;
+}
+
+/** Sets a yes-or-no field, leaving it out of the file when it's no, its usual value. */
+export function setFlag(entry: Entry, key: string, on: boolean): void {
+  if (on) entry[key] = true;
+  else delete entry[key];
 }
 
 /** Tags are typed as a comma-separated list. */

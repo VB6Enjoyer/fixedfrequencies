@@ -154,6 +154,69 @@
   filter: blur(5px);
 }
 
+/* The visitor's tag filter (tag-filter.ts): a typed index card under the title that folds
+   out to show a box per tag. */
+.tag-filter {
+  width: fit-content;
+  max-width: min(40rem, calc(100% - 3rem));
+  margin: 0 auto 1rem;
+  padding: 0.5rem 1rem;
+  rotate: -0.6deg;
+  background: #f7f3ea; /* PAPER_COLORS['index-card'] */
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 6px 14px var(--shadow);
+  color: var(--marker-ink);
+  font-family: 'Special Elite', 'Courier New', monospace;
+}
+.tag-filter summary {
+  cursor: pointer;
+  text-align: center;
+}
+.tag-filter summary:focus-visible,
+.tag-filter :is(input, button):focus-visible {
+  outline: 2px dashed #1f2c75; /* INK_COLORS.ballpoint */
+  outline-offset: 3px;
+}
+.tag-filter__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 0;
+}
+.tag-filter__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+.tag-filter__choice input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: #1f2c75; /* INK_COLORS.ballpoint */
+}
+.tag-filter__actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+.tag-filter__actions button {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--marker-ink);
+  border-radius: 0.2rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.tag-filter__status {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+}
+
 /* The desk: wood grain from an SVG filter, a warm lamp glow and darker edges. It covers
    the whole page and scrolls with it, so coffee rings and paper stay put on the wood. */
 .desk {
@@ -295,11 +358,16 @@
   outline-offset: 6px;
 }
 
-/* The sheet itself: a flat colour turned into paper by an SVG filter. */
+/* The sheet itself: a flat colour with a baked crumple-and-fibre texture multiplied in
+   (paper-texture.ts), and its outline roughened by an SVG filter. Papers with their own
+   background below keep the texture as their top layer. */
 .scrap__paper {
   position: absolute;
   inset: 0;
-  background: var(--paper-color);
+  background-color: var(--paper-color);
+  background-image: var(--paper-texture, none);
+  background-size: 512px; /* PAPER_TEXTURE_SIZE in filters.ts */
+  background-blend-mode: multiply;
   filter: var(--paper-filter) drop-shadow(2px 6px 6px var(--shadow));
 }
 
@@ -309,8 +377,6 @@
   padding: var(--scrap-padding);
   color: var(--ink-color);
   overflow-wrap: anywhere;
-  /* Ink soaks into the paper rather than sitting on top of it. */
-  mix-blend-mode: multiply;
   filter: var(--ink-filter);
 }
 
@@ -340,7 +406,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--note-color);
-  mix-blend-mode: multiply;
   opacity: 0;
   transition: opacity 0.25s ease;
 }
@@ -364,7 +429,6 @@
   line-height: 1.5;
   text-align: left;
   overflow-wrap: anywhere;
-  mix-blend-mode: multiply;
 }
 .scrap__details p {
   margin: 0;
@@ -468,11 +532,15 @@
 
 /* Old paper: browned towards the edges. */
 .scrap[data-paper='aged'] .scrap__paper {
-  background: radial-gradient(
-    ellipse at 50% 45%,
-    var(--paper-color) 55%,
-    color-mix(in srgb, var(--paper-color), #8a6a3a 22%) 100%
-  );
+  background-image:
+    var(--paper-texture, none),
+    radial-gradient(
+      ellipse at 50% 45%,
+      var(--paper-color) 55%,
+      color-mix(in srgb, var(--paper-color), #8a6a3a 22%) 100%
+    );
+  background-size: 512px, auto; /* PAPER_TEXTURE_SIZE in filters.ts */
+  background-blend-mode: multiply, normal;
 }
 
 /* Index card: red header rule, blue rules below. */
@@ -497,10 +565,14 @@
   max-width: min(21rem, var(--scrap-room));
 }
 .scrap[data-paper='sticky-note'] .scrap__paper {
-  background: linear-gradient(
-    color-mix(in srgb, var(--paper-color), #b08a10 12%) 0 1.4rem,
-    var(--paper-color) 1.4rem
-  );
+  background-image:
+    var(--paper-texture, none),
+    linear-gradient(
+      color-mix(in srgb, var(--paper-color), #b08a10 12%) 0 1.4rem,
+      var(--paper-color) 1.4rem
+    );
+  background-size: 512px, auto; /* PAPER_TEXTURE_SIZE in filters.ts */
+  background-blend-mode: multiply, normal;
 }
 
 /* Receipt: narrow strip, centred text, dotted rows at top and bottom. */
@@ -820,6 +892,69 @@
 }
 .decoration--cover[data-kind='magazine-cutout'] .decoration__photo {
   clip-path: var(--cut);
+}
+
+/* Covers, photos and stickers can be picked up for a closer look (closeup.ts). */
+.decoration[data-closeup] {
+  pointer-events: auto;
+  cursor: zoom-in;
+}
+.decoration[data-closeup]:focus-visible {
+  outline: 3px dashed var(--chalk);
+  outline-offset: 4px;
+}
+.decoration.is-picked-up {
+  visibility: hidden;
+}
+
+/* The close-up: the copy held up in the middle of a dimmed window, without its tape. */
+.closeup {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(0 0 0 / 0.72);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: zoom-out;
+}
+.closeup:not([open]) {
+  display: none;
+}
+.closeup::backdrop {
+  background: transparent;
+}
+.closeup__copy.decoration {
+  position: relative;
+  transform: none;
+  pointer-events: none;
+}
+.closeup__copy .decoration__tape {
+  display: none;
+}
+.closeup__close {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--chalk);
+  border-radius: 0.3rem;
+  background: rgb(0 0 0 / 0.4);
+  color: var(--chalk);
+  font:
+    1rem 'Special Elite',
+    'Courier New',
+    monospace;
+  cursor: pointer;
+}
+.closeup__close:focus-visible {
+  outline: 3px dashed var(--chalk);
+  outline-offset: 3px;
 }
 
 /* The author's own photos: instant prints a little bigger than covers, in three shapes.

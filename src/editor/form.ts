@@ -3,10 +3,12 @@ import {
   createImageEntry,
   createLyric,
   createSong,
+  duplicateSong,
   fieldText,
   imagePaths,
   linkText,
   moveItem,
+  setFlag,
   setLink,
   setOptionalText,
   setTags,
@@ -18,7 +20,10 @@ import {
 } from './draft';
 import {
   button,
+  checkboxField,
+  dragHandle,
   itemControls,
+  type ItemControlsOptions,
   readableChoice,
   selectField,
   textAreaField,
@@ -27,6 +32,7 @@ import {
   type Choice,
 } from './fields';
 import type { ImageFolder, NewImages } from './new-images';
+import { makeReorderable } from './reorder';
 
 export interface FormContext {
   draft: Draft;
@@ -133,6 +139,36 @@ function siteSection({ draft, edited }: FormContext): HTMLElement {
       placeholder: 'en',
       hint: 'A language code, like en or es. English when left empty.',
     }),
+    checkboxField({
+      label: 'Shuffle on every visit',
+      key: 'site.shuffle',
+      checked: site['shuffle'] === true,
+      onChange: (checked) => {
+        setFlag(site, 'shuffle', checked);
+        edited();
+      },
+      hint: 'Songs, stickers and photos come in a new order each time the wall opens. A song’s lyrics stay together. The preview keeps the file’s order.',
+    }),
+    checkboxField({
+      label: 'Drop notes onto the wall while scrolling',
+      key: 'site.dropIn',
+      checked: site['dropIn'] === true,
+      onChange: (checked) => {
+        setFlag(site, 'dropIn', checked);
+        edited();
+      },
+      hint: 'Each scrap and picture drops onto the wall as it scrolls into view. Off, everything is already there, which scrolls more smoothly on slower computers.',
+    }),
+    checkboxField({
+      label: 'Let visitors filter by tag',
+      key: 'site.tagFilter',
+      checked: site['tagFilter'] === true,
+      onChange: (checked) => {
+        setFlag(site, 'tagFilter', checked);
+        edited();
+      },
+      hint: 'Adds a list of every tag under the title, with its number of lyrics, to tick or untick.',
+    }),
   );
 }
 
@@ -141,6 +177,7 @@ function songsSection(context: FormContext): HTMLElement {
   const list = document.createElement('div');
   list.className = 'item-list';
   list.append(...draft.songs.map((song, index) => songItem(context, song, index)));
+  reorderable(context, list, draft.songs, 'songs');
   const add = button('Add a song', 'songs.add', () => {
     const song = createSong();
     draft.songs.push(song);
@@ -156,6 +193,8 @@ function songItem(context: FormContext, song: SongEntry, index: number): HTMLEle
   const key = `songs.${index}`;
   const details = document.createElement('details');
   details.className = 'item item--song';
+  const row = document.createElement('div');
+  row.className = 'item-row';
   details.open = openSongs.has(song);
   details.addEventListener('toggle', () => {
     if (details.open) openSongs.add(song);
@@ -167,7 +206,7 @@ function songItem(context: FormContext, song: SongEntry, index: number): HTMLEle
     const title = fieldText(song, 'title').trim() || 'New song';
     const artist = fieldText(song, 'artist').trim();
     const count = song.lyrics.length;
-    summary.textContent = `${title}${artist === '' ? '' : ` · ${artist}`} (${count} ${count === 1 ? 'lyric' : 'lyrics'})`;
+    summary.textContent = `${index + 1}. ${title}${artist === '' ? '' : ` · ${artist}`} (${count} ${count === 1 ? 'lyric' : 'lyrics'})`;
   };
   describe();
 
@@ -185,6 +224,7 @@ function songItem(context: FormContext, song: SongEntry, index: number): HTMLEle
   const lyrics = document.createElement('div');
   lyrics.className = 'item-list';
   lyrics.append(...song.lyrics.map((_, lyricIndex) => lyricItem(context, song, index, lyricIndex)));
+  reorderable(context, lyrics, song.lyrics, `${key}.lyrics`);
   const addLyric = button('Add a lyric', `${key}.lyrics.add`, () => {
     song.lyrics.push(createLyric());
     restructured(`${key}.lyrics.${song.lyrics.length - 1}.text`);
@@ -194,13 +234,12 @@ function songItem(context: FormContext, song: SongEntry, index: number): HTMLEle
   details.append(
     summary,
     itemControls({
-      name,
-      keyPrefix: key,
-      index,
-      count: draft.songs.length,
-      onMove: (to) => {
-        moveItem(draft.songs, index, to);
-        restructured(`songs.${to}.${to < index ? 'up' : 'down'}`);
+      ...moveOptions(context, draft.songs, 'songs', index, name),
+      onDuplicate: () => {
+        const copy = duplicateSong(song);
+        draft.songs.splice(index + 1, 0, copy);
+        openSongs.add(copy);
+        restructured(`songs.${index + 1}.title`);
       },
       onRemove: () => {
         const label = fieldText(song, 'title').trim() || name;
@@ -282,15 +321,17 @@ function songItem(context: FormContext, song: SongEntry, index: number): HTMLEle
     lyrics,
     addLyric,
   );
-  return details;
+  row.append(dragHandle(moveOptions(context, draft.songs, 'songs', index, name)), details);
+  return row;
 }
 
 function lyricItem(
-  { edited, restructured }: FormContext,
+  context: FormContext,
   song: SongEntry,
   songIndex: number,
   index: number,
 ): HTMLElement {
+  const { edited, restructured } = context;
   const lyric = song.lyrics[index]!;
   const key = `songs.${songIndex}.lyrics.${index}`;
   const optional = (field: string) => (value: string) => {
@@ -301,20 +342,16 @@ function lyricItem(
   return fieldset(
     `Lyric ${index + 1}`,
     'item item--lyric',
-    itemControls({
-      name,
-      keyPrefix: key,
-      index,
-      count: song.lyrics.length,
-      onMove: (to) => {
-        moveItem(song.lyrics, index, to);
-        restructured(`songs.${songIndex}.lyrics.${to}.${to < index ? 'up' : 'down'}`);
-      },
-      onRemove: () => {
-        song.lyrics.splice(index, 1);
-        restructured(`songs.${songIndex}.lyrics.add`);
-      },
-    }),
+    itemToolbar(
+      dragHandle(moveOptions(context, song.lyrics, `songs.${songIndex}.lyrics`, index, name)),
+      itemControls({
+        ...moveOptions(context, song.lyrics, `songs.${songIndex}.lyrics`, index, name),
+        onRemove: () => {
+          song.lyrics.splice(index, 1);
+          restructured(`songs.${songIndex}.lyrics.add`);
+        },
+      }),
+    ),
     textAreaField({
       label: 'Words',
       key: `${key}.text`,
@@ -372,6 +409,16 @@ function lyricItem(
     hintParagraph(
       'Paper and pen are picked from the words unless you choose them, so they can change as you type.',
     ),
+    checkboxField({
+      label: 'Hide on the site',
+      key: `${key}.hidden`,
+      checked: lyric['hidden'] === true,
+      onChange: (checked) => {
+        setFlag(lyric, 'hidden', checked);
+        edited();
+      },
+      hint: 'Stays in the file, so you can bring it back later.',
+    }),
   );
 }
 
@@ -397,6 +444,7 @@ function stickersSection(context: FormContext): HTMLElement {
       ),
     ),
   );
+  reorderable(context, list, draft.stickers, 'stickers');
   const add = button('Add a sticker', 'stickers.add', () => {
     draft.stickers.push(createImageEntry());
     restructured(`stickers.${draft.stickers.length - 1}.src.choose`);
@@ -449,6 +497,7 @@ function photosSection(context: FormContext): HTMLElement {
       ),
     ),
   );
+  reorderable(context, list, draft.photos, 'photos');
   const add = button('Add a photo', 'photos.add', () => {
     draft.photos.push(createImageEntry());
     restructured(`photos.${draft.photos.length - 1}.src.choose`);
@@ -458,26 +507,68 @@ function photosSection(context: FormContext): HTMLElement {
 }
 
 function imageListControls(
-  { restructured }: FormContext,
+  context: FormContext,
   list: Entry[],
   index: number,
   listKey: 'stickers' | 'photos',
   name: string,
 ): HTMLElement {
-  return itemControls({
+  const { restructured } = context;
+  const move = moveOptions(context, list, listKey, index, name);
+  return itemToolbar(
+    dragHandle(move),
+    itemControls({
+      ...move,
+      onDuplicate: () => {
+        list.splice(index + 1, 0, structuredClone(list[index]!));
+        restructured(`${listKey}.${index + 1}.src`);
+      },
+      onRemove: () => {
+        list.splice(index, 1);
+        restructured(`${listKey}.add`);
+      },
+    }),
+  );
+}
+
+/** What every list item's move controls need: its name and place, and how to move it. */
+function moveOptions(
+  { restructured }: FormContext,
+  list: unknown[],
+  listKey: string,
+  index: number,
+  name: string,
+): Pick<ItemControlsOptions, 'name' | 'listKey' | 'index' | 'count' | 'onMove'> {
+  return {
     name,
-    keyPrefix: `${listKey}.${index}`,
+    listKey,
     index,
     count: list.length,
-    onMove: (to) => {
+    onMove: (to, focusKey) => {
       moveItem(list, index, to);
-      restructured(`${listKey}.${to}.${to < index ? 'up' : 'down'}`);
+      restructured(focusKey);
     },
-    onRemove: () => {
-      list.splice(index, 1);
-      restructured(`${listKey}.add`);
-    },
+  };
+}
+
+/** Lets a list's items be dragged into a new order, keeping the draft's list in step. */
+function reorderable(
+  { restructured }: FormContext,
+  element: HTMLElement,
+  list: unknown[],
+  listKey: string,
+): void {
+  makeReorderable(element, (from, to) => {
+    moveItem(list, from, to);
+    restructured(`${listKey}.${to}.handle`);
   });
+}
+
+function itemToolbar(handle: HTMLElement, controls: HTMLElement): HTMLElement {
+  const toolbar = document.createElement('div');
+  toolbar.className = 'item-toolbar';
+  toolbar.append(handle, controls);
+  return toolbar;
 }
 
 function descriptionField({ edited }: FormContext, entry: Entry, key: string): HTMLElement {

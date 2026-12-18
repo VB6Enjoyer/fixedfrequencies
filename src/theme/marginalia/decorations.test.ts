@@ -52,12 +52,14 @@ describe('createDecorations: album covers', () => {
     expect(image.loading).toBe('lazy');
   });
 
-  it('hides covers from screen readers, since the scrap already names the song', () => {
-    const site = content([song('Song', 1, { cover: 'covers/a.jpg' })]);
+  it('makes a cover a button for a closer look, named by its album', () => {
+    const site = content([song('Song', 1, { cover: 'covers/a.jpg', album: 'The Album' })]);
 
     const cover = ofType(createDecorations(site), 'cover')[0]!.element;
 
-    expect(cover.getAttribute('aria-hidden')).toBe('true');
+    expect(cover.getAttribute('role')).toBe('button');
+    expect(cover.tabIndex).toBe(0);
+    expect(cover.getAttribute('aria-label')).toBe('Look closer at the cover of “The Album”');
     expect(cover.querySelector('img')!.alt).toBe('');
   });
 
@@ -149,12 +151,17 @@ describe('createDecorations: stickers', () => {
     expect(sticker.hasAttribute('aria-hidden')).toBe(false);
   });
 
-  it('hides a sticker with empty alt text from screen readers', () => {
+  it('makes a sticker a button for a closer look, named by its alt text if it has any', () => {
     const site = content([song('Song', 2)], stickers);
 
-    const sticker = ofType(createDecorations(site), 'sticker')[0]!.element;
+    const labels = ofType(createDecorations(site), 'sticker').map(({ element }) =>
+      element.getAttribute('aria-label'),
+    );
 
-    expect(sticker.getAttribute('aria-hidden')).toBe('true');
+    expect(labels).toEqual([
+      'Look closer at a sticker',
+      'Look closer at the sticker: A cassette tape',
+    ]);
   });
 
   it('loads sticker images lazily from the content folder', () => {
@@ -209,7 +216,7 @@ describe('createDecorations: photos', () => {
     expect(shapes).toEqual(['square', 'landscape']);
   });
 
-  it('describes a photo to screen readers, or hides it when its alt text is empty', () => {
+  it('makes a photo a button for a closer look, named by its alt text or else its caption', () => {
     const site = content([song('Song', 2)], [], photos);
 
     const [described, decorative] = ofType(createDecorations(site), 'photo').map(
@@ -217,8 +224,8 @@ describe('createDecorations: photos', () => {
     );
 
     expect(described!.querySelector('img')!.alt).toBe('A crowd at dusk');
-    expect(described!.hasAttribute('aria-hidden')).toBe(false);
-    expect(decorative!.getAttribute('aria-hidden')).toBe('true');
+    expect(described!.getAttribute('aria-label')).toBe('Look closer at the photo: A crowd at dusk');
+    expect(decorative!.getAttribute('role')).toBe('button');
   });
 
   it('loads photos lazily from the content folder', () => {
@@ -280,6 +287,30 @@ describe('createDecorations', () => {
       decorations.map(({ element, ...rest }) => ({ ...rest, html: element.outerHTML }));
 
     expect(snapshotOf(createDecorations(site()))).toEqual(snapshotOf(createDecorations(site())));
+  });
+
+  it('shows a smaller size of a cover its host offers one for, keeping the larger for close-ups', () => {
+    const front =
+      'https://coverartarchive.org/release-group/22a3818f-c9f4-3599-979c-8dfb4d0a9071/front';
+    const site = content([song('Song', 1, { cover: front })]);
+    const image = ofType(createDecorations(site), 'cover')[0]!.element.querySelector('img')!;
+
+    expect(image.getAttribute('src')).toBe(`${front}-500`);
+    expect(image.dataset['closeUpSrc']).toBe(`${front}-1200`);
+  });
+
+  it('falls back to the cover link as given when the smaller size fails to load', () => {
+    const front =
+      'https://coverartarchive.org/release-group/22a3818f-c9f4-3599-979c-8dfb4d0a9071/front';
+    const site = content([song('Song', 1, { cover: front })]);
+    const cover = ofType(createDecorations(site), 'cover')[0]!.element;
+    const image = cover.querySelector('img')!;
+
+    image.dispatchEvent(new Event('error'));
+
+    expect(image.getAttribute('src')).toBe(front);
+    expect(image.dataset['closeUpSrc']).toBeUndefined();
+    expect(cover.classList.contains(MISSING_IMAGE_CLASS)).toBe(false);
   });
 
   it('marks a decoration whose image fails to load and says which file to fix', () => {

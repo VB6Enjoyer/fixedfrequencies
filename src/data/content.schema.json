@@ -38,6 +38,18 @@
         "url": {
           "$ref": "#/definitions/httpsUrl",
           "description": "The address the site is published at, e.g. \"https://you.github.io/fixedfrequencies/\". Needed for the preview image when the link is shared."
+        },
+        "shuffle": {
+          "type": "boolean",
+          "description": "Optional: true puts the songs, stickers and photos in a new order on every visit. A song's lyrics stay together."
+        },
+        "dropIn": {
+          "type": "boolean",
+          "description": "Optional: true drops each scrap and picture onto the wall as it scrolls into view. Off by default, which is lighter on slower computers."
+        },
+        "tagFilter": {
+          "type": "boolean",
+          "description": "Optional: true lets visitors choose which tags' lyrics to show, from a list of every tag with its number of lyrics."
         }
       }
     },
@@ -150,7 +162,7 @@
         "tags": {
           "type": "array",
           "uniqueItems": true,
-          "description": "Free-form labels like moods or themes. Reserved for future filters.",
+          "description": "Free-form labels like moods or themes. Visitors can filter by them when the site's tagFilter is on.",
           "items": {
             "type": "string",
             "minLength": 1
@@ -165,6 +177,10 @@
           "enum": ["ballpoint", "fountain-pen", "pencil", "marker", "typewriter", "print"],
           "description": "Optional: force the pen or type this lyric is written with instead of a random one.",
           "errorHint": "must be one of: ballpoint, fountain-pen, pencil, marker, typewriter, print"
+        },
+        "hidden": {
+          "type": "boolean",
+          "description": "Optional: true keeps the lyric in this file but leaves it off the site."
         }
       }
     },

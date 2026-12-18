@@ -81,6 +81,52 @@ describe('normalizeContent', () => {
     expect(lyric).toMatchObject({ paper: 'receipt', ink: 'typewriter' });
   });
 
+  it('keeps the file’s order unless the site asks to be shuffled', () => {
+    const raw = minimalRawContent();
+    expect(normalizeContent(raw, CONTENT_URL).site.shuffle).toBe(false);
+
+    raw.site.shuffle = true;
+    expect(normalizeContent(raw, CONTENT_URL).site.shuffle).toBe(true);
+  });
+
+  it('puts everything on the wall at once unless the site asks for the drop-in', () => {
+    const raw = minimalRawContent();
+    expect(normalizeContent(raw, CONTENT_URL).site.dropIn).toBe(false);
+
+    raw.site.dropIn = true;
+    expect(normalizeContent(raw, CONTENT_URL).site.dropIn).toBe(true);
+  });
+
+  it('leaves hidden lyrics off the site, keeping the rest of their song', () => {
+    const raw = minimalRawContent();
+    raw.songs[0]!.lyrics = [
+      { text: 'hidden one', hidden: true },
+      { text: 'shown one', hidden: false },
+      { text: 'shown two' },
+    ];
+
+    const content = normalizeContent(raw, CONTENT_URL);
+
+    expect(content.lyrics.map((lyric) => lyric.text)).toEqual(['shown one', 'shown two']);
+  });
+
+  it('leaves a song off the site when all its lyrics are hidden', () => {
+    const raw = minimalRawContent();
+    raw.songs[0]!.lyrics = [{ text: 'gone', hidden: true }];
+    raw.songs.push({ title: 'Shown', artist: 'Someone', lyrics: [{ text: 'here' }] });
+
+    const content = normalizeContent(raw, CONTENT_URL);
+
+    expect(content.lyrics.map((lyric) => lyric.song.title)).toEqual(['Shown']);
+  });
+
+  it('allows the same words twice when one of them is hidden', () => {
+    const raw = minimalRawContent();
+    raw.songs[0]!.lyrics = [{ text: 'again' }, { text: 'again', hidden: true }];
+
+    expect(normalizeContent(raw, CONTENT_URL).lyrics).toHaveLength(1);
+  });
+
   it('keeps the cover style chosen by the author', () => {
     const raw = minimalRawContent();
     raw.songs[0]!.coverStyle = 'instant-photo';
